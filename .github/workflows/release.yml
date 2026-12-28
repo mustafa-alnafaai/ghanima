@@ -72,7 +72,7 @@ jobs:
             throw "Version mismatch. Bump ghanima/__init__.py, version_info.txt, the web/app.js fallback, release.ps1 default, README and CHANGELOG before tagging."
           }
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           architecture: x64
