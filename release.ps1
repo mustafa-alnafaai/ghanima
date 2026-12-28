@@ -95,8 +95,28 @@ if ($PfxPath) {
     }
 }
 
+# Build the ZIP entry names ourselves with forward slashes. Older .NET
+# Framework builds of ZipFile.CreateFromDirectory write backslashes on Windows,
+# which is not a portable ZIP path (and broke the CI archive check).
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+$stageFull = (Resolve-Path -LiteralPath $stage).Path.TrimEnd('\')
+$baseName = Split-Path -Leaf $stageFull
+$prefix = $stageFull + '\'
+$archive = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    $stageFiles = Get-ChildItem -LiteralPath $stageFull -Recurse -File | Sort-Object FullName
+    foreach ($stageFile in $stageFiles) {
+        $relative = $stageFile.FullName.Substring($prefix.Length).Replace('\', '/')
+        $entryName = $baseName + '/' + $relative
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $archive, $stageFile.FullName, $entryName,
+            [System.IO.Compression.CompressionLevel]::Optimal
+        ) | Out-Null
+    }
+} finally {
+    $archive.Dispose()
+}
 
 $lines = @(
     ("{0}  Ghanima-{1}-win64.zip" -f (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower(), $Version),

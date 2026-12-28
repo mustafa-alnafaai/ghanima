@@ -126,7 +126,9 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $reader = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
-            $names = @($reader.Entries | ForEach-Object { $_.FullName })
+            # .NET may report ZIP entry names with backslashes on Windows even
+            # though the archive stores forward slashes; normalise for matching.
+            $names = @($reader.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
             foreach ($required in @("Ghanima.exe", "_internal/web/i18n.js", "install.ps1", "uninstall.ps1", "extension/manifest.json", "CODE_SIGNING_POLICY.md", "PRIVACY.md")) {
               if (-not ($names | Where-Object { $_ -like "*/$required" })) { throw "Release ZIP is missing $required" }
             }

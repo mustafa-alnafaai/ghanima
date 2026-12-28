@@ -222,6 +222,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
           SIGNED: ${{ needs.build.outputs.signing-enabled }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -262,10 +263,10 @@ jobs:
           mapfile -t files < <(find dist -type f -print | sort)
           if [ "${#files[@]}" -eq 0 ]; then echo "No release files were downloaded"; exit 1; fi
           printf 'Uploading:\n'; printf '  %s\n' "${files[@]}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${files[@]}" --clobber
-            gh release edit "$TAG" --notes-file release-notes.md
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
+            gh release edit "$TAG" --repo "$REPO" --notes-file release-notes.md
           else
-            gh release create "$TAG" "${files[@]}" --title "Ghanima ${version}" --notes-file release-notes.md --verify-tag
+            gh release create "$TAG" "${files[@]}" --repo "$REPO" --title "Ghanima ${version}" --notes-file release-notes.md --verify-tag
           fi
-          gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'
+          gh release view "$TAG" --repo "$REPO" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'
