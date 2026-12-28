@@ -1,0 +1,5 @@
+# Developer tools only: needed by tools/make_brand.py to shape Arabic text with Pillow.
+arabic-reshaper>=3.0
+python-bidi>=0.6
+Pillow>=10
+numpy>=1.26

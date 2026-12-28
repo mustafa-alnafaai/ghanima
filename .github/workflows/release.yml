@@ -1,0 +1,271 @@
+name: Release
+
+# Builds the Windows x64 portable release on a GitHub-hosted runner, submits
+# Ghanima.exe to SignPath Foundation for free OSS code signing when the SignPath
+# configuration exists (see docs/SIGNPATH.md), verifies the signed executable and
+# publishes the ZIP + SHA256SUMS.txt on a GitHub Release.
+#
+# Push a tag "vX.Y.Z" (or run this workflow manually and enter an existing tag).
+# Every SignPath signing request must be approved by the maintainer by hand; the
+# job waits up to 2 hours for that approval. Without SignPath configuration the
+# release is still published, clearly marked as unsigned.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build and publish (for example v2.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Build, test, sign and package
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      signing-enabled: ${{ steps.signpath-config.outputs.enabled }}
+    steps:
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          Write-Host "Release tag: $env:TAG"
+          "tag=$env:TAG" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Check that the tag matches the app version
+        shell: pwsh
+        run: |
+          $tagVersion = $env:TAG.TrimStart("v")
+          $init = Get-Content -LiteralPath "ghanima\__init__.py" -Raw
+          if ($init -notmatch '__version__ = "([^"]+)"') { throw "Could not read __version__" }
+          $pyVersion = $Matches[1]
+          $vi = Get-Content -LiteralPath "version_info.txt" -Raw
+          if ($vi -notmatch "StringStruct\('FileVersion', '([^']+)'\)") { throw "Could not read FileVersion" }
+          $viVersion = $Matches[1]
+          $js = Get-Content -LiteralPath "web\app.js" -Raw
+          if ($js -notmatch 'const VERSION = META\("gh-version"\) \|\| "([^"]+)"') { throw "Could not read the web version fallback" }
+          $jsVersion = $Matches[1]
+          Write-Host "Tag: $tagVersion  __init__: $pyVersion  version_info: $viVersion  web: $jsVersion"
+          if ($tagVersion -ne $pyVersion -or $tagVersion -ne $viVersion -or $tagVersion -ne $jsVersion) {
+            throw "Version mismatch. Bump ghanima/__init__.py, version_info.txt, the web/app.js fallback, release.ps1 default, README and CHANGELOG before tagging."
+          }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Rebuild the bundled claim engine from source
+        working-directory: extension-source
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          npm run compile
+          npm run build
+
+      - name: Replace the committed extension with the fresh build
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath "extension") { Remove-Item -LiteralPath "extension" -Recurse -Force }
+          Copy-Item -LiteralPath "extension-source\dist\chrome-mv3" -Destination "extension" -Recurse -Force
+
+      - name: Python syntax and unit tests
+        shell: pwsh
+        run: |
+          $env:PYTHONIOENCODING = "utf-8"
+          python -m compileall -q app.py ghanima tests
+          python -m unittest discover -s tests -v
+
+      - name: JavaScript syntax and translation coverage
+        shell: pwsh
+        run: |
+          node --check web/app.js
+          node --check web/i18n.js
+          Push-Location tools/i18n
+          npm ci --no-audit --no-fund
+          node build.cjs --check
+          Pop-Location
+
+      - name: Build Ghanima.exe (PyInstaller)
+        shell: powershell
+        run: .\build.ps1
+
+      - name: Upload the unsigned executable for SignPath
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghanima-exe
+          path: Ghanima.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Check the SignPath configuration
+        id: signpath-config
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+        run: |
+          $missing = @()
+          if (-not $env:SIGNPATH_API_TOKEN) { $missing += "secret SIGNPATH_API_TOKEN" }
+          if (-not $env:SIGNPATH_ORGANIZATION_ID) { $missing += "variable SIGNPATH_ORGANIZATION_ID" }
+          if (-not $env:SIGNPATH_PROJECT_SLUG) { $missing += "variable SIGNPATH_PROJECT_SLUG" }
+          if (-not $env:SIGNPATH_SIGNING_POLICY_SLUG) { $missing += "variable SIGNPATH_SIGNING_POLICY_SLUG" }
+          if (-not $env:SIGNPATH_ARTIFACT_CONFIGURATION_SLUG) { $missing += "variable SIGNPATH_ARTIFACT_CONFIGURATION_SLUG" }
+          if ($missing.Count -eq 0) {
+            "enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            Write-Host "SignPath signing is configured. The signing request will wait for manual approval."
+            "SignPath signing is configured; the signing request needs manual approval in SignPath." | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          } else {
+            "enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            $msg = "SignPath signing is not configured (missing " + ($missing -join ", ") + "). This release will be unsigned."
+            Write-Host "::warning::$msg"
+            ("**Unsigned release:** " + $msg) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          }
+
+      - name: Submit the signing request to SignPath
+        id: signpath
+        if: steps.signpath-config.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+          skip-decompress: false
+
+      - name: Verify and use the signed executable
+        if: steps.signpath-config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $signed = Join-Path "signed" "Ghanima.exe"
+          if (-not (Test-Path -LiteralPath $signed)) { throw "The SignPath output did not contain Ghanima.exe." }
+          Copy-Item -LiteralPath $signed -Destination "Ghanima.exe" -Force
+          $sig = Get-AuthenticodeSignature -LiteralPath "Ghanima.exe"
+          Write-Host ("Authenticode status: " + $sig.Status + " — " + $sig.StatusMessage)
+          if ($sig.Status -ne "Valid") {
+            throw ("The SignPath-signed Ghanima.exe is not valid: " + $sig.Status + " " + $sig.StatusMessage)
+          }
+          if (-not $sig.SignerCertificate) { throw "The executable has no signer certificate after signing." }
+          Write-Host ("Signed by: " + $sig.SignerCertificate.Subject)
+          if ($sig.SignerCertificate.Subject -notmatch "SignPath Foundation") {
+            throw ("Unexpected signer certificate: " + $sig.SignerCertificate.Subject)
+          }
+          ("Signed Ghanima.exe; Authenticode status Valid; subject: " + $sig.SignerCertificate.Subject) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Package the portable release
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart("v")
+          .\release.ps1 -SkipBuild -Version $version
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghanima-release
+          path: |
+            release/Ghanima-*-win64.zip
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish:
+    name: Publish the GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@v4
+        with:
+          name: ghanima-release
+          path: dist
+
+      - name: Publish release assets and notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          SIGNED: ${{ needs.build.outputs.signing-enabled }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          cat > release-notes.md <<EOF
+          ## Ghanima ${version}
+
+          Windows x64 portable build.
+
+          - Download \`Ghanima-${version}-win64.zip\` and \`SHA256SUMS.txt\`.
+          - Verify the SHA-256 checksum before running.
+          - Extract the ZIP, run \`install.ps1\` (or \`launch.vbs\`), then open the Ghanima shortcut.
+          - On first run, sign in once to the stores you use.
+          - Read the [README](https://github.com/${{ github.repository }}#readme) (English) or [README.ar.md](https://github.com/${{ github.repository }}/blob/main/README.ar.md) (العربية).
+
+          EOF
+          if [ "$SIGNED" = "true" ]; then
+            cat >> release-notes.md <<'EOF'
+          **Code signing:** `Ghanima.exe` was signed by **SignPath Foundation** (SignPath.io). Windows will display **SignPath Foundation** as the verified publisher.
+
+          EOF
+          else
+            cat >> release-notes.md <<'EOF'
+          **Unsigned build:** SignPath signing was not configured for this run, so `Ghanima.exe` is not code-signed and Windows may show "Unknown Publisher". Code signing is prepared for the SignPath Foundation open-source program and will be used once it is approved and configured.
+
+          EOF
+          fi
+          cat >> release-notes.md <<EOF
+          ### Verify
+
+          \`\`\`powershell
+          Get-FileHash .\Ghanima-${version}-win64.zip -Algorithm SHA256
+          Get-Content .\SHA256SUMS.txt
+          Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, SignerCertificate
+          \`\`\`
+
+          Full security model: https://github.com/mustafa-alnafaai/ghanima/blob/main/SECURITY.md
+          EOF
+          mapfile -t files < <(find dist -type f -print | sort)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No release files were downloaded"; exit 1; fi
+          printf 'Uploading:\n'; printf '  %s\n' "${files[@]}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "${files[@]}" --title "Ghanima ${version}" --notes-file release-notes.md --verify-tag
+          fi
+          gh release view "$TAG" --json url,assets --jq '{url: .url, assets: [.assets[].name]}'

@@ -1,0 +1,1033 @@
+{
+  "extName": {
+    "message": "Ghanima"
+  },
+  "extDescription": {
+    "message": "自動領取 Epic Games Store、Steam、GOG、IndieGala 和 Prime Gaming 的免費遊戲。保持登入即可。"
+  },
+  "extActionTitle": {
+    "message": "Ghanima"
+  },
+  "catalogLocale": {
+    "message": "zh_TW"
+  },
+  "headerClaimedCount_one": {
+    "message": "已領取 $COUNT$ 款遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "headerClaimedCount_other": {
+    "message": "已領取 $COUNT$ 款遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "47"
+      }
+    }
+  },
+  "headerClaimingStatus": {
+    "message": "領取中…"
+  },
+  "headerClaimingProgress": {
+    "message": "領取中 $CURRENT$/$TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "2"
+      },
+      "total": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "headerNextEpicGame": {
+    "message": "下一個 Epic 遊戲：$TIME$ 後",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "3:40"
+      }
+    }
+  },
+  "headerNextEpicGameTip": {
+    "message": "Epic 在 5 分鐘內領取超過 3 次後常會要求驗證碼，所以下一次需要等待。"
+  },
+  "lastCheckJustNow": {
+    "message": "剛剛檢查過"
+  },
+  "lastCheckToday": {
+    "message": "檢查於 $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "14:05"
+      }
+    }
+  },
+  "lastCheckEarlier": {
+    "message": "檢查於 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 11, 14:05"
+      }
+    }
+  },
+  "newGamesCount_one": {
+    "message": "$COUNT$ 款新遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "newGamesCount_other": {
+    "message": "$COUNT$ 款新遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "newGamesNone": {
+    "message": "沒有新遊戲"
+  },
+  "lastCheckSummary": {
+    "message": "$CHECKED$，$FOUND$",
+    "placeholders": {
+      "checked": {
+        "content": "$1",
+        "example": "Checked at 14:05"
+      },
+      "found": {
+        "content": "$2",
+        "example": "2 new games"
+      }
+    }
+  },
+  "checkTimesSummary": {
+    "message": "$CHECKED$，$NEXT$",
+    "placeholders": {
+      "checked": {
+        "content": "$1",
+        "example": "Checked at 14:05"
+      },
+      "next": {
+        "content": "$2",
+        "example": "next at 20:05"
+      }
+    }
+  },
+  "nextCheckToday": {
+    "message": "下次 $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "20:05"
+      }
+    }
+  },
+  "nextCheckLater": {
+    "message": "下次 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 20, 08:00"
+      }
+    }
+  },
+  "nextCheckBrowserStart": {
+    "message": "下次於瀏覽器啟動時"
+  },
+  "nextCheckSoon": {
+    "message": "即將再次檢查"
+  },
+  "gameNewTag": {
+    "message": "新"
+  },
+  "sponsorPill": {
+    "message": "捐款"
+  },
+  "sponsorPillTooltip": {
+    "message": "可單次或按月捐款。每月 $$5 起，你的名字會出現在 README 中。"
+  },
+  "tabsLabel": {
+    "message": "區段"
+  },
+  "settingsTab": {
+    "message": "設定"
+  },
+  "freeGamesTab": {
+    "message": "免費遊戲"
+  },
+  "claimedTab": {
+    "message": "已領取"
+  },
+  "claimedEmpty": {
+    "message": "擴充功能領取的遊戲會顯示在這裡。"
+  },
+  "claimedSearchLabel": {
+    "message": "搜尋已領取的遊戲"
+  },
+  "claimedSearchEmpty": {
+    "message": "沒有符合的已領取遊戲。"
+  },
+  "claimedOlderNote": {
+    "message": "4.3 版之前領取的遊戲可能不在清單中。"
+  },
+  "claimedExport": {
+    "message": "匯出 CSV"
+  },
+  "autoClaimSwitch": {
+    "message": "自動領取"
+  },
+  "autoCheckSwitch": {
+    "message": "自動檢查"
+  },
+  "autoClaimPaused": {
+    "message": "已暫停"
+  },
+  "claimNowButton": {
+    "message": "立即領取"
+  },
+  "claimNowButtonBusy": {
+    "message": "領取中…"
+  },
+  "checkNowButton": {
+    "message": "立即檢查"
+  },
+  "checkNowButtonBusy": {
+    "message": "檢查中…"
+  },
+  "listOnlySwitch": {
+    "message": "僅列出，不領取"
+  },
+  "notifyNewGamesSwitch": {
+    "message": "有新遊戲時通知"
+  },
+  "freeGamesPageLink": {
+    "message": "查看全部免費遊戲"
+  },
+  "notificationsRequestFailed": {
+    "message": "瀏覽器不允許此擴充功能顯示通知。請在瀏覽器的擴充功能設定中允許，然後再試一次。"
+  },
+  "newGamesNoticeTitle_one": {
+    "message": "$COUNT$ 款新的免費遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "newGamesNoticeTitle_other": {
+    "message": "$COUNT$ 款新的免費遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "scheduleCheckLabel": {
+    "message": "檢查"
+  },
+  "scheduleAtLabel": {
+    "message": "時間"
+  },
+  "scheduleFrequencyTooltip": {
+    "message": "Epic 的下一款免費遊戲上線時也會檢查。"
+  },
+  "scheduleHourTooltip": {
+    "message": "當天的檢查會等到這個時間；如果那時瀏覽器沒開，會在你當天下次開啟瀏覽器時執行。"
+  },
+  "scheduleAnyTime": {
+    "message": "任何時間"
+  },
+  "frequencyBrowserStart": {
+    "message": "瀏覽器啟動時"
+  },
+  "frequencyHourly": {
+    "message": "每小時"
+  },
+  "frequencyEvery6Hours": {
+    "message": "每 6 小時"
+  },
+  "frequencyEvery12Hours": {
+    "message": "每 12 小時"
+  },
+  "frequencyDaily": {
+    "message": "每天"
+  },
+  "storesLabel": {
+    "message": "商店"
+  },
+  "loginLoggedIn": {
+    "message": "已登入"
+  },
+  "loginLoggedInTooltip": {
+    "message": "上次領取時已登入"
+  },
+  "loginLogIn": {
+    "message": "登入"
+  },
+  "signedOutNotice": {
+    "message": "$STORE$：未登入，無法領取。",
+    "description": "Popup, above the tabs: shown for each store that is switched on while the extension found it signed out. $STORE$ is the store's name (Epic Games, Steam, GOG, IndieGala, Prime Gaming). A \"Log in\" link follows it.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "epicSignOutHint": {
+    "message": "Epic 一直把你登出。輸入密碼時請勾選「記住我」。"
+  },
+  "epicSignOutHintLink": {
+    "message": "為什麼？"
+  },
+  "loginSignedOutTooltip": {
+    "message": "上次領取時未登入，無法領取免費遊戲。按一下即可登入。"
+  },
+  "loginUncheckedTooltip": {
+    "message": "尚未檢查，按一下即可登入。"
+  },
+  "primeNoMembership": {
+    "message": "無 Prime"
+  },
+  "primeNoMembershipTooltip": {
+    "message": "已登入，但這個 Amazon 帳號沒有 Prime 會員，無法領取 Prime Gaming 的優惠。"
+  },
+  "healthNetwork": {
+    "message": "無法連線商店"
+  },
+  "healthChanged": {
+    "message": "商店有變動"
+  },
+  "healthCaptcha": {
+    "message": "需要驗證碼"
+  },
+  "healthAction": {
+    "message": "需要你操作"
+  },
+  "healthUnfinished": {
+    "message": "領取未完成"
+  },
+  "healthTooltip": {
+    "message": "$DETAIL$（$TIME$）",
+    "placeholders": {
+      "detail": {
+        "content": "$1",
+        "example": "Epic's checkout didn't finish; it's retried tomorrow"
+      },
+      "time": {
+        "content": "$2",
+        "example": "11/14/2026, 9:30:00 AM"
+      }
+    }
+  },
+  "healthOpenDetails": {
+    "message": "查看問題"
+  },
+  "healthNetworkHelp": {
+    "message": "擴充功能無法連線到 $STORE$，重試後仍然失敗。這通常會自行恢復。如果一直出現，請確認 $STORE$ 能否在此瀏覽器中開啟，以及 VPN、DNS 過濾或廣告封鎖器是否封鎖了它。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthChangedHelp": {
+    "message": "$STORE$ 的回應方式擴充功能無法辨識，商店很可能有變動。擴充功能需要更新：請回報此問題。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthCaptchaHelp": {
+    "message": "$STORE$ 需要你在開啟的分頁中完成驗證碼。完成後會自動繼續領取。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthActionHelp": {
+    "message": "$STORE$ 需要你先在遊戲頁面上完成一個步驟，例如確認年齡或通過安全驗證。在開啟的分頁中完成後會自動繼續領取，完成後也可以按「重試」。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthUnfinishedHelp": {
+    "message": "$STORE$ 上的一次領取在遊戲加入前中斷了。按「重試」，或等下次檢查時自動重試。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthFabUnfinishedHelp": {
+    "message": "$STORE$ 上的一次領取在遊戲加入前中斷了。按「立即領取」，或等下次檢查時自動重試。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthActionHelpListOnly": {
+    "message": "$STORE$ 需要你先在遊戲頁面上完成一個步驟，例如確認年齡或通過安全驗證。在開啟的分頁中完成後會自動繼續領取，完成後也可以按遊戲卡片上的「領取」。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthUnfinishedHelpListOnly": {
+    "message": "$STORE$ 上的一次領取在遊戲加入前中斷了。按遊戲卡片上的「領取」重試。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "reportProblem": {
+    "message": "回報此問題"
+  },
+  "reportProblemFooter": {
+    "message": "回報問題"
+  },
+  "dialogClose": {
+    "message": "關閉"
+  },
+  "healthEpicGetButtonMissing": {
+    "message": "在免費遊戲頁面上找不到「Get」按鈕"
+  },
+  "healthEpicCheckoutUnfinished": {
+    "message": "Epic 結帳未完成，明天會重試"
+  },
+  "healthNotFree": {
+    "message": "此帳號需付費"
+  },
+  "healthNotFreeHelp": {
+    "message": "$STORE$ 結帳頁面顯示這款遊戲需要付費（擴充功能原本將其列為免費），因此擴充功能沒有下單，稍後會再嘗試領取這款遊戲。",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthEpicNotFree": {
+    "message": "Epic 結帳頁面顯示了價格，因此沒有下單"
+  },
+  "healthEpicOrderUnchecked": {
+    "message": "擴充功能無法核對 Epic 結帳頁面上的價格，因此沒有下單；明天會重試"
+  },
+  "healthEpicCaptcha": {
+    "message": "Epic 需要你在開啟的分頁中完成驗證碼才能領取"
+  },
+  "healthEpicGate": {
+    "message": "Epic 要求你在遊戲頁面上確認資訊，例如出生日期"
+  },
+  "healthEpicSecurityCheck": {
+    "message": "Epic 顯示了安全驗證（「確認你是真人」），而不是遊戲頁面"
+  },
+  "healthFabSecurityCheck": {
+    "message": "Fab 的瀏覽器驗證未完成。"
+  },
+  "healthFabActionHelp": {
+    "message": "Fab 會在回應前驗證部分瀏覽器。請在分頁中開啟 fab.com，等待驗證完成，然後按「立即領取」。"
+  },
+  "healthFabActionHelpListOnly": {
+    "message": "Fab 會在回應前驗證部分瀏覽器。請在分頁中開啟 fab.com，等待驗證完成，然後按「立即檢查」。"
+  },
+  "healthPrimeLinkAccount": {
+    "message": "此商店的帳戶尚未與 Amazon 連結。"
+  },
+  "healthPrimeLinkHelp": {
+    "message": "Amazon 要求先連結該遊戲所屬商店的帳戶。請在 Amazon 上開啟遊戲頁面並連結帳戶，然後按「立即領取」。"
+  },
+  "healthFabTerms": {
+    "message": "尚未接受 Fab 的授權協議。"
+  },
+  "healthFabTermsHelp": {
+    "message": "Fab 要求你先接受它的授權協議。請在 fab.com 上將一個免費資源加入收藏庫，接受 Fab 顯示的協議，然後按「立即領取」。"
+  },
+  "healthFabTermsHelpListOnly": {
+    "message": "Fab 要求你先接受它的授權協議。請在 fab.com 上將一個免費資源加入收藏庫，接受 Fab 顯示的協議，然後按資源卡片上的「領取」。"
+  },
+  "healthOpenFab": {
+    "message": "開啟 fab.com"
+  },
+  "steamMinRatingLabel": {
+    "message": "最低評價"
+  },
+  "steamMinRatingTooltip": {
+    "message": "略過評價低於此標準的 Steam 免費遊戲。"
+  },
+  "steamMinRatingAny": {
+    "message": "不限"
+  },
+  "steamMinRatingOption": {
+    "message": "$PERCENT$%+（$RATING$）",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "80"
+      },
+      "rating": {
+        "content": "$2",
+        "example": "Very Positive"
+      }
+    }
+  },
+  "steamMinRatingCustom": {
+    "message": "$PERCENT$%+（自訂）",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "73"
+      }
+    }
+  },
+  "steamRatingVeryPositive": {
+    "message": "極度好評"
+  },
+  "steamRatingMostlyPositive": {
+    "message": "大多好評"
+  },
+  "steamRatingMixed": {
+    "message": "褒貶不一"
+  },
+  "steamRatingMostlyNegative": {
+    "message": "大多負評"
+  },
+  "epicSales": {
+    "message": "100% 折扣"
+  },
+  "epicAndroid": {
+    "message": "Android 遊戲"
+  },
+  "epicIos": {
+    "message": "iOS 遊戲（僅限歐盟）"
+  },
+  "fabAssets": {
+    "message": "Fab 資源"
+  },
+  "fabLicense": {
+    "message": "授權"
+  },
+  "fabLicenseProfessional": {
+    "message": "專業"
+  },
+  "fabLicensePersonal": {
+    "message": "個人"
+  },
+  "accessRequestFailed": {
+    "message": "瀏覽器不允許此擴充功能存取 $SITE$。請在瀏覽器的擴充功能設定中允許此擴充功能存取該網站，然後再試一次。",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "store.epicgames.com"
+      }
+    }
+  },
+  "captchaNotice": {
+    "message": "Free Game Claimer：完成驗證碼後，領取會自動完成。"
+  },
+  "epicActionNotice": {
+    "message": "Free Game Claimer：依此頁面的要求完成後，領取會自動完成。"
+  },
+  "epicTurnNotice": {
+    "message": "Free Game Claimer：領取會自動繼續，不需要按任何按鈕。"
+  },
+  "captchaTabTitle": {
+    "message": "驗證碼"
+  },
+  "healthReportIfRepeats": {
+    "message": "一直出現？"
+  },
+  "healthReportIt": {
+    "message": "回報"
+  },
+  "healthRetry": {
+    "message": "重試"
+  },
+  "healthDismiss": {
+    "message": "忽略"
+  },
+  "indieGalaWheel": {
+    "message": "幸運轉盤"
+  },
+  "indieGalaLastPrize": {
+    "message": "上次獎品：$PRIZE$（$DATE$）",
+    "placeholders": {
+      "prize": {
+        "content": "$1",
+        "example": "50 Galasilver"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "indieGalaSteamKeyActivated": {
+    "message": "Steam 序號已啟用：$GAME$（$DATE$）",
+    "placeholders": {
+      "game": {
+        "content": "$1",
+        "example": "Some Game"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "indieGalaSteamKeyOwned": {
+    "message": "已擁有該 Steam 序號的遊戲：$GAME$（$DATE$）",
+    "placeholders": {
+      "game": {
+        "content": "$1",
+        "example": "Some Game"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "primeRegionalAccess": {
+    "message": "Amazon 會把你轉到 $HOST$。$BUTTON$，以便在那裡領取 Prime Gaming 遊戲。",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "luna.amazon.de"
+      },
+      "button": {
+        "content": "$2",
+        "example": "Allow access"
+      }
+    }
+  },
+  "primeRegionalAccessButton": {
+    "message": "允許存取"
+  },
+  "primeClaimOffersFor": {
+    "message": "領取以下商店的優惠："
+  },
+  "primePickAtLeastOne": {
+    "message": "至少選一個，否則不會領取任何內容。"
+  },
+  "legacyEmailLabel": {
+    "message": "Legacy Games 電子郵件"
+  },
+  "legacyEmailPlaceholder": {
+    "message": "you@example.com"
+  },
+  "legacyEmailInvalid": {
+    "message": "電子郵件無效：會幫你填好序號，剩下的由你完成。"
+  },
+  "legacyEmailHint": {
+    "message": "序號會寄到這個電子郵件（不訂閱電子報）。留空則每個都由你自己完成。"
+  },
+  "gamesEmpty": {
+    "message": "目前沒有免費遊戲。"
+  },
+  "gamesFilterEmpty": {
+    "message": "沒有符合此篩選條件的遊戲。"
+  },
+  "platformFilterLabel": {
+    "message": "依平台篩選"
+  },
+  "comingNextTitle": {
+    "message": "即將免費（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "gameHideButton": {
+    "message": "隱藏"
+  },
+  "gameUnhideButton": {
+    "message": "取消隱藏"
+  },
+  "hiddenTitle": {
+    "message": "已隱藏（$COUNT$）",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "hiddenTip": {
+    "message": "已隱藏的遊戲仍會領取。"
+  },
+  "gameClaimedPrime": {
+    "message": "已領取"
+  },
+  "gameInLibrary": {
+    "message": "已在收藏庫"
+  },
+  "gameOpenButton": {
+    "message": "開啟"
+  },
+  "gameClaimButton": {
+    "message": "領取"
+  },
+  "gameClaimStarted": {
+    "message": "已開始"
+  },
+  "gameFreeUntil": {
+    "message": "免費至 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Nov 13"
+      }
+    }
+  },
+  "gameFreeFrom": {
+    "message": "$DATE$ 起",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Nov 13"
+      }
+    }
+  },
+  "gameDateRange": {
+    "message": "$START$ – $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 13"
+      },
+      "end": {
+        "content": "$2",
+        "example": "Nov 20"
+      }
+    }
+  },
+  "pendingTitle": {
+    "message": "需要手動兌換"
+  },
+  "pendingStore": {
+    "message": "（$STORE$）",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "GOG"
+      }
+    }
+  },
+  "pendingCopy": {
+    "message": "複製"
+  },
+  "pendingCopied": {
+    "message": "已複製"
+  },
+  "pendingActivate": {
+    "message": "啟用"
+  },
+  "pendingTryAgain": {
+    "message": "重試"
+  },
+  "pendingDismiss": {
+    "message": "移除"
+  },
+  "pendingReasonSteamInvalid": {
+    "message": "Steam 表示此序號無效"
+  },
+  "pendingReasonSteamUsed": {
+    "message": "Steam 表示此序號已被其他帳號使用"
+  },
+  "pendingReasonSteamRateLimited": {
+    "message": "啟用次數過多，Steam 要求稍後再試"
+  },
+  "pendingReasonSteamRegion": {
+    "message": "Steam 表示此遊戲在你所在的國家/地區不販售"
+  },
+  "pendingReasonSteamNeedsBaseGame": {
+    "message": "Steam 表示需要先擁有本體遊戲"
+  },
+  "pendingReasonSteamSignedOut": {
+    "message": "請先登入 Steam，再啟用"
+  },
+  "pendingReasonSteamFailed": {
+    "message": "Steam 未能啟用"
+  },
+  "pendingReasonSteamUnfinished": {
+    "message": "Steam 啟用未完成"
+  },
+  "pendingReasonGiftNotShown": {
+    "message": "轉盤贏得的禮物還沒出現在 G. Giveaway 中"
+  },
+  "pendingReasonGiftPageNotOpened": {
+    "message": "禮物頁面沒有開啟"
+  },
+  "pendingReasonGiftNoKey": {
+    "message": "禮物頁面沒有顯示序號"
+  },
+  "pendingReasonNotSteamKey": {
+    "message": "不是 Steam 序號，請依 IndieGala 的說明兌換"
+  },
+  "pendingReasonKeyNotShown": {
+    "message": "IndieGala 沒有顯示序號"
+  },
+  "pendingIndieGalaKeyNotRead": {
+    "message": "沒有讀取到序號，它在 IndieGala 上。"
+  },
+  "pendingOpenOnIndieGala": {
+    "message": "在 IndieGala 開啟"
+  },
+  "pendingAmazonCodeNotRead": {
+    "message": "沒有讀取到序號，它在 Amazon 頁面上。"
+  },
+  "pendingOpenOnAmazon": {
+    "message": "在 Amazon 開啟"
+  },
+  "reviewPromptTitle": {
+    "message": "喜歡 Free Game Claimer 嗎？"
+  },
+  "reviewPromptBody_one": {
+    "message": "它已為你領取了 $COUNT$ 款遊戲。花幾秒評個分，能幫其他玩家找到它。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "reviewPromptBody_other": {
+    "message": "它已為你領取了 $COUNT$ 款遊戲。花幾秒評個分，能幫其他玩家找到它。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewPromptRate": {
+    "message": "去評分"
+  },
+  "promptNotNow": {
+    "message": "以後再說"
+  },
+  "reviewPromptReport": {
+    "message": "無法使用？回報問題"
+  },
+  "sponsorCardTitle_one": {
+    "message": "它已為你領取了 $COUNT$ 款遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sponsorCardTitle_other": {
+    "message": "它已為你領取了 $COUNT$ 款遊戲",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "sponsorCardBody": {
+    "message": "免費，由我利用業餘時間開發。你的捐款能讓它在商店改版後繼續運作。可單次或按月捐款。"
+  },
+  "sponsorCardButton": {
+    "message": "捐款"
+  },
+  "footerContact": {
+    "message": "聯絡"
+  },
+  "badgeUpdated": {
+    "message": "新"
+  },
+  "whatsNewTitle": {
+    "message": "$VERSION$ 版新功能",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "4.0"
+      }
+    }
+  },
+  "whatsNewFabAssets": {
+    "message": "領取 Fab 的免費資源：在 Epic Games 下開啟「$SETTING$」。",
+    "placeholders": {
+      "setting": {
+        "content": "$1",
+        "example": "Fab assets"
+      }
+    }
+  },
+  "whatsNewHideGames": {
+    "message": "隱藏你不想看到的遊戲，它們仍會被領取。"
+  },
+  "whatsNewDismiss": {
+    "message": "看過商店的警告後，可以將其忽略。"
+  },
+  "whatsNewGotIt": {
+    "message": "知道了"
+  },
+  "whatsNewReadMore": {
+    "message": "了解詳情"
+  },
+  "welcomeTitle": {
+    "message": "Free Game Claimer 如何運作",
+    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
+  },
+  "welcomeText": {
+    "message": "它會使用你在此瀏覽器中已登入的商店帳號領取免費遊戲。如果你已經登入，就不需要任何操作。",
+    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
+  },
+  "welcomeFirstClaimAt": {
+    "message": "首次領取時間：$TIME$",
+    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "10:30"
+      }
+    }
+  },
+  "welcomeFirstClaimTomorrow": {
+    "message": "首次領取時間：明天 $TIME$",
+    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "10:30"
+      }
+    }
+  },
+  "welcomeFirstClaimSoon": {
+    "message": "首次領取即將開始",
+    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+  },
+  "welcomeFirstClaimRunning": {
+    "message": "正在進行首次領取…",
+    "description": "Status line on the welcome card while a claiming run is going."
+  },
+  "welcomeAutoClaimOff": {
+    "message": "自動領取已關閉：請按「立即領取」來領取。",
+    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "welcomeGotIt": {
+    "message": "知道了",
+    "description": "Button on the welcome card that dismisses it."
+  },
+  "welcomeHowItWorks": {
+    "message": "運作方式",
+    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+  },
+  "skipRulesTitle": {
+    "message": "略過遊戲"
+  },
+  "skipRulesTip": {
+    "message": "符合此處所選條件的 Steam 免費遊戲不會自動領取。你仍可在「免費遊戲」分頁中領取。"
+  },
+  "skipRulesOn": {
+    "message": "已開啟"
+  },
+  "skipRulesOff": {
+    "message": "已關閉"
+  },
+  "skipAiDisclosed": {
+    "message": "AI 生成內容聲明"
+  },
+  "skipMature": {
+    "message": "成人內容"
+  },
+  "skipTagsLabel": {
+    "message": "標籤："
+  },
+  "skipTagHorror": {
+    "message": "恐怖"
+  },
+  "skipTagAnime": {
+    "message": "日本動畫"
+  },
+  "skipTagVisualNovel": {
+    "message": "視覺小說"
+  },
+  "skipTagDatingSim": {
+    "message": "戀愛模擬"
+  },
+  "skipTagEarlyAccess": {
+    "message": "搶先體驗"
+  },
+  "skipTagCasual": {
+    "message": "休閒"
+  },
+  "skipTagPuzzle": {
+    "message": "解謎"
+  },
+  "skipTagSimulation": {
+    "message": "模擬"
+  },
+  "skipTagStrategy": {
+    "message": "策略"
+  },
+  "skipTagSports": {
+    "message": "運動"
+  },
+  "skipTagRacing": {
+    "message": "競速"
+  },
+  "skipTagShooter": {
+    "message": "射擊"
+  },
+  "skipTagSurvival": {
+    "message": "生存"
+  },
+  "skipTagMmo": {
+    "message": "大型多人"
+  },
+  "gameSkipped": {
+    "message": "已略過：$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "成人內容"
+      }
+    }
+  },
+  "skipReasonAi": {
+    "message": "AI 聲明"
+  },
+  "skipReasonMature": {
+    "message": "成人內容"
+  },
+  "skipReasonRating": {
+    "message": "評價"
+  }
+}

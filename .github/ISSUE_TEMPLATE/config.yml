@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/mustafa-alnafaai/ghanima/security/advisories/new
+    about: Please report vulnerabilities privately, never in a public issue.
+  - name: Read the support and verification notes
+    url: https://github.com/mustafa-alnafaai/ghanima#honest-verification-status
+    about: What is verified, known limitations and the current signing status.

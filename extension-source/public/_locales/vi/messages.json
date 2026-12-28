@@ -1,0 +1,1033 @@
+{
+  "extName": {
+    "message": "Ghanima"
+  },
+  "extDescription": {
+    "message": "Tự động nhận game miễn phí từ Epic Games Store, Steam, GOG, IndieGala và Prime Gaming. Chỉ cần luôn đăng nhập."
+  },
+  "extActionTitle": {
+    "message": "Ghanima"
+  },
+  "catalogLocale": {
+    "message": "vi"
+  },
+  "headerClaimedCount_one": {
+    "message": "Đã nhận $COUNT$ game",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "headerClaimedCount_other": {
+    "message": "Đã nhận $COUNT$ game",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "47"
+      }
+    }
+  },
+  "headerClaimingStatus": {
+    "message": "Đang nhận…"
+  },
+  "headerClaimingProgress": {
+    "message": "Đang nhận $CURRENT$/$TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "2"
+      },
+      "total": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "headerNextEpicGame": {
+    "message": "Game Epic tiếp theo sau $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "3:40"
+      }
+    }
+  },
+  "headerNextEpicGameTip": {
+    "message": "Epic thường yêu cầu captcha sau hơn 3 lần nhận trong 5 phút, nên lần tiếp theo phải chờ."
+  },
+  "lastCheckJustNow": {
+    "message": "Vừa kiểm tra"
+  },
+  "lastCheckToday": {
+    "message": "Đã kiểm tra lúc $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "14:05"
+      }
+    }
+  },
+  "lastCheckEarlier": {
+    "message": "Đã kiểm tra $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 11, 14:05"
+      }
+    }
+  },
+  "newGamesCount_one": {
+    "message": "$COUNT$ game mới",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "newGamesCount_other": {
+    "message": "$COUNT$ game mới",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "newGamesNone": {
+    "message": "không có game mới"
+  },
+  "lastCheckSummary": {
+    "message": "$CHECKED$, $FOUND$",
+    "placeholders": {
+      "checked": {
+        "content": "$1",
+        "example": "Checked at 14:05"
+      },
+      "found": {
+        "content": "$2",
+        "example": "2 new games"
+      }
+    }
+  },
+  "checkTimesSummary": {
+    "message": "$CHECKED$, $NEXT$",
+    "placeholders": {
+      "checked": {
+        "content": "$1",
+        "example": "Checked at 14:05"
+      },
+      "next": {
+        "content": "$2",
+        "example": "next at 20:05"
+      }
+    }
+  },
+  "nextCheckToday": {
+    "message": "lần tới lúc $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "20:05"
+      }
+    }
+  },
+  "nextCheckLater": {
+    "message": "lần tới $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 20, 08:00"
+      }
+    }
+  },
+  "nextCheckBrowserStart": {
+    "message": "lần tới khi mở trình duyệt"
+  },
+  "nextCheckSoon": {
+    "message": "sắp kiểm tra lần tới"
+  },
+  "gameNewTag": {
+    "message": "Mới"
+  },
+  "sponsorPill": {
+    "message": "Quyên góp"
+  },
+  "sponsorPillTooltip": {
+    "message": "Quyên góp một lần hoặc hằng tháng. Từ 5 USD mỗi tháng, tên bạn sẽ có trong README."
+  },
+  "tabsLabel": {
+    "message": "Mục"
+  },
+  "settingsTab": {
+    "message": "Cài đặt"
+  },
+  "freeGamesTab": {
+    "message": "Game miễn phí"
+  },
+  "claimedTab": {
+    "message": "Đã nhận"
+  },
+  "claimedEmpty": {
+    "message": "Game mà tiện ích đã nhận sẽ hiện ở đây."
+  },
+  "claimedSearchLabel": {
+    "message": "Tìm game đã nhận"
+  },
+  "claimedSearchEmpty": {
+    "message": "Không có game đã nhận nào khớp."
+  },
+  "claimedOlderNote": {
+    "message": "Có thể thiếu các game đã nhận trước phiên bản 4.3."
+  },
+  "claimedExport": {
+    "message": "Xuất CSV"
+  },
+  "autoClaimSwitch": {
+    "message": "Tự động nhận"
+  },
+  "autoCheckSwitch": {
+    "message": "Tự động kiểm tra"
+  },
+  "autoClaimPaused": {
+    "message": "đã tạm dừng"
+  },
+  "claimNowButton": {
+    "message": "Nhận ngay"
+  },
+  "claimNowButtonBusy": {
+    "message": "Đang nhận…"
+  },
+  "checkNowButton": {
+    "message": "Kiểm tra ngay"
+  },
+  "checkNowButtonBusy": {
+    "message": "Đang kiểm tra…"
+  },
+  "listOnlySwitch": {
+    "message": "Chỉ liệt kê, không nhận"
+  },
+  "notifyNewGamesSwitch": {
+    "message": "Thông báo khi có game mới"
+  },
+  "freeGamesPageLink": {
+    "message": "Xem tất cả game miễn phí"
+  },
+  "notificationsRequestFailed": {
+    "message": "Trình duyệt không cho phép tiện ích này hiển thị thông báo. Hãy cho phép trong phần cài đặt tiện ích của trình duyệt rồi thử lại."
+  },
+  "newGamesNoticeTitle_one": {
+    "message": "$COUNT$ game miễn phí mới",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "newGamesNoticeTitle_other": {
+    "message": "$COUNT$ game miễn phí mới",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "scheduleCheckLabel": {
+    "message": "Kiểm tra"
+  },
+  "scheduleAtLabel": {
+    "message": "lúc"
+  },
+  "scheduleFrequencyTooltip": {
+    "message": "Cũng kiểm tra ngay khi game miễn phí tiếp theo của Epic ra mắt."
+  },
+  "scheduleHourTooltip": {
+    "message": "Lần kiểm tra trong ngày sẽ chờ đến giờ này; nếu lúc đó trình duyệt đang đóng, nó sẽ chạy khi bạn mở lại trong ngày."
+  },
+  "scheduleAnyTime": {
+    "message": "Bất kỳ lúc nào"
+  },
+  "frequencyBrowserStart": {
+    "message": "Khi mở trình duyệt"
+  },
+  "frequencyHourly": {
+    "message": "Mỗi giờ"
+  },
+  "frequencyEvery6Hours": {
+    "message": "Mỗi 6 giờ"
+  },
+  "frequencyEvery12Hours": {
+    "message": "Mỗi 12 giờ"
+  },
+  "frequencyDaily": {
+    "message": "Mỗi ngày"
+  },
+  "storesLabel": {
+    "message": "Cửa hàng"
+  },
+  "loginLoggedIn": {
+    "message": "Đã đăng nhập"
+  },
+  "loginLoggedInTooltip": {
+    "message": "Đã đăng nhập ở lần nhận gần nhất"
+  },
+  "loginLogIn": {
+    "message": "Đăng nhập"
+  },
+  "signedOutNotice": {
+    "message": "$STORE$: chưa đăng nhập.",
+    "description": "Popup, above the tabs: shown for each store that is switched on while the extension found it signed out. $STORE$ is the store's name (Epic Games, Steam, GOG, IndieGala, Prime Gaming). A \"Log in\" link follows it.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "epicSignOutHint": {
+    "message": "Epic liên tục đăng xuất bạn. Hãy đánh dấu \"Ghi nhớ tôi\" khi nhập mật khẩu."
+  },
+  "epicSignOutHintLink": {
+    "message": "Tại sao?"
+  },
+  "loginSignedOutTooltip": {
+    "message": "Chưa đăng nhập ở lần nhận gần nhất nên không thể nhận game miễn phí. Bấm để đăng nhập."
+  },
+  "loginUncheckedTooltip": {
+    "message": "Chưa kiểm tra. Bấm để đăng nhập."
+  },
+  "primeNoMembership": {
+    "message": "Không có Prime"
+  },
+  "primeNoMembershipTooltip": {
+    "message": "Đã đăng nhập, nhưng tài khoản Amazon này không có Prime nên không thể nhận ưu đãi Prime Gaming."
+  },
+  "healthNetwork": {
+    "message": "Không kết nối được"
+  },
+  "healthChanged": {
+    "message": "Cửa hàng đã đổi"
+  },
+  "healthCaptcha": {
+    "message": "Cần captcha"
+  },
+  "healthAction": {
+    "message": "Cần bạn xử lý"
+  },
+  "healthUnfinished": {
+    "message": "Chưa nhận xong"
+  },
+  "healthTooltip": {
+    "message": "$DETAIL$ ($TIME$)",
+    "placeholders": {
+      "detail": {
+        "content": "$1",
+        "example": "Epic's checkout didn't finish; it's retried tomorrow"
+      },
+      "time": {
+        "content": "$2",
+        "example": "11/14/2026, 9:30:00 AM"
+      }
+    }
+  },
+  "healthOpenDetails": {
+    "message": "Xem lỗi gì"
+  },
+  "healthNetworkHelp": {
+    "message": "Tiện ích không kết nối được với $STORE$, kể cả sau khi thử lại. Lỗi này thường tự hết. Nếu vẫn tiếp diễn, hãy kiểm tra $STORE$ có mở được trong trình duyệt này không, và VPN, bộ lọc DNS hay trình chặn quảng cáo có đang chặn nó không.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthChangedHelp": {
+    "message": "$STORE$ trả lời theo cách tiện ích không nhận ra, nên có lẽ cửa hàng đã thay đổi. Tiện ích cần được cập nhật: vui lòng báo lỗi.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthCaptchaHelp": {
+    "message": "$STORE$ yêu cầu giải captcha trong thẻ đang mở. Hãy giải ở đó và việc nhận sẽ tự hoàn tất.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthActionHelp": {
+    "message": "$STORE$ cần bạn làm một bước trên trang game trước, ví dụ xác nhận tuổi hoặc vượt qua bước kiểm tra bảo mật. Hãy làm trong thẻ đang mở và việc nhận sẽ tự hoàn tất, hoặc bấm \"Thử lại\" sau khi xong.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthUnfinishedHelp": {
+    "message": "Một lần nhận trên $STORE$ đã dừng trước khi game được thêm. Bấm Thử lại, hoặc sẽ thử lại ở lần kiểm tra tiếp theo.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthFabUnfinishedHelp": {
+    "message": "Một lần nhận trên $STORE$ đã dừng trước khi game được thêm. Bấm \"Nhận ngay\", hoặc sẽ thử lại ở lần kiểm tra tiếp theo.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthActionHelpListOnly": {
+    "message": "$STORE$ cần bạn làm một bước trên trang game trước, ví dụ xác nhận tuổi hoặc vượt qua bước kiểm tra bảo mật. Hãy làm trong thẻ đang mở và việc nhận sẽ tự hoàn tất, hoặc bấm \"Nhận\" ở game đó trong mục Game miễn phí sau khi xong.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthUnfinishedHelpListOnly": {
+    "message": "Một lần nhận trên $STORE$ đã dừng trước khi game được thêm. Bấm \"Nhận\" ở game đó trong mục Game miễn phí để thử lại.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "reportProblem": {
+    "message": "Báo lỗi này"
+  },
+  "reportProblemFooter": {
+    "message": "Báo lỗi"
+  },
+  "dialogClose": {
+    "message": "Đóng"
+  },
+  "healthEpicGetButtonMissing": {
+    "message": "Không tìm thấy nút \"Get\" trên trang game miễn phí"
+  },
+  "healthEpicCheckoutUnfinished": {
+    "message": "Bước thanh toán của Epic chưa xong; sẽ thử lại vào ngày mai"
+  },
+  "healthNotFree": {
+    "message": "Không miễn phí cho bạn"
+  },
+  "healthNotFreeHelp": {
+    "message": "Bước thanh toán của $STORE$ hiện giá cho một game mà tiện ích ghi là miễn phí, nên tiện ích không đặt hàng. Tiện ích sẽ thử nhận game đó lại sau.",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "Epic Games"
+      }
+    }
+  },
+  "healthEpicNotFree": {
+    "message": "Bước thanh toán của Epic hiện giá, nên không có đơn hàng nào được đặt"
+  },
+  "healthEpicOrderUnchecked": {
+    "message": "Tiện ích không kiểm tra được giá ở bước thanh toán của Epic, nên không đặt hàng; sẽ thử lại vào ngày mai"
+  },
+  "healthEpicCaptcha": {
+    "message": "Epic yêu cầu giải captcha trong thẻ đang mở để hoàn tất việc nhận"
+  },
+  "healthEpicGate": {
+    "message": "Epic yêu cầu bạn xác nhận một thông tin trên trang game, ví dụ ngày sinh"
+  },
+  "healthEpicSecurityCheck": {
+    "message": "Epic hiện bước kiểm tra bảo mật (\"Xác minh bạn là con người\") thay cho trang game"
+  },
+  "healthFabSecurityCheck": {
+    "message": "Bước kiểm tra trình duyệt của Fab chưa hoàn tất."
+  },
+  "healthFabActionHelp": {
+    "message": "Fab kiểm tra một số trình duyệt trước khi phản hồi. Hãy mở fab.com trong một thẻ, đợi bước kiểm tra xong, rồi bấm \"Nhận ngay\"."
+  },
+  "healthFabActionHelpListOnly": {
+    "message": "Fab kiểm tra một số trình duyệt trước khi phản hồi. Hãy mở fab.com trong một thẻ, đợi bước kiểm tra xong, rồi bấm \"Kiểm tra ngay\"."
+  },
+  "healthPrimeLinkAccount": {
+    "message": "Tài khoản của cửa hàng này chưa được liên kết với Amazon."
+  },
+  "healthPrimeLinkHelp": {
+    "message": "Amazon yêu cầu liên kết tài khoản của cửa hàng có trò chơi trước. Mở trang trò chơi trên Amazon, liên kết tài khoản ở đó, rồi bấm \"Nhận ngay\"."
+  },
+  "healthFabTerms": {
+    "message": "Bạn chưa chấp nhận thỏa thuận giấy phép của Fab."
+  },
+  "healthFabTermsHelp": {
+    "message": "Fab yêu cầu bạn chấp nhận thỏa thuận giấy phép của họ trước. Trên fab.com, hãy thêm một tài nguyên miễn phí vào thư viện, chấp nhận thỏa thuận mà Fab hiển thị, rồi bấm \"Nhận ngay\"."
+  },
+  "healthFabTermsHelpListOnly": {
+    "message": "Fab yêu cầu bạn chấp nhận thỏa thuận giấy phép của họ trước. Trên fab.com, hãy thêm một tài nguyên miễn phí vào thư viện, chấp nhận thỏa thuận mà Fab hiển thị, rồi bấm \"Nhận\" ở tài nguyên đó trong mục Game miễn phí."
+  },
+  "healthOpenFab": {
+    "message": "Mở fab.com"
+  },
+  "steamMinRatingLabel": {
+    "message": "Đánh giá tối thiểu"
+  },
+  "steamMinRatingTooltip": {
+    "message": "Bỏ qua game Steam miễn phí có đánh giá kém tích cực hơn mức này."
+  },
+  "steamMinRatingAny": {
+    "message": "Bất kỳ"
+  },
+  "steamMinRatingOption": {
+    "message": "$PERCENT$%+ ($RATING$)",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "80"
+      },
+      "rating": {
+        "content": "$2",
+        "example": "Very Positive"
+      }
+    }
+  },
+  "steamMinRatingCustom": {
+    "message": "$PERCENT$%+ (tùy chỉnh)",
+    "placeholders": {
+      "percent": {
+        "content": "$1",
+        "example": "73"
+      }
+    }
+  },
+  "steamRatingVeryPositive": {
+    "message": "Rất tích cực"
+  },
+  "steamRatingMostlyPositive": {
+    "message": "Khá tích cực"
+  },
+  "steamRatingMixed": {
+    "message": "Trái chiều"
+  },
+  "steamRatingMostlyNegative": {
+    "message": "Khá tiêu cực"
+  },
+  "epicSales": {
+    "message": "Giảm giá 100%"
+  },
+  "epicAndroid": {
+    "message": "Game Android"
+  },
+  "epicIos": {
+    "message": "Game iOS (chỉ ở EU)"
+  },
+  "fabAssets": {
+    "message": "Tài nguyên Fab"
+  },
+  "fabLicense": {
+    "message": "Giấy phép"
+  },
+  "fabLicenseProfessional": {
+    "message": "Professional"
+  },
+  "fabLicensePersonal": {
+    "message": "Personal"
+  },
+  "accessRequestFailed": {
+    "message": "Trình duyệt không cho phép tiện ích này dùng $SITE$. Hãy cho phép tiện ích trên trang đó trong phần cài đặt tiện ích của trình duyệt rồi thử lại.",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "store.epicgames.com"
+      }
+    }
+  },
+  "captchaNotice": {
+    "message": "Free Game Claimer: hãy giải captcha, việc nhận game sẽ tự hoàn tất."
+  },
+  "epicActionNotice": {
+    "message": "Free Game Claimer: hãy làm theo yêu cầu của trang này, việc nhận game sẽ tự hoàn tất."
+  },
+  "epicTurnNotice": {
+    "message": "Free Game Claimer: việc nhận game sẽ tự tiếp tục. Bạn không cần nhấn gì cả."
+  },
+  "captchaTabTitle": {
+    "message": "Captcha"
+  },
+  "healthReportIfRepeats": {
+    "message": "Vẫn lặp lại?"
+  },
+  "healthReportIt": {
+    "message": "Báo lỗi"
+  },
+  "healthRetry": {
+    "message": "Thử lại"
+  },
+  "healthDismiss": {
+    "message": "Bỏ qua"
+  },
+  "indieGalaWheel": {
+    "message": "Vòng quay may mắn"
+  },
+  "indieGalaLastPrize": {
+    "message": "Giải gần nhất: $PRIZE$ ($DATE$)",
+    "placeholders": {
+      "prize": {
+        "content": "$1",
+        "example": "50 Galasilver"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "indieGalaSteamKeyActivated": {
+    "message": "Đã kích hoạt key Steam: $GAME$ ($DATE$)",
+    "placeholders": {
+      "game": {
+        "content": "$1",
+        "example": "Some Game"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "indieGalaSteamKeyOwned": {
+    "message": "Đã sở hữu game của key Steam: $GAME$ ($DATE$)",
+    "placeholders": {
+      "game": {
+        "content": "$1",
+        "example": "Some Game"
+      },
+      "date": {
+        "content": "$2",
+        "example": "11/14/2026"
+      }
+    }
+  },
+  "primeRegionalAccess": {
+    "message": "Amazon chuyển bạn đến $HOST$. $BUTTON$ để có thể nhận game Prime Gaming ở đó.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "luna.amazon.de"
+      },
+      "button": {
+        "content": "$2",
+        "example": "Allow access"
+      }
+    }
+  },
+  "primeRegionalAccessButton": {
+    "message": "Cho phép truy cập"
+  },
+  "primeClaimOffersFor": {
+    "message": "Nhận ưu đãi cho:"
+  },
+  "primePickAtLeastOne": {
+    "message": "Chọn ít nhất một, nếu không sẽ không nhận gì cả."
+  },
+  "legacyEmailLabel": {
+    "message": "Email Legacy Games"
+  },
+  "legacyEmailPlaceholder": {
+    "message": "ban@example.com"
+  },
+  "legacyEmailInvalid": {
+    "message": "Email không hợp lệ: mã sẽ được điền sẵn để bạn tự hoàn tất."
+  },
+  "legacyEmailHint": {
+    "message": "Mã sẽ gửi đến email này (không có bản tin). Để trống nếu muốn tự hoàn tất từng mã."
+  },
+  "gamesEmpty": {
+    "message": "Hiện chưa có game miễn phí."
+  },
+  "gamesFilterEmpty": {
+    "message": "Không có game nào khớp bộ lọc này."
+  },
+  "platformFilterLabel": {
+    "message": "Lọc theo nền tảng"
+  },
+  "comingNextTitle": {
+    "message": "Sắp tới ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "gameHideButton": {
+    "message": "Ẩn"
+  },
+  "gameUnhideButton": {
+    "message": "Bỏ ẩn"
+  },
+  "hiddenTitle": {
+    "message": "Đã ẩn ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "hiddenTip": {
+    "message": "Trò chơi đã ẩn vẫn được nhận."
+  },
+  "gameClaimedPrime": {
+    "message": "Đã nhận"
+  },
+  "gameInLibrary": {
+    "message": "Đã có trong thư viện"
+  },
+  "gameOpenButton": {
+    "message": "Mở"
+  },
+  "gameClaimButton": {
+    "message": "Nhận"
+  },
+  "gameClaimStarted": {
+    "message": "Đã bắt đầu"
+  },
+  "gameFreeUntil": {
+    "message": "Miễn phí đến $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Nov 13"
+      }
+    }
+  },
+  "gameFreeFrom": {
+    "message": "Từ $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Nov 13"
+      }
+    }
+  },
+  "gameDateRange": {
+    "message": "$START$ – $END$",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 13"
+      },
+      "end": {
+        "content": "$2",
+        "example": "Nov 20"
+      }
+    }
+  },
+  "pendingTitle": {
+    "message": "Cần đổi mã thủ công"
+  },
+  "pendingStore": {
+    "message": "($STORE$)",
+    "placeholders": {
+      "store": {
+        "content": "$1",
+        "example": "GOG"
+      }
+    }
+  },
+  "pendingCopy": {
+    "message": "Sao chép"
+  },
+  "pendingCopied": {
+    "message": "Đã chép"
+  },
+  "pendingActivate": {
+    "message": "Kích hoạt"
+  },
+  "pendingTryAgain": {
+    "message": "Thử lại"
+  },
+  "pendingDismiss": {
+    "message": "Xóa"
+  },
+  "pendingReasonSteamInvalid": {
+    "message": "Steam báo key không hợp lệ"
+  },
+  "pendingReasonSteamUsed": {
+    "message": "Steam báo key này đã được tài khoản khác dùng"
+  },
+  "pendingReasonSteamRateLimited": {
+    "message": "Steam yêu cầu tạm nghỉ vì kích hoạt quá nhiều; hãy thử lại sau"
+  },
+  "pendingReasonSteamRegion": {
+    "message": "Steam báo game này không bán ở quốc gia của bạn"
+  },
+  "pendingReasonSteamNeedsBaseGame": {
+    "message": "Steam báo cần có game khác trước"
+  },
+  "pendingReasonSteamSignedOut": {
+    "message": "Đăng nhập Steam rồi kích hoạt"
+  },
+  "pendingReasonSteamFailed": {
+    "message": "Steam không kích hoạt được"
+  },
+  "pendingReasonSteamUnfinished": {
+    "message": "Kích hoạt trên Steam chưa xong"
+  },
+  "pendingReasonGiftNotShown": {
+    "message": "Trúng từ vòng quay; quà chưa hiện trong G. Giveaway"
+  },
+  "pendingReasonGiftPageNotOpened": {
+    "message": "Trang quà không mở được"
+  },
+  "pendingReasonGiftNoKey": {
+    "message": "Trang quà không hiện key"
+  },
+  "pendingReasonNotSteamKey": {
+    "message": "Không phải key Steam; đổi ở nơi IndieGala hướng dẫn"
+  },
+  "pendingReasonKeyNotShown": {
+    "message": "IndieGala không hiện key"
+  },
+  "pendingIndieGalaKeyNotRead": {
+    "message": "Chưa đọc được key; key nằm trên IndieGala."
+  },
+  "pendingOpenOnIndieGala": {
+    "message": "Mở trên IndieGala"
+  },
+  "pendingAmazonCodeNotRead": {
+    "message": "Chưa đọc được mã; mã nằm trên trang Amazon."
+  },
+  "pendingOpenOnAmazon": {
+    "message": "Mở trên Amazon"
+  },
+  "reviewPromptTitle": {
+    "message": "Bạn có thích Free Game Claimer không?"
+  },
+  "reviewPromptBody_one": {
+    "message": "Tiện ích đã nhận $COUNT$ game cho bạn. Một đánh giá nhanh giúp người chơi khác tìm thấy nó.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "reviewPromptBody_other": {
+    "message": "Tiện ích đã nhận $COUNT$ game cho bạn. Một đánh giá nhanh giúp người chơi khác tìm thấy nó.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "reviewPromptRate": {
+    "message": "Đánh giá"
+  },
+  "promptNotNow": {
+    "message": "Để sau"
+  },
+  "reviewPromptReport": {
+    "message": "Không chạy? Báo lỗi"
+  },
+  "sponsorCardTitle_one": {
+    "message": "Đã nhận $COUNT$ game cho bạn",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sponsorCardTitle_other": {
+    "message": "Đã nhận $COUNT$ game cho bạn",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
+  },
+  "sponsorCardBody": {
+    "message": "Miễn phí và được làm trong thời gian rảnh của tôi. Các khoản quyên góp giúp tiện ích tiếp tục chạy khi các cửa hàng thay đổi. Quyên góp một lần hoặc hằng tháng."
+  },
+  "sponsorCardButton": {
+    "message": "Quyên góp"
+  },
+  "footerContact": {
+    "message": "Liên hệ"
+  },
+  "badgeUpdated": {
+    "message": "Mới"
+  },
+  "whatsNewTitle": {
+    "message": "Có gì mới trong phiên bản $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "4.0"
+      }
+    }
+  },
+  "whatsNewFabAssets": {
+    "message": "Nhận tài nguyên miễn phí của Fab: bật \"$SETTING$\" trong mục Epic Games.",
+    "placeholders": {
+      "setting": {
+        "content": "$1",
+        "example": "Fab assets"
+      }
+    }
+  },
+  "whatsNewHideGames": {
+    "message": "Ẩn những game bạn không muốn thấy. Chúng vẫn được nhận."
+  },
+  "whatsNewDismiss": {
+    "message": "Bỏ qua cảnh báo của cửa hàng sau khi bạn đã đọc."
+  },
+  "whatsNewGotIt": {
+    "message": "Đã hiểu"
+  },
+  "whatsNewReadMore": {
+    "message": "Xem thêm"
+  },
+  "welcomeTitle": {
+    "message": "Free Game Claimer hoạt động thế nào",
+    "description": "Title of the welcome card at the top of the popup, shown to fresh installs."
+  },
+  "welcomeText": {
+    "message": "Tiện ích nhận game miễn phí bằng các tài khoản cửa hàng bạn đã đăng nhập trên trình duyệt này. Nếu bạn đã đăng nhập, bạn không cần làm gì cả.",
+    "description": "Body of the welcome card: explains that claiming uses the store accounts already signed in in this browser."
+  },
+  "welcomeFirstClaimAt": {
+    "message": "Lần nhận đầu tiên lúc $TIME$",
+    "description": "Status line on the welcome card: the first claim runs today at this time. $TIME$ is a clock time.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "10:30"
+      }
+    }
+  },
+  "welcomeFirstClaimTomorrow": {
+    "message": "Lần nhận đầu tiên vào ngày mai lúc $TIME$",
+    "description": "Status line on the welcome card: the first claim runs tomorrow at this time. $TIME$ is a clock time.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "10:30"
+      }
+    }
+  },
+  "welcomeFirstClaimSoon": {
+    "message": "Lần nhận đầu tiên sẽ bắt đầu ngay",
+    "description": "Status line on the welcome card: the first claim's time has come and it starts any moment."
+  },
+  "welcomeFirstClaimRunning": {
+    "message": "Đang nhận lần đầu…",
+    "description": "Status line on the welcome card while a claiming run is going."
+  },
+  "welcomeAutoClaimOff": {
+    "message": "Tự động nhận đang tắt: bấm Nhận ngay để nhận.",
+    "description": "Status line on the welcome card when the Auto-claim switch is off. Names the Claim now button."
+  },
+  "welcomeGotIt": {
+    "message": "Đã hiểu",
+    "description": "Button on the welcome card that dismisses it."
+  },
+  "welcomeHowItWorks": {
+    "message": "Cách hoạt động",
+    "description": "Link on the welcome card to the setup page on the website. Shares a row with the buttons: keep it short."
+  },
+  "skipRulesTitle": {
+    "message": "Bỏ qua game"
+  },
+  "skipRulesTip": {
+    "message": "Game Steam miễn phí khớp với lựa chọn của bạn ở đây sẽ không được nhận tự động. Bạn vẫn có thể nhận chúng trong thẻ Game miễn phí."
+  },
+  "skipRulesOn": {
+    "message": "Bật"
+  },
+  "skipRulesOff": {
+    "message": "Tắt"
+  },
+  "skipAiDisclosed": {
+    "message": "Công bố nội dung tạo bởi AI"
+  },
+  "skipMature": {
+    "message": "Nội dung người lớn"
+  },
+  "skipTagsLabel": {
+    "message": "Thẻ:"
+  },
+  "skipTagHorror": {
+    "message": "Kinh dị"
+  },
+  "skipTagAnime": {
+    "message": "Anime"
+  },
+  "skipTagVisualNovel": {
+    "message": "Visual Novel"
+  },
+  "skipTagDatingSim": {
+    "message": "Mô phỏng hẹn hò"
+  },
+  "skipTagEarlyAccess": {
+    "message": "Truy cập sớm"
+  },
+  "skipTagCasual": {
+    "message": "Đơn giản"
+  },
+  "skipTagPuzzle": {
+    "message": "Giải đố"
+  },
+  "skipTagSimulation": {
+    "message": "Mô phỏng"
+  },
+  "skipTagStrategy": {
+    "message": "Chiến thuật"
+  },
+  "skipTagSports": {
+    "message": "Thể thao"
+  },
+  "skipTagRacing": {
+    "message": "Đua tốc độ"
+  },
+  "skipTagShooter": {
+    "message": "Bắn súng"
+  },
+  "skipTagSurvival": {
+    "message": "Sinh tồn"
+  },
+  "skipTagMmo": {
+    "message": "Trực tuyến nhiều người chơi"
+  },
+  "gameSkipped": {
+    "message": "Đã bỏ qua: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "nội dung người lớn"
+      }
+    }
+  },
+  "skipReasonAi": {
+    "message": "nội dung AI"
+  },
+  "skipReasonMature": {
+    "message": "nội dung người lớn"
+  },
+  "skipReasonRating": {
+    "message": "đánh giá"
+  }
+}

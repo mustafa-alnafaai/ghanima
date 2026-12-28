@@ -1,0 +1,26 @@
+Ghanima — غنيمة
+Automatic free-game claimer for Epic Games, Steam, GOG and IndieGala
+Copyright (C) 2026 Mustafa S.AL-Nafaai (مصطفى سعد النافعي)
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+The full license text is in LICENSE. The bundled browser engine in
+extension/ is a modified fork of Free Game Claimer 4.4.0
+(https://github.com/spin311/epic-free-games-claim), GPL-3.0; its
+upstream copyrights remain with its authors. The exact source of the
+distributed fork is in extension-source/. See THIRD-PARTY-NOTICES.md,
+AUTHORS.md and COPYRIGHT.md for details.
+
+Ghanima is an independent project, not affiliated with or endorsed by
+Epic Games, Valve/Steam, GOG, IndieGala or the Free Game Claimer authors.
+Trademarks and store names belong to their respective owners.

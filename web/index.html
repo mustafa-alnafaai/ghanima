@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google" content="notranslate">
+  <meta name="gh-token" content="__APP_TOKEN__">
+  <meta name="gh-version" content="__APP_VERSION__">
+  <meta name="gh-extension-id" content="onpijcckkoeakabbacgkcoieomkfaief">
+  <meta name="gh-bridge-token" content="__BRIDGE_TOKEN__">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1026">
+  <title>غنيمة — Ghanima</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/static/styles.css">
+  <!-- Loaded in <head> so the saved language and text direction apply before
+       the interface paints. It also provides the English dictionary. -->
+  <script src="/static/i18n.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="/static/logo.png" alt="" width="46" height="46">
+        <div class="brand-copy">
+          <div class="brand-name">غنيمة <span>GHANIMA</span></div>
+          <div class="brand-tagline">استلام تلقائي للألعاب المجانية</div>
+        </div>
+      </div>
+
+      <div class="nav-wrap">
+        <div class="nav-label">القائمة</div>
+        <nav class="nav" aria-label="التنقل الرئيسي">
+          <button class="nav-item is-active" type="button" data-nav="offers" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 7v14"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg>
+            </span>
+            <span class="nav-text">الرئيسية</span>
+            <span class="nav-badge" id="navOffersBadge">0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="library">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+            </span>
+            <span class="nav-text">مكتبتي</span>
+            <span class="nav-badge" id="navLibraryBadge">0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav="settings">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h7"/><path d="M15 18h5"/><circle cx="13" cy="18" r="2"/></svg>
+            </span>
+            <span class="nav-text">الإعدادات</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="sidebarScan" class="scan-card" aria-live="polite"></div>
+        <p class="sidebar-note">تفحص المتاجر، تستلم المجاني لحسابك، وتحفظ كل شي عندك.</p>
+        <div class="lang-switch" role="group" aria-label="لغة الواجهة">
+          <button type="button" class="lang-btn" data-lang="ar" lang="ar" aria-pressed="false">العربية</button>
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="connection-banner" id="connectionBanner" role="alert" hidden>
+        <span class="connection-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        </span>
+        <span id="connectionText">انقطع الاتصال بواجهة التطبيق.</span>
+      </div>
+      <div id="view" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="toasts" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript">فعّل JavaScript في Microsoft Edge حتى تعمل واجهة غنيمة.<br><span lang="en" dir="ltr">Enable JavaScript in Microsoft Edge to use Ghanima.</span></div>
+  </noscript>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

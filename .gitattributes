@@ -1,0 +1,34 @@
+* text=auto
+
+# Keep the encoding explicit for text files.
+*.md text
+*.py text
+*.js text
+*.css text
+*.html text
+*.json text
+*.yml text
+*.yaml text
+*.ps1 text
+*.vbs text
+*.xml text
+*.svg text
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.exe binary
+*.zip binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+
+# Local runtime data must never be committed.
+data/** -text
+extension/bridge-secret.json -text
+signed/** -text
+*.pfx binary
+*.pvk binary

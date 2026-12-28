@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-i18n:
+    name: Python tests, JS syntax, translation coverage
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python compile + unit tests
+        shell: pwsh
+        run: |
+          $env:PYTHONIOENCODING = "utf-8"
+          python -m compileall -q app.py ghanima tests
+          python -m unittest discover -s tests -v
+
+      - name: JavaScript syntax
+        shell: pwsh
+        run: |
+          node --check web/app.js
+          node --check web/i18n.js
+
+      - name: Translation coverage (every Arabic literal has English)
+        shell: pwsh
+        run: |
+          Push-Location tools/i18n
+          npm ci --no-audit --no-fund
+          node build.cjs --check
+          Pop-Location
+
+  extension-build:
+    name: Rebuild bundled claim engine from source
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install, type-check and build the extension
+        working-directory: extension-source
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          npm run compile
+          npm run build
+
+      - name: Check the built extension
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath "extension-source\dist\chrome-mv3\manifest.json")) {
+            throw "The extension build did not produce dist/chrome-mv3/manifest.json"
+          }
+
+  ui-tests:
+    name: Bilingual UI test (Playwright + Edge)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Install Playwright
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check playwright
+
+      - name: Run the English + Arabic interface test
+        shell: pwsh
+        env:
+          GHANIMA_EDGE_CHANNEL: msedge
+        run: python tests/ui/i18n_ui_test.py
+
+  package-smoke:
+    name: Build + package (smoke test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+
+      - name: Build Ghanima.exe with PyInstaller
+        shell: powershell
+        run: .\build.ps1
+
+      - name: Build the portable release ZIP and checksums
+        shell: powershell
+        run: .\release.ps1 -SkipBuild
+
+      - name: Check the package
+        shell: pwsh
+        run: |
+          $zips = @(Get-ChildItem -LiteralPath release -Filter "Ghanima-*-win64.zip")
+          if ($zips.Count -ne 1) { throw "Expected one release ZIP, found $($zips.Count)" }
+          if (-not (Test-Path -LiteralPath "release\SHA256SUMS.txt")) { throw "SHA256SUMS.txt was not produced" }
+          Get-Content -LiteralPath "release\SHA256SUMS.txt"
+          $zip = $zips[0].FullName
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+          $recorded = (Get-Content -LiteralPath "release\SHA256SUMS.txt" -TotalCount 1).Split(" ")[0].ToLower()
+          if ($hash -ne $recorded) { throw "ZIP hash does not match SHA256SUMS.txt" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $reader = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $names = @($reader.Entries | ForEach-Object { $_.FullName })
+            foreach ($required in @("Ghanima.exe", "_internal/web/i18n.js", "install.ps1", "uninstall.ps1", "extension/manifest.json", "CODE_SIGNING_POLICY.md", "PRIVACY.md")) {
+              if (-not ($names | Where-Object { $_ -like "*/$required" })) { throw "Release ZIP is missing $required" }
+            }
+          } finally {
+            $reader.Dispose()
+          }
+          Write-Host "Package smoke test passed: $($zips[0].Name) $hash"

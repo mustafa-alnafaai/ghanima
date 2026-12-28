@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest an improvement or a new store/language
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the need, not only the proposed solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / behaviour
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - User interface / accessibility
+        - Translation (Arabic / English / other)
+        - A new store or engine support
+        - Claiming reliability
+        - Privacy / security
+        - Documentation / build / release
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and pull requests first.
+          required: true
+        - label: I understand Ghanima is GPL-3.0 and that store automation may violate a store's terms; I am not asking to bypass payments, DRM, region restrictions or CAPTCHAs.
+          required: true

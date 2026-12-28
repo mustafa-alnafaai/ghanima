@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in Ghanima does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Do not include passwords, session cookies, browser-profile files, the `data` folder or other private information.** For security vulnerabilities, use the private "Report a vulnerability" link instead of a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: Ghanima version
+      description: Shown in Settings → About (or use `Ghanima.exe --version`).
+      placeholder: "2.2.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows and Edge versions
+      placeholder: "Windows 11 24H2, Edge 131.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language
+      options:
+        - English
+        - العربية (Arabic)
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does the problem happen?
+      options:
+        - Offers / Home
+        - Claiming a single offer
+        - Claim all / auto-claim
+        - My Library
+        - Settings / language switch
+        - Start-up / engine / browser
+        - Store listing (Epic, Steam, GOG, IndieGala)
+        - Build, tests or release tooling
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, in order?
+      placeholder: |
+        1. Open the Ghanima shortcut
+        2. Go to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: Include the exact message if there is one. Remove personal data from screenshots.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Store, whether you were signed in, whether the store asked for verification, recent changes, etc. **No tokens, cookies, passwords or data folder contents.**
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed passwords, tokens, cookies, personal data and the `data` folder from this report.
+          required: true
+        - label: This is not a security vulnerability (those go through private reporting).
+          required: true

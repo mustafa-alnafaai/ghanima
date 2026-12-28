@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Ghanima (see docs/SIGNPATH.md).
+
+  The release workflow uploads Ghanima.exe as the GitHub Actions artifact "ghanima-exe"
+  (a zip with the executable at its root). SignPath signs every .exe in that artifact
+  whose product name is "Ghanima", then returns the signed executable to the workflow,
+  which verifies the signature before packaging the portable release ZIP.
+
+  ProductName comes from version_info.txt. No user-defined parameters are needed.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file-set product-name="Ghanima">
+      <include path="*.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

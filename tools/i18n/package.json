@@ -1,0 +1,14 @@
+{
+  "name": "ghanima-i18n-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development tools that generate web/i18n.js (runtime + English dictionary) for Ghanima.",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node build.cjs",
+    "check": "node build.cjs --check"
+  },
+  "dependencies": {
+    "acorn": "^8.15.0"
+  }
+}

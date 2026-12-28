@@ -1,0 +1,193 @@
+# Ghanima - automatic free-game claimer.
+# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+from __future__ import annotations
+
+import http.client
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from ghanima.controller import Controller  # noqa: E402
+from ghanima.server import AppServer, RequestHandler  # noqa: E402
+from ghanima.store import Store  # noqa: E402
+from tests.test_store import make_offer, make_scan  # noqa: E402
+
+TOKEN = "test-token-123"
+
+
+class ServerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory(prefix=".tmp-server-", dir=PROJECT_ROOT / "tests")
+        self.store = Store(self._tmp.name)
+        self.scans = [make_scan([make_offer("1", "epic"), make_offer("2", "steam")])]
+        self.opened: list[str] = []
+        controller = Controller(
+            self.store,
+            fetcher=lambda: self.scans.pop(0) if self.scans else make_scan([]),
+            opener=self._record,
+            block_external=True,
+        )
+        self.server = AppServer(
+            ("127.0.0.1", 0),
+            RequestHandler,
+            controller=controller,
+            static_dir=PROJECT_ROOT / "web",
+            favicon_path=PROJECT_ROOT / "assets" / "icon.ico",
+            token=TOKEN,
+            version="test",
+            idle_timeout=3600,
+            first_client_timeout=3600,
+        )
+        self.port = int(self.server.server_address[1])
+        self.thread = threading.Thread(
+            target=self.server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+        )
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.thread.join(timeout=3)
+        self.server.server_close()
+        self._tmp.cleanup()
+
+    def _record(self, url: str) -> bool:
+        self.opened.append(url)
+        return True
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        body=None,
+        raw_body: bytes | None = None,
+        token: str | None = TOKEN,
+        headers: dict[str, str] | None = None,
+    ) -> tuple[int, dict[str, str], bytes]:
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=8)
+        request_headers = dict(headers or {})
+        if token is not None:
+            request_headers["X-App-Token"] = token
+        payload = raw_body
+        if payload is None and body is not None:
+            payload = json.dumps(body).encode("utf-8")
+            request_headers["Content-Type"] = "application/json"
+        connection.request(method, path, body=payload, headers=request_headers)
+        response = connection.getresponse()
+        data = response.read()
+        response_headers = {key.lower(): value for key, value in response.getheaders()}
+        connection.close()
+        return response.status, response_headers, data
+
+    def json_request(self, method: str, path: str, **kwargs):
+        status, headers, data = self.request(method, path, **kwargs)
+        return status, json.loads(data.decode("utf-8"))
+
+    def test_index_is_injected_and_static_files_are_served(self) -> None:
+        status, headers, data = self.request("GET", "/", token=None)
+        self.assertEqual(status, 200)
+        html = data.decode("utf-8")
+        self.assertIn("Ghanima", html)
+        self.assertIn('content="' + TOKEN + '"', html)
+        self.assertIn("default-src 'self'", headers.get("content-security-policy", ""))
+        self.assertEqual(headers.get("x-content-type-options"), "nosniff")
+        status, headers, data = self.request("GET", "/static/app.js", token=None)
+        self.assertEqual(status, 200)
+        self.assertIn("text/javascript", headers.get("content-type", ""))
+        self.assertIn(b"bootApp", data)
+        status, headers, data = self.request("GET", "/favicon.ico", token=None)
+        self.assertEqual(status, 200)
+        self.assertTrue(data.startswith(b"\x00\x00\x01\x00"))
+
+    def test_static_path_traversal_is_blocked(self) -> None:
+        for path in (
+            "/static/%2e%2e%2fapp.py",
+            "/static/..%5capp.py",
+            "/static/%2e%2e/%2e%2e/app.py",
+        ):
+            status, payload = self.json_request("GET", path, token=None)
+            self.assertEqual(status, 404, path)
+
+    def test_api_requires_valid_token(self) -> None:
+        status, payload = self.json_request("GET", "/api/state", token=None)
+        self.assertEqual(status, 401)
+        self.assertFalse(payload["ok"])
+        status, payload = self.json_request("GET", "/api/state", token="wrong")
+        self.assertEqual(status, 401)
+        status, payload = self.json_request("POST", "/api/heartbeat", body={}, token="wrong")
+        self.assertEqual(status, 401)
+        status, payload = self.json_request("GET", "/api/state", body=None)
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["state"]["offers"], [])
+        status, payload = self.json_request("GET", "/api/ping", body=None)
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"ok": True, "app": "Ghanima", "version": "test"})
+
+    def test_refresh_claim_open_settings_flow(self) -> None:
+        status, payload = self.json_request("POST", "/api/refresh", body=None)
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["new_count"], 2)
+        self.assertEqual(len(payload["state"]["offers"]), 2)
+        self.assertIsNotNone(payload["state"]["last_scan"])
+
+        status, payload = self.json_request("POST", "/api/claim", body={"id": "epic:1", "claimed": True})
+        self.assertEqual(status, 200)
+        claimed = next(item for item in payload["state"]["offers"] if item["id"] == "epic:1")
+        self.assertTrue(claimed["claimed"])
+        self.assertEqual(claimed["status"], "claimed")
+        status, payload = self.json_request("POST", "/api/claim", body={"id": "epic:missing", "claimed": True})
+        self.assertEqual(status, 404)
+        status, payload = self.json_request("POST", "/api/claim", body={"id": "epic:1", "claimed": "yes"})
+        self.assertEqual(status, 400)
+
+        status, payload = self.json_request("POST", "/api/open", body={"id": "epic:1"})
+        self.assertEqual(status, 200)
+        opened = next(item for item in payload["state"]["offers"] if item["id"] == "epic:1")
+        self.assertIsNotNone(opened["opened_at"])
+        self.assertEqual(payload["opened_id"], "epic:1")
+
+        status, payload = self.json_request("POST", "/api/open-all", body={})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["opened_count"], 1)
+        self.assertEqual(payload["opened_ids"], ["steam:2"])
+        self.assertEqual(self.opened, [])
+
+        status, payload = self.json_request(
+            "POST", "/api/settings", body={"settings": {"auto_refresh_minutes": 15, "auto_open_new": False}}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["state"]["settings"]["auto_refresh_minutes"], 15)
+        status, payload = self.json_request("POST", "/api/settings", body={"settings": {"auto_refresh_minutes": 5}})
+        self.assertEqual(status, 400)
+
+        status, payload = self.json_request("POST", "/api/heartbeat", body={})
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"ok": True})
+
+        saved = json.loads(self.store.path.read_text(encoding="utf-8"))
+        self.assertTrue(saved["library"]["epic:1"]["claimed"])
+        self.assertEqual(saved["settings"]["auto_refresh_minutes"], 15)
+
+    def test_invalid_requests_return_clean_errors(self) -> None:
+        status, payload = self.json_request("POST", "/api/refresh", raw_body=b"{broken")
+        self.assertEqual(status, 400)
+        self.assertFalse(payload["ok"])
+        status, payload = self.json_request("POST", "/api/unknown", body={})
+        self.assertEqual(status, 404)
+        status, payload = self.json_request("POST", "/api/claim", body={"id": "x", "claimed": True})
+        self.assertEqual(status, 404)
+        self.assertGreater(self.server.saw_client, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
