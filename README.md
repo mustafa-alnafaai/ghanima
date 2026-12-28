@@ -259,6 +259,14 @@ error in the app. Verify the SHA-256 checksum and run it from the **Ghanima** de
 `install.ps1` and `ensure_engine.ps1` remove the download mark automatically; you can also unblock
 the file in its Properties.
 
+> **The desktop / Start Menu icon shows a generic white page:** Some Windows + OneDrive setups
+> fail to resolve a shortcut's custom icon when its path is very long (for example a workspace deep
+> inside OneDrive Documents). The icon embedded in `Ghanima.exe` is fine. `install.ps1` now copies
+> `assets/icon.ico` to a short per-copy file under `%LOCALAPPDATA%\Ghanima\icons\` and points both
+> shortcuts there. Re-run `install.ps1` to recreate shortcuts made by an older version, then press
+> **F5** on the desktop if Explorer still shows the old icon. `uninstall.ps1` removes that icon
+> file.
+
 **Free code signing for this open-source project:** the repository is prepared for
 [SignPath Foundation](https://signpath.org/), which provides free code signing to eligible
 open-source projects. The application is prepared but **not yet approved**; until it is approved,
@@ -292,7 +300,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1        # sho
 powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1 -RemoveData   # and local data/profile
 ```
 
-`uninstall.ps1` removes the desktop and Start Menu shortcuts created by `install.ps1`. With
+`uninstall.ps1` removes the desktop and Start Menu shortcuts created by `install.ps1` and the
+per-copy shortcut icon under `%LOCALAPPDATA%\Ghanima\icons\`. With
 `-RemoveData` it also deletes the `data` folder (library, logs, browser profile and store sessions)
 after checking that Ghanima is not running from that folder. After that, delete the extracted app
 folder. If you want to sign out of store sessions first, sign out in Ghanima's Edge window or run

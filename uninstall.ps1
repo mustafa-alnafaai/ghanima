@@ -52,6 +52,19 @@ function Test-GhanimaRunning {
     return $false
 }
 
+function Get-GhanimaIconInfo {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $normalized = [System.IO.Path]::GetFullPath($root).TrimEnd('\').ToLowerInvariant()
+        $hashBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($normalized))
+        $tag = ([System.BitConverter]::ToString($hashBytes) -replace '-', '').Substring(0, 8).ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+    $iconDir = Join-Path $env:LOCALAPPDATA "Ghanima\icons"
+    return @{ Dir = $iconDir; Path = (Join-Path $iconDir ("icon-" + $tag + ".ico")) }
+}
+
 $running = Test-GhanimaRunning
 if ($running) {
     Write-Host "Ghanima is still running from this folder."
@@ -86,6 +99,30 @@ if (-not $NoStartMenu) {
         } else {
             Write-Host ("Start Menu folder kept because it contains other files: " + $menuFolder)
         }
+    }
+}
+
+# ---------------------------------------------------------------- shortcut icon
+if (-not ($NoDesktop -and $NoStartMenu)) {
+    try {
+        $iconInfo = Get-GhanimaIconInfo
+        if (Test-Path -LiteralPath $iconInfo.Path) {
+            Remove-Item -LiteralPath $iconInfo.Path -Force -ErrorAction Stop
+            Write-Host ("Removed shortcut icon: " + $iconInfo.Path)
+        }
+        if (Test-Path -LiteralPath $iconInfo.Dir) {
+            $leftIcons = @(Get-ChildItem -LiteralPath $iconInfo.Dir -Force -ErrorAction SilentlyContinue)
+            if ($leftIcons.Count -eq 0) {
+                Remove-Item -LiteralPath $iconInfo.Dir -Force
+                $parentIconDir = Split-Path -Parent $iconInfo.Dir
+                if (Test-Path -LiteralPath $parentIconDir) {
+                    $leftParent = @(Get-ChildItem -LiteralPath $parentIconDir -Force -ErrorAction SilentlyContinue)
+                    if ($leftParent.Count -eq 0) { Remove-Item -LiteralPath $parentIconDir -Force }
+                }
+            }
+        }
+    } catch {
+        Write-Host ("Could not remove the shortcut icon: " + $_.Exception.Message)
     }
 }
 

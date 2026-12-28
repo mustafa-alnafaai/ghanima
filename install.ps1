@@ -18,6 +18,36 @@ try {
     Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 } catch { }
 
+# Explorer can fail to resolve a shortcut icon whose path is long and deep in a
+# synced folder (for example OneDrive Documents). The app's embedded icon is
+# fine; the shortcut's IconLocation is the problem. Copy the icon to a short,
+# per-copy file under LocalAppData and point the shortcuts at that file.
+function Get-GhanimaIconFile {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $normalized = [System.IO.Path]::GetFullPath($root).TrimEnd('\').ToLowerInvariant()
+        $hashBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($normalized))
+        $tag = ([System.BitConverter]::ToString($hashBytes) -replace '-', '').Substring(0, 8).ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+    $iconDir = Join-Path $env:LOCALAPPDATA "Ghanima\icons"
+    if (-not (Test-Path -LiteralPath $iconDir)) {
+        New-Item -ItemType Directory -Path $iconDir -Force | Out-Null
+    }
+    $iconFile = Join-Path $iconDir ("icon-" + $tag + ".ico")
+    $sourceIcon = Join-Path $root "assets\icon.ico"
+    if (-not (Test-Path -LiteralPath $sourceIcon)) { throw "assets\icon.ico was not found next to install.ps1." }
+    Copy-Item -LiteralPath $sourceIcon -Destination $iconFile -Force
+    return $iconFile
+}
+
+$iconFile = ""
+if (-not ($NoDesktop -and $NoStartMenu)) {
+    $iconFile = Get-GhanimaIconFile
+    Write-Host ("Shortcut icon: " + $iconFile)
+}
+
 $shell = New-Object -ComObject WScript.Shell
 function New-GhanimaShortcut([string]$targetPath) {
     $folder = Split-Path -Path $targetPath -Parent
@@ -30,7 +60,7 @@ function New-GhanimaShortcut([string]$targetPath) {
     $shortcut.TargetPath = Join-Path $env:WINDIR "System32\wscript.exe"
     $shortcut.Arguments = '"' + $launcher + '"'
     $shortcut.WorkingDirectory = $root
-    $shortcut.IconLocation = $exe + ",0"
+    $shortcut.IconLocation = $iconFile + ",0"
     $shortcut.Description = "Ghanima - automatic free game claimer by Mustafa S.AL-Nafaai"
     $shortcut.WindowStyle = 1
     $shortcut.Save()

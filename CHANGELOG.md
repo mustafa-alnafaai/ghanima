@@ -37,6 +37,12 @@
 - Version bumped to **2.2.0** everywhere (`ghanima/__init__.py`, `version_info.txt`,
   `web/app.js`, `release.ps1`, README(s)). Release files: `Ghanima-2.2.0-win64.zip` and
   `SHA256SUMS.txt`.
+- **Fixed: desktop shortcut showed a generic white icon.** When the app lives under a long path
+  (for example a OneDrive Documents workspace), Explorer could not resolve the shortcut's custom
+  icon. `install.ps1` now copies `assets/icon.ico` to a short per-copy file under
+  `%LOCALAPPDATA%\Ghanima\icons\` and points the shortcuts there; `uninstall.ps1` removes it.
+  This is a packaging-script fix; the embedded icon in `Ghanima.exe` was already correct and the
+  app version stays 2.2.0.
 
 ### العربية
 
@@ -63,6 +69,11 @@
   بين المنافذ، «استلم» و«استلام الكل» بمحاكاة الجسر، المكتبة، الإعدادات، خلو الإنجليزية من
   العربية خارج زر اللغة، 430–1320 بكسل، وبلا أخطاء كونسول.
 - الإصدار **2.2.0** في كل الملفات، واسم الحزمة `Ghanima-2.2.0-win64.zip`.
+- **إصلاح أيقونة الاختصار:** لما يكون التطبيق داخل مسار طويل (مثل مجلد مشروع داخل OneDrive
+  Documents) كان ويندوز ما يقدر يقرأ أيقونة الاختصار المخصّصة فتطلع ورقة بيضاء. `install.ps1`
+  صار ينسخ `assets/icon.ico` لملف قصير خاص بكل نسخة داخل `%LOCALAPPDATA%\Ghanima\icons\`،
+  والاختصارات تشير إله؛ و`uninstall.ps1` يمسحه. هذا إصلاح لسكربتات التثبيت/الحزم فقط؛ أيقونة
+  `Ghanima.exe` المدمجة كانت سليمة والإصدار يبقى 2.2.0.
 
 ## 2.1.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
 
