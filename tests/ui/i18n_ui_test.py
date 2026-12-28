@@ -29,6 +29,14 @@ import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# GitHub Actions on Windows may use a legacy code page for stdout; the test
+# prints checkmarks and Arabic/English UI text. Force UTF-8 on both streams.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 TESTS_DIR = Path(__file__).resolve().parent
 ROOT = TESTS_DIR.parents[1]
 WS = ROOT

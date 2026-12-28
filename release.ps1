@@ -108,3 +108,7 @@ Write-Host " " $zipPath
 Write-Host " " (Join-Path $releaseDir "SHA256SUMS.txt")
 Write-Host "Portable folder:"
 Write-Host " " $stage
+
+# robocopy returns 1/2/3 for success (files copied/extra files); do not let a
+# non-zero native exit code become the exit code of the release script.
+exit 0

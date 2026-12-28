@@ -238,7 +238,9 @@ function main() {
 
   const output = buildRuntime(map);
   if (checkOnly) {
-    const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
+    // Compare with normalised line endings: on Windows a Git checkout may use
+    // CRLF while the generator always writes LF, which is not a real change.
+    const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8").replace(/\r\n/g, "\n") : "";
     if (current !== output) {
       console.error("web/i18n.js is out of date - run `node build.cjs` in tools/i18n.");
       process.exit(1);

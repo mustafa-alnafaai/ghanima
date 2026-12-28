@@ -18,7 +18,7 @@
   workflow run `node build.cjs --check`.
 - **Open-source GitHub preparation.** English README plus an Arabic `README.ar.md`;
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `PRIVACY.md`, `CODE_SIGNING_POLICY.md`; English
-  `SECURITY.md` with the Arabic `SECURITY.ar.md`; `uninstall.ps1`; issue/PR templates; Dependabot;
+  `SECURITY.md` with the Arabic `SECURITY.ar.md`; `uninstall.ps1`; issue/PR templates;
   CI (tests, translation check, extension build, bilingual UI test, package smoke test) and
   release workflows; `.gitattributes`.
 - **SignPath Foundation integration.** `.signpath/artifact-configuration.xml`,
@@ -49,7 +49,7 @@
   إنجليزية، وتوليد `web/i18n.js`. CI وسير الإصدار يشغّلان `node build.cjs --check`.
 - **تجهيز GitHub مفتوح المصدر:** README إنجليزي + `README.ar.md`، دليل مساهمة، مدونة سلوك،
   سياسة خصوصية، سياسة توقيع، `SECURITY.md` إنجليزي + `SECURITY.ar.md`، `uninstall.ps1`،
-  قوالب issues/PRs، Dependabot، سير عمل CI (اختبارات + فحص ترجمة + بناء الإضافة + اختبار
+  قوالب issues/PRs، سير عمل CI (اختبارات + فحص ترجمة + بناء الإضافة + اختبار
   الواجهة الثنائي + فحص الحزمة) وسير إصدار، و`.gitattributes`.
 - **تكامل SignPath Foundation:** `.signpath/artifact-configuration.xml` و
   `.github/workflows/release.yml` و`docs/SIGNPATH.md`. بعد الموافقة، الإصدارات الموسومة تبني
