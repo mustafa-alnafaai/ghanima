@@ -206,11 +206,34 @@ sync), and the claim method describes the route (`route: "engine"`,
 next step is moving the per-store claim/verify logic behind this interface too; the
 existing engine stays unchanged until then.
 
+## Bundled engine version and the cached service worker
+
+The bundled extension is version **4.4.1** for this release (manifest versions are distinct from
+the app version). Real upgrade testing found that Chromium/Edge could keep executing a stale
+service-worker script from an older unpacked engine even after the extension files changed — and
+even after the manifest version was bumped. The dashboard then talked to old bridge code: it
+answered `claimOffer` with `unknown-action`, and the GOG/IndieGala lists were missing.
+
+To make upgrades deterministic, `prepare_engine_cache()` in `ghanima/browser.py` runs at startup,
+before the browser opens:
+
+1. It hashes every file in `extension/` except the per-run `bridge-secret.json*` and writes the
+   fingerprint to `data/engine-cache.json`.
+2. When the fingerprint differs from the previous run (including the first run after upgrading to
+   2.3.0), it removes `<profile>/Default/Service Worker` from the app's own browser profile.
+3. It records the fingerprint only after the cache removal succeeds; a locked profile is retried on
+   the next start.
+
+Only cached service-worker scripts are removed. Cookies, passwords, local storage, extension
+storage (claim history, login state) and the ledger are stored elsewhere and are not touched. The
+extension version should still be bumped with every engine change so diagnostics (`ping` reports
+the manifest version) and future browser behaviour stay clear.
+
 ## Tests
 
 - `tests/test_phase1.py` — ledger, state machine, idempotency, backoff, event ring,
-  imports, health counters, adapter metadata, `Retry-After` parsing/backoff and the new
-  HTTP endpoints.
+  imports, health counters, adapter metadata, engine cache refresh, `Retry-After`
+  parsing/backoff and the new HTTP endpoints.
 - `tests/test_sources.py`, `test_store.py`, `test_server.py`, `test_engine_offers.py`
   and the rest of the Python suite run unchanged.
 - `tests/ui/i18n_ui_test.py` — Playwright UI tests for the Activity page, claim states,

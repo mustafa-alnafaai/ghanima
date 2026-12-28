@@ -22,6 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from ghanima import sources  # noqa: E402
 from ghanima import adapters  # noqa: E402
+from ghanima import browser as browser_module  # noqa: E402
 from ghanima.claims import normalize_platform, page_identity  # noqa: E402
 from ghanima.controller import Controller  # noqa: E402
 from ghanima.server import AppServer, RequestHandler  # noqa: E402
@@ -546,6 +547,82 @@ class AdapterTests(unittest.TestCase):
         engine = adapters.adapter("gog").discover(now=NOW, timeout=5)
         self.assertFalse(engine["ok"])
         self.assertEqual(engine["error_code"], "engine_only")
+
+
+class EngineCacheTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory(prefix=".tmp-engine-cache-", dir=PROJECT_ROOT / "tests")
+        base = Path(self._tmp.name)
+        self.extension = base / "extension"
+        (self.extension / "content-scripts").mkdir(parents=True)
+        (self.extension / "manifest.json").write_text('{"version": "4.4.1"}', encoding="utf-8")
+        (self.extension / "background.js").write_text("console.log('engine v1');", encoding="utf-8")
+        (self.extension / "content-scripts" / "steam.js").write_text("console.log('steam');", encoding="utf-8")
+        self.profile = base / "profile"
+        self.cache_dir = self.profile / "Default" / "Service Worker"
+        self._write_cache()
+        self.marker = base / "engine-cache.json"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _write_cache(self) -> None:
+        (self.cache_dir / "ScriptCache").mkdir(parents=True, exist_ok=True)
+        (self.cache_dir / "ScriptCache" / "cached.js").write_text("stale service worker", encoding="utf-8")
+
+    def test_first_start_clears_stale_cache_and_records_engine(self) -> None:
+        cleared = browser_module.prepare_engine_cache(self.profile, self.extension, self.marker)
+        self.assertTrue(cleared)
+        self.assertFalse(self.cache_dir.exists())
+        stored = json.loads(self.marker.read_text(encoding="utf-8"))
+        self.assertEqual(len(stored["fingerprint"]), 64)
+        self.assertIsInstance(stored["updated_at"], int)
+        # A second start with the same engine leaves a fresh cache alone.
+        self._write_cache()
+        self.assertFalse(browser_module.prepare_engine_cache(self.profile, self.extension, self.marker))
+        self.assertTrue((self.cache_dir / "ScriptCache" / "cached.js").exists())
+
+    def test_changed_engine_clears_cache_and_secret_is_ignored(self) -> None:
+        browser_module.prepare_engine_cache(self.profile, self.extension, self.marker)
+        first = json.loads(self.marker.read_text(encoding="utf-8"))["fingerprint"]
+        # The per-run bridge secret must not count as an engine change.
+        self._write_cache()
+        (self.extension / "bridge-secret.json").write_text('{"token": "one"}', encoding="utf-8")
+        self.assertFalse(browser_module.prepare_engine_cache(self.profile, self.extension, self.marker))
+        self.assertTrue((self.cache_dir / "ScriptCache" / "cached.js").exists())
+        (self.extension / "bridge-secret.json").write_text('{"token": "two"}', encoding="utf-8")
+        self.assertFalse(browser_module.prepare_engine_cache(self.profile, self.extension, self.marker))
+        # Changing an engine file invalidates the cache and the marker.
+        (self.extension / "background.js").write_text("console.log('engine v2');", encoding="utf-8")
+        self.assertTrue(browser_module.prepare_engine_cache(self.profile, self.extension, self.marker))
+        self.assertFalse(self.cache_dir.exists())
+        second = json.loads(self.marker.read_text(encoding="utf-8"))["fingerprint"]
+        self.assertNotEqual(first, second)
+
+    def test_missing_extension_changes_nothing(self) -> None:
+        missing = self.extension.parent / "missing-extension"
+        self.assertFalse(browser_module.prepare_engine_cache(self.profile, missing, self.marker))
+        self.assertTrue((self.cache_dir / "ScriptCache" / "cached.js").exists())
+        self.assertFalse(self.marker.exists())
+
+    def test_failed_removal_is_retried_instead_of_marked(self) -> None:
+        with mock.patch.object(browser_module.shutil, "rmtree", side_effect=OSError("locked")):
+            self.assertFalse(
+                browser_module.prepare_engine_cache(self.profile, self.extension, self.marker)
+            )
+        self.assertTrue((self.cache_dir / "ScriptCache" / "cached.js").exists())
+        self.assertFalse(self.marker.exists())
+        self.assertTrue(browser_module.prepare_engine_cache(self.profile, self.extension, self.marker))
+        self.assertTrue(self.marker.exists())
+
+    def test_fingerprint_ignores_the_bridge_secret(self) -> None:
+        before = browser_module.engine_fingerprint(self.extension)
+        (self.extension / "bridge-secret.json").write_text("token", encoding="utf-8")
+        self.assertEqual(browser_module.engine_fingerprint(self.extension), before)
+        (self.extension / "bridge-secret.json.tmp").write_text("token", encoding="utf-8")
+        self.assertEqual(browser_module.engine_fingerprint(self.extension), before)
+        (self.extension / "manifest.json").write_text('{"version": "4.4.2"}', encoding="utf-8")
+        self.assertNotEqual(browser_module.engine_fingerprint(self.extension), before)
 
 
 class SourceRetryTests(unittest.TestCase):

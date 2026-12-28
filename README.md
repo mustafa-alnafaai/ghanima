@@ -88,6 +88,11 @@ you honestly when a claim could not be confirmed.
   imported engine claim as an append-only event (latest 500, with sequence numbers) in
   `data/library.json`. The library file remains JSON and is migrated additively to schema 2; no
   data is deleted. Cloud accounts, AI features and Electron are still deliberately not used.
+- **Clean engine upgrades.** The bundled browser engine is now version 4.4.1. On startup Ghanima
+  fingerprints it and, when it changed since the previous run, removes the app profile's cached
+  service-worker scripts before the browser opens. Real upgrade testing showed Chromium could keep
+  executing an old cached background worker (even after a version bump), which would leave the
+  dashboard on old bridge code. Passwords, cookies and store sessions are not touched.
 - Version bumped to **2.3.0**; the release file is `Ghanima-2.3.0-win64.zip`.
 
 ## What is new in 2.2.1
@@ -462,7 +467,7 @@ require human verification. See [Honest verification status](#honest-verificatio
 
 ## Honest verification status
 
-- **Automated tests:** 69 Python unit/integration tests pass, including `tests/test_phase1.py` for
+- **Automated tests:** 74 Python unit/integration tests pass, including `tests/test_phase1.py` for
   the claim ledger, verification states, retries, health counters and the new claim APIs. The Node translation check validates
   that every Arabic source literal has an English entry. The Playwright bilingual UI test passes
   220 checks in English and Arabic with a mocked extension bridge and deterministic sample offers,

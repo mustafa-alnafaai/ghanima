@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from ghanima import __version__
-from ghanima.browser import launch_app_window
+from ghanima.browser import launch_app_window, prepare_engine_cache
 from ghanima.controller import Controller
 from ghanima.engine import ensure_engine_enabled
 from ghanima.server import AppServer, RequestHandler
@@ -228,6 +228,13 @@ def run(args: argparse.Namespace) -> int:
     token = secrets.token_urlsafe(32)
     bridge_token = secrets.token_urlsafe(32)
     extension_dir = _extension_dir()
+    # The official launch.vbs opens the browser only after runtime.json exists,
+    # so this runs while the dedicated profile is closed. Clear a stale engine
+    # service-worker cache once whenever the bundled engine files change.
+    try:
+        prepare_engine_cache(profile_dir, extension_dir, data_dir / "engine-cache.json")
+    except Exception:
+        LOGGER.exception("Could not prepare the browser engine cache")
     _write_bridge_secret(extension_dir, bridge_token)
     started_at = time_now_iso()
 

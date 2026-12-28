@@ -45,9 +45,16 @@ assumed successful after a click.
 - **Per-game operation log.** Append-only, sequence-numbered `events` (latest 500) record claim
   requests, results, verifications, imports and manual marks. Strings are truncated and rendered as
   text.
-- **Tests.** `tests/test_phase1.py` adds 37 tests for the ledger, idempotency, store adapters, retries,
+- **Bundled engine refresh.** The extension bundle is now version **4.4.1**. At startup Ghanima
+  fingerprints the bundled engine and, when it changed since the previous run, removes the app
+  profile's `Service Worker` script cache before the browser opens. Real upgrade testing showed
+  Chromium could keep executing an old cached background worker after an unpacked-engine update —
+  even after a manifest version bump — leaving the dashboard on old bridge code. Cookies, passwords
+  and store sessions are stored elsewhere and are not touched. The engine's bridge now supports
+  `claimOffer` (it had been answering `unknown-action` from the stale worker).
+- **Tests.** `tests/test_phase1.py` adds 42 tests for the ledger, idempotency, store adapters, retries,
   health counters, imports, retry/backoff parsing and the new HTTP endpoints; the Playwright UI test
-  covers the Activity view in both languages (220 checks). Python suite: 69 tests.
+  covers the Activity view in both languages (220 checks). Python suite: 74 tests.
 - **Version 2.3.0** in `ghanima/__init__.py`, `version_info.txt`, `web/app.js`, `release.ps1`,
   READMEs and this changelog; release asset `Ghanima-2.3.0-win64.zip`.
 - **Still unchanged on purpose:** no AI, no cloud account, no Electron, no plugin downloads; data
@@ -95,9 +102,15 @@ assumed successful after a click.
   وخطاً زمنياً للأحداث (الأحدث أولاً) وعدّادات ملخصة.
 - **سجل عمليات لكل لعبة:** `events` مُلحقة فقط ومرقّمة تسلسلياً (آخر 500) تسجّل الطلبات والنتائج
   والتحقق والاستيراد والتحديد اليدوي. النصوص تُقصّ وتُعرض كنص.
-- **الاختبارات:** `tests/test_phase1.py` يضيف 37 اختباراً للسجل والتكرار الذكي والتراجع وعدّادات
+- **تحديث المحرك المرفق:** حزمة الإضافة صارت بإصدار **4.4.1**. عند التشغيل تبصم غنيمة ملفات المحرك
+  المرفق، وإذا تغيّرت عن التشغيل السابق تمسح كاش سكربتات `Service Worker` من ملف تعريف التطبيق
+  قبل فتح المتصفح. الاختبار الحقيقي للترقية بيّن أن Chromium قد يبقى يشغّل background worker قديماً
+  من الكاش بعد تحديث إضافة غير محزومة — حتى بعد رفع رقم الإصدار — فيضلّ الجسر على كود قديم.
+  الكوكيز وكلمات المرور وجلسات المتاجر محفوظة في مكان آخر ولا تُمس. جسر المحرك صار يقبل
+  `claimOffer` (كان يرد `unknown-action` بسبب العامل القديم المخزّن).
+- **الاختبارات:** `tests/test_phase1.py` يضيف 42 اختباراً للسجل والتكرار الذكي والتراجع وعدّادات
   الصحة والاستيراد ومهايئات المتاجر وتحليل `Retry-After` والواجهات الجديدة؛ واختبار Playwright
-  يغطي صفحة النشاط باللغتين (220 فحصاً). مجموع اختبارات بايثون: 69.
+  يغطي صفحة النشاط باللغتين (220 فحصاً). مجموع اختبارات بايثون: 74.
 - **الإصدار 2.3.0** في `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1`
   والـ READMEs وهذا السجل؛ واسم الحزمة `Ghanima-2.3.0-win64.zip`.
 - **بدون تغيير مقصود:** لا AI، لا حساب سحابي، لا Electron، ولا تنزيل إضافات؛ البيانات تبقى JSON

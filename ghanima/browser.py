@@ -4,11 +4,14 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import os
 import shutil
 import subprocess
 import sys
+import time
 import webbrowser
 from pathlib import Path
 
@@ -74,6 +77,86 @@ def find_bundled_extension() -> Path | None:
     if (extension / "manifest.json").is_file():
         return extension
     return None
+
+
+def engine_fingerprint(extension_dir: Path) -> str:
+    """Hash every bundled engine file except the per-run bridge secret."""
+    if not extension_dir.is_dir():
+        return ""
+    digest = hashlib.sha256()
+    for path in sorted(extension_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(extension_dir).as_posix()
+        if relative == "bridge-secret.json" or relative.startswith("bridge-secret.json."):
+            continue
+        if relative.endswith(".tmp"):
+            continue
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\0")
+        try:
+            digest.update(path.read_bytes())
+        except OSError:
+            continue
+    return digest.hexdigest()
+
+
+def prepare_engine_cache(
+    profile_dir: str | os.PathLike[str],
+    extension_dir: str | os.PathLike[str],
+    marker_path: str | os.PathLike[str],
+) -> bool:
+    """Drop a stale service-worker script cache once per bundled engine change.
+
+    Chromium can keep running a cached service-worker script from an older
+    unpacked engine even after the files change (a manifest version bump alone
+    did not refresh it in testing). That leaves the dashboard talking to old
+    bridge code, so the new verification steps never run. The dedicated
+    browser profile belongs to Ghanima; removing its service-worker cache does
+    not touch passwords, cookies or store sessions (those live elsewhere).
+
+    Returns True when a cache directory was removed.
+    """
+    extension = Path(extension_dir)
+    fingerprint = engine_fingerprint(extension)
+    if not fingerprint:
+        return False
+    marker = Path(marker_path)
+    previous = ""
+    try:
+        stored = json.loads(marker.read_text(encoding="utf-8"))
+        if isinstance(stored, dict):
+            previous = str(stored.get("fingerprint") or "")
+    except (OSError, ValueError):
+        previous = ""
+    if previous == fingerprint:
+        return False
+    cache_dir = Path(profile_dir) / "Default" / "Service Worker"
+    cleared = False
+    if cache_dir.exists():
+        try:
+            shutil.rmtree(cache_dir)
+            cleared = True
+        except OSError:
+            LOGGER.exception("Could not clear the browser engine service-worker cache")
+            return False  # retry on the next start; do not record this engine yet
+    try:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text(
+            json.dumps(
+                {
+                    "fingerprint": fingerprint,
+                    "updated_at": int(time.time()),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except OSError:
+        LOGGER.exception("Could not write the engine cache marker")
+    return cleared
 
 
 def launch_app_window(
