@@ -1,5 +1,5 @@
 /* Ghanima - automatic free-game claimer.
- * Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
  *
  * GENERATED FILE - do not edit by hand. Edit tools/i18n/en.json, then run
  * `node build.cjs` in tools/i18n (see tools/i18n/README.md).
@@ -68,8 +68,9 @@
     "<button type=\"button\" class=\"clear-search\" id=\"clearSearch\" data-action=\"clear-search\" aria-label=\"مسح البحث\"": "<button type=\"button\" class=\"clear-search\" id=\"clearSearch\" data-action=\"clear-search\" aria-label=\"Clear search\"",
     "<button type=\"button\" class=\"toast-close\" data-toast-close aria-label=\"إغلاق الإشعار\">": "<button type=\"button\" class=\"toast-close\" data-toast-close aria-label=\"Dismiss notification\">",
     "<div class=\"about-row\"><span>الإصدار</span><strong>v": "<div class=\"about-row\"><span>Version</span><strong>v",
+    "<div class=\"about-row\"><span>البلد</span><strong>العراق</strong></div>": "<div class=\"about-row\"><span>Country</span><strong>Iraq</strong></div>",
     "<div class=\"about-row\"><span>الرخصة</span><strong>GPL-3.0</strong></div></div>": "<div class=\"about-row\"><span>License</span><strong>GPL-3.0</strong></div></div>",
-    "<div class=\"about-row\"><span>المؤلف وحقوق النشر</span><strong>Mustafa S.AL-Nafaai — مصطفى سعد النافعي</strong></div>": "<div class=\"about-row\"><span>Author & copyright</span><strong>Mustafa S.AL-Nafaai</strong></div>",
+    "<div class=\"about-row\"><span>المطور</span><strong>مصطفى سعد متشر النفيعي</strong></div>": "<div class=\"about-row\"><span>Developer</span><strong>Mustafa Saad Mutashar Al-Nafaai</strong></div>",
     "<div class=\"account-chips\" aria-label=\"حسابات المتاجر\">": "<div class=\"account-chips\" aria-label=\"Store accounts\">",
     "<div class=\"filter-groups\"><div class=\"filter-group\" role=\"group\" aria-label=\"حالة العرض\">": "<div class=\"filter-groups\"><div class=\"filter-group\" role=\"group\" aria-label=\"Offer status\">",
     "<div class=\"filter-groups\"><div class=\"filter-group\" role=\"group\" aria-label=\"نوع العرض\">": "<div class=\"filter-groups\"><div class=\"filter-group\" role=\"group\" aria-label=\"Offer type\">",
@@ -88,7 +89,7 @@
     "<li class=\"step\"><span class=\"step-num\">2</span><div class=\"step-text\"><strong>خلّها علينا:</strong> أول ما يصير عرض مجاني، غنيمة تستلمه وتضيفه لحسابك تلقائياً.</div></li>": "<li class=\"step\"><span class=\"step-num\">2</span><div class=\"step-text\"><strong>Leave it to us:</strong> As soon as an offer becomes free, Ghanima claims it and adds it to your account automatically.</div></li>",
     "<li class=\"step\"><span class=\"step-num\">3</span><div class=\"step-text\"><strong>تابع مكتبتك:</strong> كل عرض ينحفظ مع حالة الاستلام، والقادم يوصلك تلقائياً.</div></li></ol>": "<li class=\"step\"><span class=\"step-num\">3</span><div class=\"step-text\"><strong>Track your library:</strong> Every offer is saved with its claim status, and upcoming ones reach you automatically.</div></li></ol>",
     "<ol class=\"steps\"><li class=\"step\"><span class=\"step-num\">1</span><div class=\"step-text\"><strong>اربط حساباتك:</strong> سجّل دخولك مرة وحدة في المتاجر اللي تستخدمها (Epic Games وSteam وGOG وIndieGala) من أزرار الحسابات.</div></li>": "<ol class=\"steps\"><li class=\"step\"><span class=\"step-num\">1</span><div class=\"step-text\"><strong>Connect your accounts:</strong> Sign in once to the stores you use (Epic Games, Steam, GOG and IndieGala) from the account buttons.</div></li>",
-    "<p class=\"setting-help\">© 2026 Mustafa S.AL-Nafaai. محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع AUTHORS.md وTHIRD-PARTY-NOTICES.md.</p>": "<p class=\"setting-help\">© 2026 Mustafa S.AL-Nafaai. The claim engine is a fork of the open-source Free Game Claimer project (GPL-3.0) under the Ghanima name and logo; the original rights belong to its authors. See AUTHORS.md and THIRD-PARTY-NOTICES.md.</p>",
+    "<p class=\"setting-help\">© 2026 Mustafa Saad Mutashar Al-Nafaai (العراق). محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع docs/legal/AUTHORS.md وdocs/legal/THIRD-PARTY-NOTICES.md.</p>": "<p class=\"setting-help\">© 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq). The claim engine is a fork of the open-source Free Game Claimer project (GPL-3.0) under the Ghanima name and logo; the original rights belong to its authors. See docs/legal/AUTHORS.md and docs/legal/THIRD-PARTY-NOTICES.md.</p>",
     "<p class=\"setting-help\">لا تشارك مجلد data مع أحد: ملف تعريف المتصفح بداخله جلسات دخول متاجرك.</p>": "<p class=\"setting-help\">Don't share the data folder with anyone: the browser profile inside holds your store sign-in sessions.</p>",
     "<p class=\"settings-desc\">استلام تلقائي للألعاب المجانية من Epic Games وSteam وGOG وIndieGala.</p></div></div>": "<p class=\"settings-desc\">Automatic free-game claiming from Epic Games, Steam, GOG and IndieGala.</p></div></div>",
     "<p>أي عرض مجاني يكتشفه التطبيق ينضاف هنا تلقائياً. إذا ربطت حساباتك، غنيمة تستلمه وتحدّث حالته لحالها — وتبقى محفوظة حتى بعد ما ينتهي العرض.</p></div></div>": "<p>Every free offer the app discovers is added here automatically. If you connect your accounts, Ghanima claims it and updates its status by itself — and it stays saved even after the offer ends.</p></div></div>",
@@ -108,8 +109,7 @@
     "<span class=\"source-pill idle\">غير مفعّل</span>": "<span class=\"source-pill idle\">Not enabled</span>",
     "<span class=\"source-pill ok\">متصل</span>": "<span class=\"source-pill ok\">Connected</span>",
     "<span class=\"tag dev\" dir=\"auto\" title=\"المطور\">": "<span class=\"tag dev\" dir=\"auto\" title=\"Developer\">",
-    "Mustafa S.AL-Nafaai — مصطفى سعد النافعي": "Mustafa S.AL-Nafaai",
-    "© 2026 Mustafa S.AL-Nafaai. محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع AUTHORS.md وTHIRD-PARTY-NOTICES.md.": "© 2026 Mustafa S.AL-Nafaai. The claim engine is a fork of the open-source Free Game Claimer project (GPL-3.0) under the Ghanima name and logo; the original rights belong to its authors. See AUTHORS.md and THIRD-PARTY-NOTICES.md.",
+    "© 2026 Mustafa Saad Mutashar Al-Nafaai (العراق). محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع docs/legal/AUTHORS.md وdocs/legal/THIRD-PARTY-NOTICES.md.": "© 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq). The claim engine is a fork of the open-source Free Game Claimer project (GPL-3.0) under the Ghanima name and logo; the original rights belong to its authors. See docs/legal/AUTHORS.md and docs/legal/THIRD-PARTY-NOTICES.md.",
     "«{title}» مستلمة من قبل ✓": "“{title}” was already claimed ✓",
     "«{title}» معلّمة كمستلمة يدوياً": "“{title}” marked as claimed manually",
     "«{title}» مو بقائمة المحرك حالياً. جرّب «استلام الكل» أو افتح صفحة العرض.": "“{title}” is not in the engine's list yet. Try “Claim all” or open the offer page.",
@@ -200,6 +200,7 @@
     "الاستلام التلقائي غير متصل": "Auto-claim is offline",
     "الاستلام ما اكتمل": "Claim not completed",
     "الاستلام ما اكتمل داخل المتجر.": "The claim didn't finish in the store.",
+    "البلد": "Country",
     "البيانات والخصوصية": "Data & privacy",
     "التحديث اليدوي شغّال دائماً من زر «تحديث العروض».": "Manual refresh is always available from “Refresh offers”.",
     "التقدم": "Progress",
@@ -212,6 +213,7 @@
     "السعر الأصلي قبل العرض": "Original price before the offer",
     "السعر ما عاد صفراً، لذلك ما نكمل شراء. راح نحدّث القائمة.": "The price is no longer zero, so we won't complete the purchase. We'll refresh the list.",
     "الطلب أكبر من الحد المسموح": "The request is larger than the allowed limit",
+    "العراق": "Iraq",
     "العرض": "Offer",
     "العرض تغيّر": "The offer changed",
     "العرض غير موجود في المكتبة": "The offer is not in the library",
@@ -611,6 +613,7 @@
     "مستلمة — غير مؤكدة": "Claimed — unverified",
     "مسح كل الفلاتر": "Clear all filters",
     "مسح كل الفلاتر</button>": "Clear all filters</button>",
+    "مصطفى سعد متشر النفيعي": "Mustafa Saad Mutashar Al-Nafaai",
     "معرّف العرض غير صالح": "The offer ID is not valid.",
     "معرّف المحاولة غير صالح": "The attempt ID is not valid.",
     "معلّمة يدوياً": "Marked manually",

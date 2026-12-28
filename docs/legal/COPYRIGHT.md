@@ -1,21 +1,23 @@
 # Copyright / حقوق النشر
 
 **Ghanima — غنيمة**
-**Copyright © 2026 Mustafa S.AL-Nafaai (مصطفى سعد النافعي). All rights reserved
+**Copyright © 2026 Mustafa Saad Mutashar Al-Nafaai (مصطفى سعد متشر النفيعي) — Iraq / العراق.
+All rights reserved
 under the terms of the GNU General Public License v3.0 (GPL-3.0).**
 
 ## ما هو مملوك للمؤلف؟
 
-الكود والتوثيق التالي (الأجزاء الأصلية غير المشتقة) حقوق نشره محفوظة لـ Mustafa S.AL-Nafaai:
+الكود والتوثيق التالي (الأجزاء الأصلية غير المشتقة) حقوق نشره محفوظة لـ
+Mustafa Saad Mutashar Al-Nafaai:
 
 - التطبيق المكتبي: `app.py`، `ghanima/`، `ensure_engine.ps1`، `launch.vbs`، `build.ps1`،
   و`release.ps1` / `install.ps1` وأدوات `tools/`.
 - الواجهة العربية: `web/` (HTML/CSS/JS) ورسوماتها.
-- الهوية البصرية: `assets/` و`brand/` (أيقونة صندوق الكنز، الشعار، البانر).
+- الهوية البصرية: `assets/` و[`docs/brand/`](../brand/) (أيقونة صندوق الكنز، الشعار، البانر).
 - جسر لوحة التحكم وطبقة الأمان المضافة إلى الإضافة في `extension-source/` (الملفات
   المعدّلة موضحة في `THIRD-PARTY-NOTICES.md`).
 
-هذه الأجزاء مرخّصة تحت GPL-3.0 (انظر `LICENSE` و`NOTICE`).
+هذه الأجزاء مرخّصة تحت GPL-3.0 (انظر [`LICENSE`](../../LICENSE) و`NOTICE`).
 
 ## ما لا يملكه المؤلف؟
 
@@ -23,7 +25,7 @@ under the terms of the GNU General Public License v3.0 (GPL-3.0).**
   ملفات الإضافة غير المعدّلة: حقوقها لمطوّري المشروع الأصلي. الفرع محفوظ بنفس الرخصة
   وبنسبة واضحة للمشروع الأصلي.
 - مكتبات الطرف الثالث المضمّنة في `.exe` (Python runtime ومكتبات PyInstaller وغيرها):
-  كل منها تحت رخصته. قائمة المكوّنات الأساسية في `SECURITY.md`/`THIRD-PARTY-NOTICES.md`.
+  كل منها تحت رخصته. قائمة المكوّنات الأساسية في [`SECURITY.md`](../../SECURITY.md) و`THIRD-PARTY-NOTICES.md`.
 - أسماء المتاجر وشعاراتها (Epic Games، Steam، GOG، IndieGala): علامات تجارية لأصحابها،
   وتُستخدم هنا للإشارة إلى المتاجر فقط.
 
@@ -38,7 +40,8 @@ under the terms of the GNU General Public License v3.0 (GPL-3.0).**
     الأصلية أعلاه.
   - **v2:** مشروع أصلي بالكامل (محرك Clean-room + نواة Rust) باسم المؤلف، يمكن ترخيصه
     كما يريد. الخطة في `docs/V2-RUST.md`.
-- اسم المؤلف الظاهر في النشر: `Mustafa S.AL-Nafaai` (عربي: `مصطفى سعد النافعي`).
+- اسم المؤلف الظاهر في النشر: `Mustafa Saad Mutashar Al-Nafaai` (عربي: `مصطفى سعد متشر النفيعي`)،
+  والبلد: العراق.
   إن أردت تغيير الصيغة أو إضافة اسم ستوديو/علامة، عدّل `AUTHORS.md` و`NOTICE`
-  و`version_info.txt` (`CompanyName` / `LegalCopyright`) والأسطر في `web/app.js`
+  و`version_info.txt` (`CompanyName` / `LegalCopyright`) والأسطر في [`web/app.js`](../../web/app.js)
   (بطاقة «حول البرنامج»).

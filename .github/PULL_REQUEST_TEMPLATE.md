@@ -15,7 +15,7 @@
 
 ## Checklist
 
-- [ ] I read `CONTRIBUTING.md` and follow the Code of Conduct.
+- [ ] I read `docs/CONTRIBUTING.md` and follow the Code of Conduct.
 - [ ] My contribution is licensed under GPL-3.0 and preserves upstream notices.
 - [ ] Python tests and JS syntax checks pass.
 - [ ] `node build.cjs --check` passes in `tools/i18n` for translation/UI changes, and `web/i18n.js` is regenerated and committed.

@@ -2,10 +2,10 @@
 
 Requires `arabic-reshaper` and `python-bidi` (see tools/requirements-brand.txt)
 so Arabic text is shaped correctly with Pillow, plus the Windows fonts Dubai,
-Segoe UI and Segoe UI Black. The generated files live in `brand/`.
+Segoe UI and Segoe UI Black. The generated files live in `docs/brand/`.
 """
 # Ghanima - automatic free-game claimer.
-# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ except ImportError as exc:  # pragma: no cover - developer tool only
     ) from exc
 
 ROOT = Path(__file__).resolve().parents[1]
-BRAND = ROOT / "brand"
+BRAND = ROOT / "docs" / "brand"
 ASSETS = ROOT / "assets"
 FONTS = Path(r"C:\Windows\Fonts")
 AR_BOLD = FONTS / "DUBAI-BOLD.TTF"
@@ -256,7 +256,7 @@ def banner(master: Image.Image) -> None:
         x += chip_width + gap
 
     footer = load_font(EN_REGULAR, 21)
-    draw.text((width // 2, 608), "© 2026 Mustafa S.AL-Nafaai  ·  GPL-3.0", font=footer, fill=(134, 154, 180, 255), anchor="mm")
+    draw.text((width // 2, 608), "© 2026 Mustafa Saad Mutashar Al-Nafaai  ·  GPL-3.0", font=footer, fill=(134, 154, 180, 255), anchor="mm")
     canvas.convert("RGB").save(BRAND / "banner-github.png")
 
 

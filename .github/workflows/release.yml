@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to build and publish (for example v2.3.1)"
+        description: "Existing release tag to build and publish (for example v2.3.2)"
         required: true
         type: string
 
@@ -237,11 +237,14 @@ jobs:
 
           Windows x64 portable build.
 
+          **Developer:** Mustafa Saad Mutashar Al-Nafaai — Iraq
+
           - Download \`Ghanima-${version}-win64.zip\` and \`SHA256SUMS.txt\`.
           - Verify the SHA-256 checksum before running.
           - Extract the ZIP, run \`install.ps1\` (or \`launch.vbs\`), then open the Ghanima shortcut.
           - On first run, sign in once to the stores you use.
           - Read the [README](https://github.com/${{ github.repository }}#readme) (English) or [README.ar.md](https://github.com/${{ github.repository }}/blob/main/README.ar.md) (العربية).
+          - [Privacy policy](https://github.com/${REPO}/blob/main/PRIVACY.md).
           - [Code signing policy](https://github.com/${REPO}/blob/main/CODE_SIGNING_POLICY.md): free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
           EOF

@@ -134,15 +134,15 @@ marked in the release notes. A release is never marked signed by a step that did
 Only the executable produced by this workflow from this repository is submitted. Do not upload
 locally built binaries or third-party binaries to SignPath.
 
-> **Use a new tag for the first signed release.** The published `v2.3.1` tag predates the metadata
-> restrictions and the `version` parameter in the workflow/artifact configuration. After approval,
-> bump the version and publish a new tag (for example `v2.3.2`) from `main`; that tag carries the
-> updated workflow and `.signpath/artifact-configuration.xml`. Re-running the old `v2.3.1` tag would
-> use its older files.
+> **Use a new tag for the first signed release.** The published `v2.3.1` and `v2.3.2` tags were
+> released before SignPath approval and are unsigned. The `v2.3.2` tag includes the metadata
+> restrictions and the `version` parameter in the workflow/artifact configuration, but it was
+> built without SignPath credentials. After approval, bump the version and publish a new tag
+> (for example `v2.3.3`) from `main`; that tag will be built and signed through SignPath.
 
 ## 6. What a signed release looks like for users
 
-- Windows shows **SignPath Foundation** as the verified publisher, not "Mustafa S.AL-Nafaai".
+- Windows shows **SignPath Foundation** as the verified publisher, not "Mustafa Saad Mutashar Al-Nafaai".
   This is expected: the certificate belongs to the foundation that vouches for the build.
 - SmartScreen warnings may still appear at first; reputation is built over downloads and time,
   even with a valid signature.
@@ -150,7 +150,7 @@ locally built binaries or third-party binaries to SignPath.
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 

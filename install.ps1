@@ -1,5 +1,5 @@
 # Ghanima - automatic free-game claimer.
-# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 param(
     [switch]$NoDesktop,
     [switch]$NoStartMenu
@@ -61,7 +61,7 @@ function New-GhanimaShortcut([string]$targetPath) {
     $shortcut.Arguments = '"' + $launcher + '"'
     $shortcut.WorkingDirectory = $root
     $shortcut.IconLocation = $iconFile + ",0"
-    $shortcut.Description = "Ghanima - automatic free game claimer by Mustafa S.AL-Nafaai"
+    $shortcut.Description = "Ghanima - automatic free game claimer by Mustafa Saad Mutashar Al-Nafaai"
     $shortcut.WindowStyle = 1
     $shortcut.Save()
     if (Test-Path -LiteralPath $targetPath) { Remove-Item -LiteralPath $targetPath -Force }

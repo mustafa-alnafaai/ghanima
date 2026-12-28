@@ -129,7 +129,7 @@ describe.each(locales)('_locales/%s/messages.json', (locale) => {
     expect(Array.from(catalog.badgeUpdated?.message ?? '').length).toBeLessThanOrEqual(MAX_BADGE_LENGTH);
   });
 
-  // House style (CONTRIBUTING.md): an em dash reads as machine-written.
+  // House style (docs/CONTRIBUTING.md): an em dash reads as machine-written.
   it('uses no em dash', () => {
     expect(messagesWhere(catalog, (_key, entry) => entry.message.includes(EM_DASH))).toEqual([]);
   });

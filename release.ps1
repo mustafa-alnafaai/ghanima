@@ -1,7 +1,7 @@
 # Ghanima - automatic free-game claimer.
-# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 param(
-    [string]$Version = "2.3.1",
+    [string]$Version = "2.3.2",
     [switch]$SkipBuild,
     [string]$PfxPath = "",
     [string]$PfxPassword = ""
@@ -19,10 +19,8 @@ if (-not $SkipBuild) {
 
 $required = @(
     "Ghanima.exe", "_internal", "extension", "extension-source", "ensure_engine.ps1",
-    "launch.vbs", "install.ps1", "uninstall.ps1", "README.md", "README.ar.md", "LICENSE", "NOTICE", "AUTHORS.md",
-    "COPYRIGHT.md", "THIRD-PARTY-NOTICES.md", "SECURITY.md", "SECURITY.ar.md", "PRIVACY.md",
-    "CODE_SIGNING_POLICY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md",
-    "brand", "docs", "screenshots"
+    "launch.vbs", "install.ps1", "uninstall.ps1", "README.md", "README.ar.md", "LICENSE",
+    "SECURITY.md", "PRIVACY.md", "CODE_SIGNING_POLICY.md", "CHANGELOG.md", "docs"
 )
 foreach ($item in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $item))) {
@@ -43,12 +41,11 @@ if (Test-Path -LiteralPath $stage) {
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
 foreach ($file in @("Ghanima.exe", "ensure_engine.ps1", "launch.vbs", "install.ps1", "uninstall.ps1",
-        "README.md", "README.ar.md", "LICENSE", "NOTICE",
-        "AUTHORS.md", "COPYRIGHT.md", "THIRD-PARTY-NOTICES.md", "SECURITY.md", "SECURITY.ar.md", "PRIVACY.md",
-        "CODE_SIGNING_POLICY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md")) {
+        "README.md", "README.ar.md", "LICENSE", "SECURITY.md", "PRIVACY.md",
+        "CODE_SIGNING_POLICY.md", "CHANGELOG.md")) {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $stage $file) -Force
 }
-foreach ($dir in @("_internal", "extension", "brand", "docs", "screenshots", "assets")) {
+foreach ($dir in @("_internal", "extension", "docs", "assets")) {
     Copy-Item -LiteralPath (Join-Path $root $dir) -Destination (Join-Path $stage $dir) -Recurse -Force
 }
 # Corresponding GPL source of the bundled engine fork, without development build output.
@@ -68,7 +65,8 @@ $zipPath = Join-Path $releaseDir "Ghanima-$Version-win64.zip"
 if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 
 # Optional Authenticode signing of the packaged exe. A real CA-issued code
-# signing certificate is required for "Publisher: Mustafa S.AL-Nafaai" to show
+# signing certificate (or SignPath Foundation for OSS builds) is required for
+# a verified publisher to show
 # on other PCs; a self-signed test certificate only works on machines that
 # explicitly trust it. Pass -PfxPath/-PfxPassword or set GHANIMA_PFX_PATH /
 # GHANIMA_PFX_PASSWORD. Timestamping keeps the signature valid after expiry.

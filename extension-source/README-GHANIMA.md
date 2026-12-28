@@ -5,7 +5,7 @@ This folder is the complete, modified WXT source tree of the extension bundled i
 (<https://github.com/spin311/epic-free-games-claim>), licensed under **GPL-3.0**
 (see `LICENSE`). Ghanima is an unofficial fork and is not affiliated with the
 upstream author or the stores it talks to. Fork modifications and the Ghanima
-bridge: © 2026 Mustafa S.AL-Nafaai (GPL-3.0).
+bridge: © 2026 Mustafa Saad Mutashar Al-Nafaai (GPL-3.0).
 
 ## Changes made for Ghanima
 

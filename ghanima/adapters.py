@@ -13,7 +13,7 @@ GOG and IndieGala offers are synced from the engine; Epic and Steam offers are
 discovered by the Python fetchers. Both kinds implement the same interface.
 """
 # Ghanima - automatic free-game claimer.
-# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 
 from __future__ import annotations
 

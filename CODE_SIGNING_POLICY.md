@@ -7,7 +7,7 @@ This policy describes which Ghanima artifacts are code-signed, how they are buil
 who is responsible for them and how privacy is handled.
 
 - Project: **Ghanima (غنيمة)** — <https://github.com/mustafa-alnafaai/ghanima>
-- Maintainer / author: **Mustafa S.AL-Nafaai** — GitHub [@mustafa-alnafaai](https://github.com/mustafa-alnafaai)
+- Maintainer / author: **Mustafa Saad Mutashar Al-Nafaai** (Iraq) — GitHub [@mustafa-alnafaai](https://github.com/mustafa-alnafaai)
 - License: **GPL-3.0** ([LICENSE](LICENSE))
 - Download page: <https://github.com/mustafa-alnafaai/ghanima/releases>
 - Privacy policy: [PRIVACY.md](PRIVACY.md)
@@ -69,7 +69,7 @@ elsewhere are not signed.
 
 | Role | Person |
 |---|---|
-| Author, maintainer and release approver | Mustafa S.AL-Nafaai ([@mustafa-alnafaai](https://github.com/mustafa-alnafaai)) |
+| Author, maintainer and release approver | Mustafa Saad Mutashar Al-Nafaai ([@mustafa-alnafaai](https://github.com/mustafa-alnafaai)) |
 | Committers | None besides the maintainer at this time |
 | Signing service and certificate holder | SignPath Foundation / SignPath.io |
 
@@ -96,7 +96,7 @@ The full policy, including the language cookie and the browser profile, is in
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -131,5 +131,5 @@ The project meets the foundation's conditions to the best of the maintainer's kn
 The application steps and the maintainer-side configuration checklist are in
 [docs/SIGNPATH.md](docs/SIGNPATH.md).
 
-*Last updated: 2026-12-29 — version 2.3.1. Signing status: prepared, pending SignPath Foundation
-approval.*
+*Last updated: 2026-12-29 — version 2.3.2. Signing status: SignPath Foundation application
+submitted, pending review; releases are unsigned until approval.*

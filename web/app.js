@@ -1,5 +1,5 @@
 // Ghanima - automatic free-game claimer.
-// Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 (function () {
   "use strict";
 
@@ -9,7 +9,7 @@
     return node ? node.content : "";
   };
   const TOKEN = META("gh-token");
-  const VERSION = META("gh-version") || "2.3.1";
+  const VERSION = META("gh-version") || "2.3.2";
   const EXTENSION_ID = META("gh-extension-id");
   const BRIDGE_TOKEN = META("gh-bridge-token");
 
@@ -3705,12 +3705,13 @@
       tr('<h2 class="settings-title">غنيمة — Ghanima</h2>') +
       tr('<p class="settings-desc">استلام تلقائي للألعاب المجانية من Epic Games وSteam وGOG وIndieGala.</p></div></div>') +
       '<div class="about-meta">' +
-      tr('<div class="about-row"><span>المؤلف وحقوق النشر</span><strong>Mustafa S.AL-Nafaai — مصطفى سعد النافعي</strong></div>') +
+      tr('<div class="about-row"><span>المطور</span><strong>مصطفى سعد متشر النفيعي</strong></div>') +
+      tr('<div class="about-row"><span>البلد</span><strong>العراق</strong></div>') +
       tr('<div class="about-row"><span>الإصدار</span><strong>v') +
       esc(VERSION) +
       "</strong></div>" +
       tr('<div class="about-row"><span>الرخصة</span><strong>GPL-3.0</strong></div></div>') +
-      tr('<p class="setting-help">© 2026 Mustafa S.AL-Nafaai. محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع AUTHORS.md وTHIRD-PARTY-NOTICES.md.</p>') +
+      tr('<p class="setting-help">© 2026 Mustafa Saad Mutashar Al-Nafaai (العراق). محرك الاستلام فرع من مشروع Free Game Claimer المفتوح المصدر (GPL-3.0) باسم وشعار غنيمة، والحقوق الأصلية لأصحابها. راجع docs/legal/AUTHORS.md وdocs/legal/THIRD-PARTY-NOTICES.md.</p>') +
       "</section>" +
       "</div>"
     );

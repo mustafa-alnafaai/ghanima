@@ -1,5 +1,5 @@
 # Ghanima - automatic free-game claimer.
-# Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 param(
     [string]$PythonExe = "",
     [string]$DepsDir = ""
@@ -11,7 +11,6 @@ $root = $PSScriptRoot
 if (-not $PythonExe) {
     $candidates = @(
         $env:GHANIMA_BUILD_PYTHON,
-        (Join-Path $env:USERPROFILE ".dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"),
         "python"
     )
     foreach ($candidate in $candidates) {

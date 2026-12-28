@@ -556,7 +556,7 @@ def main():
             page.locator('.nav-item[data-nav="settings"]').click()
             page.wait_for_function("() => document.querySelector('.settings-grid') !== null", timeout=10000)
             body = page.locator("body").inner_text()
-            for needle in ["Simple… and fully automatic.", "Auto-claim", "Refresh offer list", "How does Ghanima work?", "Language", "Data & privacy", "Choose the language of the Ghanima interface. The change applies immediately.", "Mustafa S.AL-Nafaai", "GPL-3.0", "License", "Version"]:
+            for needle in ["Simple… and fully automatic.", "Auto-claim", "Refresh offer list", "How does Ghanima work?", "Language", "Data & privacy", "Choose the language of the Ghanima interface. The change applies immediately.", "Mustafa Saad Mutashar Al-Nafaai", "GPL-3.0", "License", "Version"]:
                 check(needle in body, f"English settings view contains: {needle}")
             check(page.locator(".settings-about").get_attribute("aria-label") == "About", "English about card aria-label")
             settings_buttons = page.locator(".lang-switch.is-wide .lang-btn")
@@ -883,7 +883,10 @@ def main():
             page_d.set_viewport_size({"width": 1320, "height": 900})
 
             # --- switch to Arabic inside the settings view ------------------------------
-            page.locator('.lang-switch.is-wide .lang-btn[data-lang="ar"]').click()
+            # The settings view can be re-rendered by a background status poll while
+            # Playwright waits for the button to become stable. Dispatch the click to the
+            # button itself so this language-behaviour check is not timing-sensitive.
+            page.locator('.lang-switch.is-wide .lang-btn[data-lang="ar"]').dispatch_event("click")
             page.wait_for_function("() => document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'", timeout=15000)
             page.wait_for_function("() => Array.from(document.querySelectorAll('.nav-text')).some(el => el.innerText.trim() === 'الرئيسية')", timeout=15000)
             check(page.title() == "غنيمة — Ghanima", "Arabic page title after switching")
@@ -904,7 +907,7 @@ def main():
             page_b.wait_for_function("() => Array.from(document.querySelectorAll('.nav-text')).some(el => el.innerText.trim() === 'الرئيسية')", timeout=15000)
             check(page_b.evaluate("document.documentElement.lang") == "ar" and page_b.evaluate("document.documentElement.dir") == "rtl", "saved Arabic choice carries over to a new port (new run)")
             check(page_b.evaluate("localStorage.getItem('gh-lang')") is None, "the new port had no localStorage yet (came from the cookie)")
-            page_b.locator('.sidebar-footer .lang-btn[data-lang="en"]').click()
+            page_b.locator(".sidebar-footer .lang-btn[data-lang='en']").dispatch_event("click")
             page_b.wait_for_function("() => document.documentElement.lang === 'en' && document.querySelectorAll('.nav-text').length === 4", timeout=15000)
             page_b.wait_for_function("() => Array.from(document.querySelectorAll('.nav-text')).some(el => el.innerText.trim() === 'Home')", timeout=15000)
             check("gh-lang=en" in page_b.evaluate("document.cookie"), "switching back to English stores the cookie")

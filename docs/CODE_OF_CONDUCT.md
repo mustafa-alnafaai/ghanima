@@ -51,7 +51,7 @@ as an appointed representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported to the
-project maintainer, **Mustafa S.AL-Nafaai**, privately through GitHub
+project maintainer, **Mustafa Saad Mutashar Al-Nafaai**, privately through GitHub
 (<https://github.com/mustafa-alnafaai>) or via a private report in this repository. All complaints
 will be reviewed and investigated promptly and fairly. All community leaders are obligated to
 respect the privacy and security of the reporter of any incident.

@@ -13,7 +13,7 @@ your copyright on your contribution; no CLA is required.
   can be discussed first.
 - **Never** report a security vulnerability in a public issue. Use GitHub's private
   **Report a vulnerability** in the Security tab, or contact the maintainer privately. See
-  [SECURITY.md](SECURITY.md).
+[SECURITY.md](../SECURITY.md).
 - Do not include real session cookies, account data, screenshots exposing personal info, tokens
   or the `data/` folder in issues or pull requests.
 - Store automation can break when a store changes its page. A bug report with the store name,
@@ -39,7 +39,7 @@ python app.py
 
 ### Bundled extension
 
-The claim engine's source is in [`extension-source/`](extension-source/) (WXT + TypeScript, forked
+The claim engine's source is in [`extension-source/`](../extension-source/) (WXT + TypeScript, forked
 from Free Game Claimer 4.4.0 under GPL-3.0). After changing it:
 
 ```powershell
@@ -69,7 +69,7 @@ Arabic is the **source language** of the UI. English is a dictionary lookup.
 1. Add or change the Arabic text in `web/app.js` and wrap visible strings in `tr("...")`. HTML
    literals are wrapped as a whole; the build script splits them into text and attribute segments.
 2. Add the English translation for every new segment (trimmed Arabic text) to
-   [`tools/i18n/en.json`](tools/i18n/en.json). Do not add leading/trailing spaces to the value:
+[`tools/i18n/en.json`](../tools/i18n/en.json). Do not add leading/trailing spaces to the value:
    the library re-applies the whitespace from the Arabic source literal.
 3. Regenerate and verify:
 
@@ -97,7 +97,7 @@ Arabic is the **source language** of the UI. English is a dictionary lookup.
 8. Keep the layout usable in both directions. English LTR overrides live at the end of
    `web/styles.css`; check both languages at 430 px, 820 px and 1320 px.
 
-Developer explanation of the tooling: [tools/i18n/README.md](tools/i18n/README.md).
+Developer explanation of the tooling: [tools/i18n/README.md](../tools/i18n/README.md).
 
 ## Tests
 
@@ -147,5 +147,5 @@ screenshots from the test under `.work/`.
 
 ## Questions
 
-Open a GitHub Discussion or issue for general questions. For security reports use the private
+Open a GitHub issue for general questions. For security reports use the private
 advisory channel. Thank you for helping make Ghanima better!

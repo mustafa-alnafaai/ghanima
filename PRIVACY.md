@@ -1,7 +1,7 @@
 # Privacy policy
 
 **Ghanima 2.2.x** — effective 2026-12-28
-Maintainer: **Mustafa S.AL-Nafaai** — <https://github.com/mustafa-alnafaai>
+Maintainer: **Mustafa Saad Mutashar Al-Nafaai** — <https://github.com/mustafa-alnafaai>
 
 This policy describes what Ghanima does with information on your device and on the network. It
 applies to the desktop application, its bundled browser engine and the project's GitHub

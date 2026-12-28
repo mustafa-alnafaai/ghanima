@@ -1,9 +1,9 @@
 # الأمان / Security
 
-**Ghanima — غنيمة 2.2.x**
-المؤلف: Mustafa S.AL-Nafaai (مصطفى سعد النافعي).
+**Ghanima — غنيمة 2.3.x**
+المؤلف: Mustafa Saad Mutashar Al-Nafaai (مصطفى سعد متشر النفيعي) — العراق.
 
-[English security policy](SECURITY.md) · [الخصوصية](PRIVACY.md) · [سياسة التوقيع](CODE_SIGNING_POLICY.md)
+[English security policy](../SECURITY.md) · [الخصوصية](../PRIVACY.md) · [سياسة التوقيع](../CODE_SIGNING_POLICY.md)
 
 > **لا يوجد برنامج «مستحيل اختراقه».** هذا المستند يوضّح تصميم الأمان، والحدود
 > الحقيقية، وكيف تحمي نفسك وحساباتك. لا تدّعي غنيمة حماية مطلقة.
@@ -35,7 +35,7 @@
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - حصانة ضد ثغرات المتصفح/المتجر نفسها.
 
-## الضوابط المطبّقة (2.3.1)
+## الضوابط المطبّقة (2.3.2)
 
 ### 1) الجسر بين اللوحة والمحرك
 
@@ -111,14 +111,14 @@
 
 لا تفتح مشكلة عامة (issue) لثغرة أمنية. استخدم خاصية **Report a vulnerability** الخاصة في تبويب
 Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/security/advisories/new>
-أو تواصل مع المؤلف `Mustafa S.AL-Nafaai` بشكل خاص. لا ترفق كوكيز/بيانات جلسات حقيقية ولا
+أو تواصل مع المؤلف `Mustafa Saad Mutashar Al-Nafaai` بشكل خاص. لا ترفق كوكيز/بيانات جلسات حقيقية ولا
 كلمات مرور. لا تنشر التفاصيل علناً قبل الإصلاح.
 
 ## التحقق من سلامة الإصدار
 
 - `release/SHA256SUMS.txt` يحتوي بصمات ملفات الإصدار (ZIP / EXE). تحقق:
   ```powershell
-  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 - نافذة **Open File – Security Warning / Unknown Publisher** تظهر لأن الـ exe غير
@@ -137,6 +137,6 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 - الإضافة: Free Game Claimer 4.4.0 (GPL-3.0) + حزم npm (تُستخدم وقت البناء فقط؛
   الناتج المجمّع إضافة MV3).
 - أدوات العلامة التجارية: Pillow وnumpy وarabic-reshaper وpython-bidi (وقت التوليد فقط).
-- راجع `THIRD-PARTY-NOTICES.md` و`AUTHORS.md`.
+- راجع `legal/THIRD-PARTY-NOTICES.md` و`legal/AUTHORS.md`.
 
-*آخر تحديث: 2026-12-29 — الإصدار 2.3.1.*
+*آخر تحديث: 2026-12-29 — الإصدار 2.3.2.*

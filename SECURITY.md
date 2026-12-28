@@ -1,18 +1,18 @@
 # Security policy
 
-**Ghanima 2.2.x** — Copyright (C) 2026 Mustafa S.AL-Nafaai.
+**Ghanima 2.3.x** — Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq).
 
 > **No software is "unhackable".** This document explains the security design, its real limits
 > and how to protect yourself and your accounts. Ghanima does not claim absolute protection.
 
-[العربية](SECURITY.ar.md) · [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING_POLICY.md)
+[العربية](docs/SECURITY.ar.md) · [Privacy](PRIVACY.md) · [Code signing](CODE_SIGNING_POLICY.md)
 
 ## Supported versions
 
 | Version | Supported |
 |---|---|
-| 2.2.x | Yes — current release |
-| 2.1.x and older | No — upgrade to 2.2.x |
+| 2.3.x | Yes — current release |
+| 2.2.x and older | No — upgrade to 2.3.x |
 
 Security fixes are released on the current minor line. Only the portable release from the
 [official GitHub Releases page](https://github.com/mustafa-alnafaai/ghanima/releases) and builds
@@ -24,7 +24,8 @@ Please **do not open a public issue** for a security vulnerability.
 
 Use GitHub's private **Report a vulnerability** feature in the Security tab of
 <https://github.com/mustafa-alnafaai/ghanima> (GitHub Security Advisories), or contact the
-maintainer, Mustafa S.AL-Nafaai, privately. Include the version, Windows and Edge versions, clear
+maintainer, Mustafa Saad Mutashar Al-Nafaai, privately. Include the version, Windows and Edge
+versions, clear
 reproduction steps and the impact you believe it has. Do not attach real store cookies, session
 data, personal data or passwords to a report.
 
@@ -58,7 +59,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - Vulnerabilities in Edge or a store's own website.
 
-## Controls in 2.3.1
+## Controls in 2.3.2
 
 ### 1) Bridge between the dashboard and the engine
 
@@ -144,7 +145,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   Verify:
 
   ```powershell
-  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -169,6 +170,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   packaged result is an MV3 extension).
 - Brand tools: Pillow, numpy, arabic-reshaper and python-bidi (generation time only).
 - i18n tools: acorn (parser used at development time to validate translations).
-- See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [AUTHORS.md](AUTHORS.md).
+- See [THIRD-PARTY-NOTICES.md](docs/legal/THIRD-PARTY-NOTICES.md) and
+  [AUTHORS.md](docs/legal/AUTHORS.md).
 
-*Last updated: 2026-12-29 — version 2.3.1.*
+*Last updated: 2026-12-29 — version 2.3.2.*

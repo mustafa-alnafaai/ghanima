@@ -1,6 +1,6 @@
 # دليل هوية غنيمة — Ghanima Brand Guide
 
-© 2026 Mustafa S.AL-Nafaai (مصطفى سعد النافعي). الهوية جزء من مشروع غنيمة، رخصة
+© 2026 Mustafa Saad Mutashar Al-Nafaai (مصطفى سعد متشر النفيعي) — العراق. الهوية جزء من مشروع غنيمة، رخصة
 المشروع GPL-3.0 (انظر `../LICENSE`).
 
 ## الفكرة
@@ -43,15 +43,15 @@
 |---|---|---|
 | `assets/icon.ico` | 16–256 | أيقونة exe والاختصار |
 | `assets/icon-1024.png` / `icon-512.png` / `icon.png` | مربع | الأيقونة الرئيسية |
-| `brand/logo-mark.png` / `logo-mark-1024.png` | مربع | رمز التطبيق وحده |
-| `brand/wordmark-ar.png` | شفاف | «غنيمة» ذهبي (خلفية داكنة) |
-| `brand/wordmark-ar-light.png` | شفاف | «غنيمة» ذهبي غامق (خلفية فاتحة) |
-| `brand/wordmark-en.png` | شفاف | GHANIMA (خلفية داكنة) |
-| `brand/wordmark-en-light.png` | شفاف | GHANIMA (خلفية فاتحة) |
-| `brand/logo-horizontal.png` | شفاف | الشعار الأفقي للخلفيات الداكنة (RTL: الرمز يميناً) |
-| `brand/logo-horizontal-light.png` | شفاف | الشعار الأفقي للخلفيات الفاتحة |
-| `brand/logo-horizontal.svg` | متجه | نسخة SVG (النص بخطوط النظام، الصورة مضمّنة) |
-| `brand/banner-github.png` | 1280×640 | بانر المستودع/صفحة النشر/المعارض الاجتماعية |
+| `docs/brand/logo-mark.png` / `logo-mark-1024.png` | مربع | رمز التطبيق وحده |
+| `docs/brand/wordmark-ar.png` | شفاف | «غنيمة» ذهبي (خلفية داكنة) |
+| `docs/brand/wordmark-ar-light.png` | شفاف | «غنيمة» ذهبي غامق (خلفية فاتحة) |
+| `docs/brand/wordmark-en.png` | شفاف | GHANIMA (خلفية داكنة) |
+| `docs/brand/wordmark-en-light.png` | شفاف | GHANIMA (خلفية فاتحة) |
+| `docs/brand/logo-horizontal.png` | شفاف | الشعار الأفقي للخلفيات الداكنة (RTL: الرمز يميناً) |
+| `docs/brand/logo-horizontal-light.png` | شفاف | الشعار الأفقي للخلفيات الفاتحة |
+| `docs/brand/logo-horizontal.svg` | متجه | نسخة SVG (النص بخطوط النظام، الصورة مضمّنة) |
+| `docs/brand/banner-github.png` | 1280×640 | بانر المستودع/صفحة النشر/المعارض الاجتماعية |
 
 ## الاستخدام
 
@@ -60,7 +60,7 @@
 - على الخلفيات الفاتحة استخدم `*-light.png`. لا تستخدم الأيقونة الداكنة على خلفية
   داكنة جداً دون الحافة الذهبية (الحافة موجودة ضمن الصورة).
 - لا تغيّر ألوان الصندوق إلى الأزرق/الفضي ولا تزل القفل؛ ولا تمط الحجم دون نسبة 1:1.
-- سطر الحقوق في الصور والوثائق: `© 2026 Mustafa S.AL-Nafaai · GPL-3.0`.
+- سطر الحقوق في الصور والوثائق: `© 2026 Mustafa Saad Mutashar Al-Nafaai · Iraq · GPL-3.0`.
 
 ## التوليد
 

@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2, 3, 1, 0),
-    prodvers=(2, 3, 1, 0),
+    filevers=(2, 3, 2, 0),
+    prodvers=(2, 3, 2, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -15,15 +15,15 @@ VSVersionInfo(
         StringTable(
           '040904b0',
           [
-            StringStruct('CompanyName', 'Mustafa S.AL-Nafaai'),
+            StringStruct('CompanyName', 'Mustafa Saad Mutashar Al-Nafaai'),
             StringStruct('FileDescription', 'Ghanima - automatic free game claimer for Epic Games, Steam, GOG and IndieGala'),
-            StringStruct('FileVersion', '2.3.1'),
+            StringStruct('FileVersion', '2.3.2'),
             StringStruct('InternalName', 'Ghanima'),
-            StringStruct('LegalCopyright', 'Copyright (C) 2026 Mustafa S.AL-Nafaai'),
+            StringStruct('LegalCopyright', 'Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq)'),
             StringStruct('OriginalFilename', 'Ghanima.exe'),
             StringStruct('ProductName', 'Ghanima'),
-            StringStruct('ProductVersion', '2.3.1'),
-            StringStruct('Comments', 'GPL-3.0. The claim engine is a fork of Free Game Claimer (GPL-3.0); see THIRD-PARTY-NOTICES.md.')
+            StringStruct('ProductVersion', '2.3.2'),
+            StringStruct('Comments', 'GPL-3.0. The claim engine is a fork of Free Game Claimer (GPL-3.0); see docs/legal/THIRD-PARTY-NOTICES.md.')
           ]
         )
       ]

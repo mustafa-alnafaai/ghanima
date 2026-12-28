@@ -1,6 +1,63 @@
 # سجل التغييرات — Ghanima Changelog
 
-## 2.3.1 — 2026-12-29 (Mustafa S.AL-Nafaai)
+## 2.3.2 — 2026-12-29 (Mustafa Saad Mutashar Al-Nafaai — Iraq)
+
+### English
+
+- **Repository tidy-up.** Secondary documentation moved out of the root without breaking public
+  links: legal notices to `docs/legal/`, contributing/conduct/Arabic security to `docs/`, and brand
+  assets and screenshots to `docs/brand/` and `docs/screenshots/`. `release.ps1`, the security and
+  contributing docs, GitHub templates and brand tooling were updated for the new paths. The root
+  now holds only the app, build scripts, READMEs, license and the three public policies.
+- **Concise, user-first READMEs.** English and Arabic READMEs were rewritten from long reference
+  pages into a short download/run guide followed by features, stores, privacy, signing and help.
+  Build, test and release details moved to [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- **Product review published.** [docs/ROADMAP.md](docs/ROADMAP.md) records prioritized
+  improvements from an ordinary-user and a developer perspective, including first-run onboarding,
+  a tray/background mode, an update check, real signed-in claim verification, extension test debt
+  and the known Steam DLC "Claim button but not listed" issue. Nothing in the roadmap is claimed as
+  implemented.
+- **Developer identity confirmed.** The full name **Mustafa Saad Mutashar Al-Nafaai** and country
+  **Iraq** now appear in the About card, READMEs, legal files, package metadata, installer
+  shortcut description and source headers. The Arabic spelling is **مصطفى سعد متشر النفيعي —
+  العراق**. The About card has a separate country row and links to the new legal file paths.
+- **No claim-engine or reliability behaviour change.** The bundled extension stays at 4.4.1 and
+  all Phase 1 claim-ledger, verification, retry and health features from 2.3.0 remain.
+- **UI test reliability:** the bilingual Playwright test now dispatches the two language-switch
+  clicks directly, so a background status re-render cannot detach the button mid-click. All 220
+  checks pass.
+- **Signing status:** the SignPath Foundation application was submitted on 2026-12-29 and is
+  pending review; `Ghanima-2.3.2-win64.zip` is **unsigned** until approval. See
+  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+### العربية
+
+- **ترتيب المستودع.** نُقلت الوثائق الثانوية خارج الجذر مع إصلاح الروابط: الملفات القانونية إلى
+  `docs/legal/`، وملفات المساهمة ومدونة السلوك والأمان العربي إلى `docs/`، وأصول الهوية
+  واللقطات إلى `docs/brand/` و`docs/screenshots/`. حُدّثت `release.ps1` ووثائق الأمان
+  والمساهمة وقوالب GitHub وأدوات الهوية للمسارات الجديدة. بقي في الجذر التطبيق وسكربتات
+  البناء والـREADMEs والرخصة والسياسات العامة الثلاث فقط.
+- **READMEs مختصرة وموجّهة للمستخدم.** أُعيدت كتابة النسختين الإنجليزية والعربية من صفحات مرجعية
+  طويلة إلى دليل تحميل وتشغيل قصير تليه الميزات والمتاجر والخصوصية والتوقيع والمساعدة. انتقلت
+  تفاصيل البناء والاختبار والإصدار إلى [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- **مراجعة المنتج منشورة.** [docs/ROADMAP.md](docs/ROADMAP.md) يعرض تحسينات مرتّبة بعين المستخدم
+  العادي والمطوّر، ومنها تهيئة أول تشغيل، وضع التصغير إلى شريط النظام، فحص التحديثات، التحقق
+  الحقيقي من الاستلام بعد تسجيل الدخول، دين اختبارات الإضافة، ومشكلة عروض Steam من نوع DLC
+  المعروفة. لا شيء في الخطة يُعدّ منفَّذاً.
+- **تأكيد هوية المطوّر.** الاسم الكامل **مصطفى سعد متشر النفيعي** والبلد **العراق** (بالإنجليزية
+  Mustafa Saad Mutashar Al-Nafaai — Iraq) ظاهران الآن في بطاقة «حول البرنامج» والـREADMEs
+  والملفات القانونية وبيانات النسخة التنفيذية ووصف الاختصار وترويسات الملفات. أُضيف صف مستقل
+  للبلد في بطاقة «حول»، وصُحّحت مسارات الملفات القانونية.
+- **لا تغيير في محرك الاستلام أو الموثوقية.** تبقى الإضافة المرفقة بإصدار 4.4.1، وكل مزايا
+  دفتر الاستلام والتحقق وإعادة المحاولة ومراقبة السلامة من 2.3.0 موجودة.
+- **موثوقية اختبار الواجهة:** اختبار Playwright ثنائي اللغة يرسل الآن نقرتَي تبديل اللغة مباشرةً
+  إلى الزر، حتى لا يؤدي إعادة رسم الحالة في الخلفية إلى فصل الزر أثناء النقر. جميع الفحوص
+  الـ220 ناجحة.
+- **حالة التوقيع:** أُرسل طلب مؤسسة SignPath Foundation بتاريخ 2026-12-29 وهو قيد المراجعة؛
+  `Ghanima-2.3.2-win64.zip` **غير موقّع** حتى الموافقة. راجع
+  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+## 2.3.1 — 2026-12-29 (Mustafa Saad Mutashar Al-Nafaai)
 
 ### English
 
@@ -42,7 +99,7 @@
   `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1` والـREADMEs وSECURITY
   وCODE_SIGNING_POLICY وهذا السجل. توقيع SignPath لسه معلّقاً.
 
-## 2.3.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
+## 2.3.0 — 2026-12-28 (Mustafa Saad Mutashar Al-Nafaai)
 
 ### English
 
@@ -158,7 +215,7 @@ assumed successful after a click.
 - **بدون تغيير مقصود:** لا AI، لا حساب سحابي، لا Electron، ولا تنزيل إضافات؛ البيانات تبقى JSON
   محلية. توقيع SignPath لسه ينتظر تقديم المالك؛ إصدار 2.3.0 غير موقّع لحينها.
 
-## 2.2.1 — 2026-12-28 (Mustafa S.AL-Nafaai)
+## 2.2.1 — 2026-12-28 (Mustafa Saad Mutashar Al-Nafaai)
 
 ### English
 
@@ -195,7 +252,7 @@ assumed successful after a click.
 - **الإصدار 2.2.1** في `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1`
   والـ READMEs وهذا السجل؛ واسم الحزمة `Ghanima-2.2.1-win64.zip`.
 
-## 2.2.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
+## 2.2.0 — 2026-12-28 (Mustafa Saad Mutashar Al-Nafaai)
 
 ### English
 
@@ -270,7 +327,7 @@ assumed successful after a click.
   والاختصارات تشير إله؛ و`uninstall.ps1` يمسحه. هذا إصلاح لسكربتات التثبيت/الحزم فقط؛ أيقونة
   `Ghanima.exe` المدمجة كانت سليمة. نُشر أولاً في حزمة 2.2.0 المحدّثة وهو ضمن إصدار 2.2.1.
 
-## 2.1.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
+## 2.1.0 — 2026-12-28 (Mustafa Saad Mutashar Al-Nafaai)
 
 ### هوية
 - أيقونة مطوّرة: صندوق الكنز الذهبي مع حرف **G** محفور على الغطاء، خلفية أنظف، حواف أدق.
@@ -280,7 +337,7 @@ assumed successful after a click.
 - بطاقة «حول البرنامج» في الإعدادات + حقوق المؤلف في النسخة التنفيذية (`Ghanima.exe`).
 
 ### حقوق
-- حقوق النشر: **© 2026 Mustafa S.AL-Nafaai (مصطفى سعد النافعي)**.
+- حقوق النشر: **© 2026 Mustafa Saad Mutashar Al-Nafaai (مصطفى سعد متشر النفيعي)**.
 - ملفات `AUTHORS.md`، `NOTICE`، `COPYRIGHT.md`، ترخيص GPL-3.0 محفوظ، ونسبة Free Game
   Claimer باقية كما يجب.
 - ترويسات SPDX في الكود الأصلي.
