@@ -6,7 +6,7 @@
 
 **اقرأ هذه الصفحة:** [English](README.md) · **العربية**
 
-الإصدار **2.2.0** · المؤلف وحقوق النشر: **Mustafa S.AL-Nafaai (مصطفى سعد النافعي)** © 2026
+الإصدار **2.2.1** · المؤلف وحقوق النشر: **Mustafa S.AL-Nafaai (مصطفى سعد النافعي)** © 2026
 · الرخصة: GPL-3.0 · [الأمان](SECURITY.ar.md) · [سياسة التوقيع](CODE_SIGNING_POLICY.md)
 · [الإصدارات على GitHub](https://github.com/mustafa-alnafaai/ghanima/releases) · [سجل التغييرات](CHANGELOG.md)
 
@@ -28,6 +28,24 @@
 وتنبّهك إذا احتاج متجر خطوة منك.
 
 ![غنيمة — بعد الاستلام](screenshots/done.png)
+
+## جديد في 2.2.1
+
+إصدار صيانة؛ كود التطبيق نفسه ما تغيّر عن 2.2.0.
+
+- **إصلاح أيقونة اختصار سطح المكتب وStart Menu لمسارات OneDrive الطويلة:** `install.ps1` ينسخ
+  `assets\icon.ico` إلى `%LOCALAPPDATA%\Ghanima\icons\icon-<hash>.ico` ويشير الاختصارين إلها،
+  حتى لا يعرض Explorer ورقة بيضاء عندما يكون التطبيق داخل مجلد عميق في OneDrive Documents.
+  و`uninstall.ps1` يمسح الأيقونة الخاصة بكل نسخة.
+- **تحديث GitHub Actions** لأحدث الإصدارات الرئيسية المبنية على Node 24: `actions/checkout@v7`،
+  `actions/setup-python@v7`، `actions/setup-node@v7`، `actions/upload-artifact@v7`،
+  `actions/download-artifact@v8`، وإجراء SignPath مثبّت على v3.3
+  (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`). هذا يزيل تحذيرات Node 20 من سجلات CI والإصدار.
+- **تنظيف المستودع:** طلب Copilot القديم (بلا تعديلات) أُغلق، والفروع القديمة انحذفت. جلسات
+  المتاجر والكوكيز وملف تعريف المتصفح والتوكنات مو موجودة بالمستودع ولا بحزمة الإصدار — راجع
+  [PRIVACY.md](PRIVACY.md) و[SECURITY.ar.md](SECURITY.ar.md).
+- الإصدار صار **2.2.1** في `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و
+  `release.ps1` والـ READMEs والـ CHANGELOG، واسم الحزمة `Ghanima-2.2.1-win64.zip`.
 
 ## جديد في 2.2.0
 
@@ -59,7 +77,7 @@
 
 *معاينة الواجهة الإنجليزية ببيانات تجريبية من اختبار الواجهة؛ البيانات الحقيقية تجي من المتاجر.*
 
-## ميزات 2.1.0 (كلها موجودة في 2.2.0)
+## ميزات 2.1.0 (كلها موجودة في 2.2.1)
 
 ## جديد في 2.1.0
 
@@ -240,7 +258,7 @@
 - **«المحرك رفض اتصال الواجهة»:** توكن الجسر غير متطابق (غالباً بعد تحديث نصفي).
   سكّر كل نوافذ غنيمة ثم افتحها من أيقونة سطح المكتب من جديد.
 - **«متاجر غير مفعّلة داخل المحرك»:** صلاحيات GOG/IndieGala غير ممنوحة للملف — أعد
-  فتح غنيمة من الاختصار، وتأكد أنك تستخدم نسخة 2.2.0 كاملة (لا تنقل exe وحده).
+  فتح غنيمة من الاختصار، وتأكد أنك تستخدم نسخة 2.2.1 كاملة (لا تنقل exe وحده).
 - **GOG/IndieGala ما تظهر:** تظهر بعد أول فحص للمحرك؛ اضغط «استلام الكل» أو تأكد من
   تسجيل الدخول (GOG). IndieGala غالباً تظهر حتى بدون دخول.
 - **دخلت بالمتجر بس غنيمة ما اكتشفت الدخول:** تأكد إنك سجّلت داخل نوافذ Edge التي
@@ -323,7 +341,7 @@ python tests\ui\i18n_ui_test.py
 powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 ```
 
-ينشئ `release/Ghanima-2.2.0-win64.zip` (يحتوي exe و`_internal` و`extension`
+ينشئ `release/Ghanima-2.2.1-win64.zip` (يحتوي exe و`_internal` و`extension`
 و`extension-source` و`brand` و`docs` و`README` والرخص والوثائق) و`release/SHA256SUMS.txt`.
 على جهاز آخر: فكّ الضغط في أي مجلد (يفضّل بدون OneDrive)، شغّل:
 
@@ -335,7 +353,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 `data`** الذي يتكوّن بعد التشغيل. تحقق من البصمة قبل التشغيل:
 
 ```powershell
-Get-FileHash .\Ghanima-2.2.0-win64.zip -Algorithm SHA256
+Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -350,9 +368,9 @@ Get-Content .\SHA256SUMS.txt
 - الإصدارات: <https://github.com/mustafa-alnafaai/ghanima/releases>
 - `.github/workflows/ci.yml` يشغّل اختبارات بايثون، فحص ترجمة الواجهة، إعادة بناء الإضافة من
   المصدر، اختبار الواجهة الثنائي، وبناء الحزمة والتحقق منها.
-- `.github/workflows/release.yml` عند دفع وسم `v2.2.0` (أو تشغيله يدوياً على الوسم) يبني
+- `.github/workflows/release.yml` عند دفع وسم `v2.2.1` (أو تشغيله يدوياً على الوسم) يبني
   الإضافة و`Ghanima.exe` على GitHub-hosted runner، يرسل الـ exe إلى SignPath إذا كانت إعدادات
-  المستودع موجودة، ينتظر الموافقة اليدوية، يتحقق من التوقيع، ثم ينشر `Ghanima-2.2.0-win64.zip`
+  المستودع موجودة، ينتظر الموافقة اليدوية، يتحقق من التوقيع، ثم ينشر `Ghanima-2.2.1-win64.zip`
   و`SHA256SUMS.txt` في GitHub Release. إذا ما ضُبطت إعدادات SignPath ينشر إصداراً **غير موقّع**
   مع تنبيه واضح في الملاحظات.
 - خطوات التقديم والموافقة والـ variables/secrets بالتفصيل: [docs/SIGNPATH.md](docs/SIGNPATH.md).

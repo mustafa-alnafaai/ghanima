@@ -5,7 +5,7 @@
 **Automatic claims for free game giveaways from Epic Games, Steam, GOG and IndieGala — straight to your account.**
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.2.0-gold.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.1-gold.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#requirements)
 [![Code signing](https://img.shields.io/badge/code%20signing-SignPath%20Foundation%20(pending)-informational.svg)](CODE_SIGNING_POLICY.md)
 
@@ -30,6 +30,7 @@ at any time; [see the English preview below](#english-interface).*
 
 ## Contents
 
+- [What is new in 2.2.1](#what-is-new-in-221)
 - [What is new in 2.2.0](#what-is-new-in-220)
 - [Features](#features)
 - [Supported stores](#supported-stores)
@@ -47,6 +48,27 @@ at any time; [see the English preview below](#english-interface).*
 - [Honest verification status](#honest-verification-status)
 - [License, copyright and attribution](#license-copyright-and-attribution)
 - [Contributing and reporting security issues](#contributing-and-reporting-security-issues)
+
+## What is new in 2.2.1
+
+This is a maintenance release: the application code is unchanged from 2.2.0.
+
+- **Desktop and Start Menu shortcut icon fixed for long OneDrive paths.** `install.ps1` copies
+  `assets/icon.ico` to `%LOCALAPPDATA%\Ghanima\icons\icon-<hash>.ico` and points both shortcuts
+  there, so Explorer no longer falls back to a generic white icon when the app sits deep inside
+  OneDrive Documents. `uninstall.ps1` removes the per-copy icon. See the note under
+  [Code signing and Windows warnings](#code-signing-and-windows-warnings).
+- **GitHub Actions updated** to current major releases based on Node 24: `actions/checkout@v7`,
+  `actions/setup-python@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`,
+  `actions/download-artifact@v8`, and the SignPath signing action pinned to v3.3
+  (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`). This removes the Node 20 deprecation warnings from
+  CI and release logs.
+- **Repository housekeeping:** the empty Copilot investigation PR was closed and the stale
+  Dependabot branches were removed. Store sessions, cookies, browser profiles and tokens are not
+  in the repository or release ZIP — see [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+- Version bumped to **2.2.1** in `ghanima/__init__.py`, `version_info.txt`, `web/app.js`,
+  `release.ps1`, both READMEs and the CHANGELOG. The release file is now
+  `Ghanima-2.2.1-win64.zip`.
 
 ## What is new in 2.2.0
 
@@ -126,7 +148,7 @@ source in [`extension-source/`](extension-source/).
 2. Verify the checksum **before** running anything:
 
    ```powershell
-   Get-FileHash .\Ghanima-2.2.0-win64.zip -Algorithm SHA256
+   Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS.txt
    ```
 
@@ -288,7 +310,7 @@ certificate is not suitable for public distribution. Verification in PowerShell:
 
 ```powershell
 Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-Get-FileHash .\Ghanima-2.2.0-win64.zip -Algorithm SHA256
+Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
 ```
 
 ## Uninstall
@@ -330,7 +352,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 ```
 
-That creates `release/Ghanima-2.2.0-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
+That creates `release/Ghanima-2.2.1-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
 reuse the current build, or `-Version X.Y.Z` when bumping the version.
 
 ### Rebuilding the bundled claim engine (optional)

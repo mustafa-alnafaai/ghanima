@@ -121,7 +121,7 @@ locally built binaries or third-party binaries to SignPath.
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.2.0-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -140,6 +140,6 @@ locally built binaries or third-party binaries to SignPath.
 - SignPath Foundation conditions: <https://signpath.org/terms>
 - Apply: <https://signpath.org/apply>
 - GitHub trusted build system and the action: <https://docs.signpath.io/trusted-build-systems/github>
-- Action used: `signpath/github-action-submit-signing-request` v3
-  (`f6d04783b4569d051e0c80105fe66e82819d0092`)
+- Action used: `signpath/github-action-submit-signing-request` v3.3
+  (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`)
 - Artifact configuration syntax: <https://docs.signpath.io/artifact-configuration/syntax>

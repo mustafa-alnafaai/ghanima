@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to build and publish (for example v2.2.0)"
+        description: "Existing release tag to build and publish (for example v2.2.1)"
         required: true
         type: string
 
@@ -49,7 +49,7 @@ jobs:
           Write-Host "Release tag: $env:TAG"
           "tag=$env:TAG" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
@@ -72,12 +72,12 @@ jobs:
             throw "Version mismatch. Bump ghanima/__init__.py, version_info.txt, the web/app.js fallback, release.ps1 default, README and CHANGELOG before tagging."
           }
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           architecture: x64
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -118,7 +118,7 @@ jobs:
 
       - name: Upload the unsigned executable for SignPath
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ghanima-exe
           path: Ghanima.exe
@@ -155,7 +155,7 @@ jobs:
       - name: Submit the signing request to SignPath
         id: signpath
         if: steps.signpath-config.outputs.enabled == 'true'
-        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -194,7 +194,7 @@ jobs:
           .\release.ps1 -SkipBuild -Version $version
 
       - name: Upload release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ghanima-release
           path: |
@@ -211,7 +211,7 @@ jobs:
       actions: read
     steps:
       - name: Download the release files
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ghanima-release
           path: dist

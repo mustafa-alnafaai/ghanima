@@ -11,7 +11,7 @@ body:
     attributes:
       label: Ghanima version
       description: Shown in Settings → About (or use `Ghanima.exe --version`).
-      placeholder: "2.2.0"
+      placeholder: "2.2.1"
     validations:
       required: true
   - type: input

@@ -58,7 +58,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - Vulnerabilities in Edge or a store's own website.
 
-## Controls in 2.2.0
+## Controls in 2.2.1
 
 ### 1) Bridge between the dashboard and the engine
 
@@ -137,7 +137,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   Verify:
 
   ```powershell
-  Get-FileHash .\Ghanima-2.2.0-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -164,4 +164,4 @@ credit in the advisory if you want it. Please allow time for a fix before public
 - i18n tools: acorn (parser used at development time to validate translations).
 - See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [AUTHORS.md](AUTHORS.md).
 
-*Last updated: 2026-12-28 — version 2.2.0.*
+*Last updated: 2026-12-28 — version 2.2.1.*

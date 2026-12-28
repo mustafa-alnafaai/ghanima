@@ -1,5 +1,42 @@
 # سجل التغييرات — Ghanima Changelog
 
+## 2.2.1 — 2026-12-28 (Mustafa S.AL-Nafaai)
+
+### English
+
+- **Maintenance release.** The application code is unchanged from 2.2.0.
+- **Desktop / Start Menu shortcut icon fixed for long OneDrive paths.** `install.ps1` copies
+  `assets/icon.ico` to `%LOCALAPPDATA%\Ghanima\icons\icon-<hash>.ico` and points the shortcuts
+  there; the embedded icon in `Ghanima.exe` was already correct. `uninstall.ps1` removes the
+  per-copy icon. This was first shipped in the refreshed 2.2.0 package and is now part of a clean
+  2.2.1 release.
+- **GitHub Actions updated** to current Node 24 based major releases: `actions/checkout@v7`,
+  `actions/setup-python@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`,
+  `actions/download-artifact@v8`, and `signpath/github-action-submit-signing-request` pinned to
+  v3.3 (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`). This removes the Node 20 deprecation warnings.
+- **Repository housekeeping:** the empty Copilot investigation PR #14 was closed with an
+  explanation and the stale Dependabot branches were removed. No store sessions, cookies, browser
+  profiles, bridge tokens or signing keys are in the repository or release ZIP.
+- **Version bumped to 2.2.1** (`ghanima/__init__.py`, `version_info.txt`, `web/app.js`,
+  `release.ps1`, READMEs, this changelog). The release asset is `Ghanima-2.2.1-win64.zip`.
+
+### العربية
+
+- **إصدار صيانة:** كود التطبيق نفسه ما تغيّر عن 2.2.0.
+- **إصلاح أيقونة اختصار سطح المكتب وStart Menu لمسارات OneDrive الطويلة:** `install.ps1` ينسخ
+  `assets/icon.ico` إلى `%LOCALAPPDATA%\Ghanima\icons\icon-<hash>.ico` ويشير الاختصارين إلها،
+  وأيقونة `Ghanima.exe` المدمجة كانت سليمة؛ و`uninstall.ps1` يمسح الأيقونة الخاصة بكل نسخة.
+  نُشر هذا أولاً في حزمة 2.2.0 المحدّثة، والآن ضمن إصدار 2.2.1 نظيف.
+- **تحديث GitHub Actions** لأحدث الإصدارات الرئيسية المبنية على Node 24: `actions/checkout@v7`،
+  `actions/setup-python@v7`، `actions/setup-node@v7`، `actions/upload-artifact@v7`،
+  `actions/download-artifact@v8`، وإجراء SignPath مثبّت على v3.3
+  (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`). تختفي تحذيرات Node 20.
+- **تنظيف المستودع:** أغلق طلب Copilot القديم #14 (بلا تعديلات) مع توضيح، وحُذفت فروع Dependabot
+  القديمة. ما في أي جلسات متاجر أو كوكيز أو ملف تعريف متصفح أو توكن جسر أو مفاتيح توقيع في
+  المستودع أو حزمة الإصدار.
+- **الإصدار 2.2.1** في `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1`
+  والـ READMEs وهذا السجل؛ واسم الحزمة `Ghanima-2.2.1-win64.zip`.
+
 ## 2.2.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
 
 ### English
@@ -41,8 +78,8 @@
   (for example a OneDrive Documents workspace), Explorer could not resolve the shortcut's custom
   icon. `install.ps1` now copies `assets/icon.ico` to a short per-copy file under
   `%LOCALAPPDATA%\Ghanima\icons\` and points the shortcuts there; `uninstall.ps1` removes it.
-  This is a packaging-script fix; the embedded icon in `Ghanima.exe` was already correct and the
-  app version stays 2.2.0.
+  This is a packaging-script fix; the embedded icon in `Ghanima.exe` was already correct. It was
+  first shipped in the refreshed 2.2.0 package and is included in the 2.2.1 release.
 
 ### العربية
 
@@ -73,7 +110,7 @@
   Documents) كان ويندوز ما يقدر يقرأ أيقونة الاختصار المخصّصة فتطلع ورقة بيضاء. `install.ps1`
   صار ينسخ `assets/icon.ico` لملف قصير خاص بكل نسخة داخل `%LOCALAPPDATA%\Ghanima\icons\`،
   والاختصارات تشير إله؛ و`uninstall.ps1` يمسحه. هذا إصلاح لسكربتات التثبيت/الحزم فقط؛ أيقونة
-  `Ghanima.exe` المدمجة كانت سليمة والإصدار يبقى 2.2.0.
+  `Ghanima.exe` المدمجة كانت سليمة. نُشر أولاً في حزمة 2.2.0 المحدّثة وهو ضمن إصدار 2.2.1.
 
 ## 2.1.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
 
