@@ -35,7 +35,7 @@
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - حصانة ضد ثغرات المتصفح/المتجر نفسها.
 
-## الضوابط المطبّقة (2.3.0)
+## الضوابط المطبّقة (2.3.1)
 
 ### 1) الجسر بين اللوحة والمحرك
 
@@ -118,7 +118,7 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 
 - `release/SHA256SUMS.txt` يحتوي بصمات ملفات الإصدار (ZIP / EXE). تحقق:
   ```powershell
-  Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 - نافذة **Open File – Security Warning / Unknown Publisher** تظهر لأن الـ exe غير
@@ -139,4 +139,4 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 - أدوات العلامة التجارية: Pillow وnumpy وarabic-reshaper وpython-bidi (وقت التوليد فقط).
 - راجع `THIRD-PARTY-NOTICES.md` و`AUTHORS.md`.
 
-*آخر تحديث: 2026-12-28 — الإصدار 2.3.0.*
+*آخر تحديث: 2026-12-29 — الإصدار 2.3.1.*

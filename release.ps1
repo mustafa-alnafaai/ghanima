@@ -1,7 +1,7 @@
 # Ghanima - automatic free-game claimer.
 # Copyright (C) 2026 Mustafa S.AL-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 param(
-    [string]$Version = "2.3.0",
+    [string]$Version = "2.3.1",
     [switch]$SkipBuild,
     [string]$PfxPath = "",
     [string]$PfxPassword = ""

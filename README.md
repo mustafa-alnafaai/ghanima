@@ -5,7 +5,7 @@
 **Automatic claims for free game giveaways from Epic Games, Steam, GOG and IndieGala — straight to your account.**
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.3.0-gold.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.1-gold.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#requirements)
 [![Code signing](https://img.shields.io/badge/code%20signing-SignPath%20Foundation%20(pending)-informational.svg)](CODE_SIGNING_POLICY.md)
 
@@ -30,6 +30,7 @@ at any time; [see the English preview below](#english-interface).*
 
 ## Contents
 
+- [What is new in 2.3.1](#what-is-new-in-231)
 - [What is new in 2.3.0](#what-is-new-in-230)
 - [What is new in 2.2.1](#what-is-new-in-221)
 - [What is new in 2.2.0](#what-is-new-in-220)
@@ -49,6 +50,22 @@ at any time; [see the English preview below](#english-interface).*
 - [Honest verification status](#honest-verification-status)
 - [License, copyright and attribution](#license-copyright-and-attribution)
 - [Contributing and reporting security issues](#contributing-and-reporting-security-issues)
+
+## What is new in 2.3.1
+
+A maintenance release: the application code is unchanged from 2.3.0.
+
+- **Dependency hygiene.** The dev-only `node-forge` transitive dependency of the extension build
+  was updated to 1.5.0 (five Dependabot alerts cleared); it is not part of the built extension.
+  Pillow was removed from `requirements-build.txt` because packaging does not use it (the icon is
+  already a multi-size `.ico`); Pillow has no fixed release for its current advisory yet and stays
+  a brand-tools-only dependency (`tools/requirements-brand.txt`).
+- **Repository hardening.** Dependabot security updates are enabled, open Dependabot alerts are
+  zero, secret scanning and push protection remain on, and the `main` branch is protected from
+  deletion and force-pushes.
+- **Release.** `Ghanima-2.3.1-win64.zip` is rebuilt from this commit. All Phase 1 reliability
+  features from 2.3.0 are included. The build is still unsigned while SignPath Foundation approval
+  is pending.
 
 ## What is new in 2.3.0
 
@@ -178,7 +195,7 @@ source in [`extension-source/`](extension-source/).
 2. Verify the checksum **before** running anything:
 
    ```powershell
-   Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
+   Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS.txt
    ```
 
@@ -340,7 +357,7 @@ certificate is not suitable for public distribution. Verification in PowerShell:
 
 ```powershell
 Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
+Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
 ```
 
 ## Uninstall
@@ -382,7 +399,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 ```
 
-That creates `release/Ghanima-2.3.0-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
+That creates `release/Ghanima-2.3.1-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
 reuse the current build, or `-Version X.Y.Z` when bumping the version.
 
 ### Rebuilding the bundled claim engine (optional)

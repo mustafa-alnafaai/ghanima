@@ -9,7 +9,7 @@
     return node ? node.content : "";
   };
   const TOKEN = META("gh-token");
-  const VERSION = META("gh-version") || "2.3.0";
+  const VERSION = META("gh-version") || "2.3.1";
   const EXTENSION_ID = META("gh-extension-id");
   const BRIDGE_TOKEN = META("gh-bridge-token");
 

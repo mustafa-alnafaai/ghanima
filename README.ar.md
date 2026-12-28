@@ -6,7 +6,7 @@
 
 **اقرأ هذه الصفحة:** [English](README.md) · **العربية**
 
-الإصدار **2.3.0** · المؤلف وحقوق النشر: **Mustafa S.AL-Nafaai (مصطفى سعد النافعي)** © 2026
+الإصدار **2.3.1** · المؤلف وحقوق النشر: **Mustafa S.AL-Nafaai (مصطفى سعد النافعي)** © 2026
 · الرخصة: GPL-3.0 · [الأمان](SECURITY.ar.md) · [سياسة التوقيع](CODE_SIGNING_POLICY.md)
 · [الإصدارات على GitHub](https://github.com/mustafa-alnafaai/ghanima/releases) · [سجل التغييرات](CHANGELOG.md)
 
@@ -28,6 +28,19 @@
 وتنبّهك إذا احتاج متجر خطوة منك.
 
 ![غنيمة — بعد الاستلام](screenshots/done.png)
+
+## جديد في 2.3.1
+
+إصدار صيانة؛ كود التطبيق ما تغيّر عن 2.3.0.
+
+- **نظافة الاعتماديات:** اعتمادية `node-forge` التطويرية (غير المضمّنة في الإضافة المبنية) صارت
+  1.5.0 وانغلقت خمسة تنبيهات Dependabot. وPillow انحذف من `requirements-build.txt` لأن البناء ما
+  يستخدمه (الأيقونة `.ico` جاهزة)؛ وما في نسخة مصلّحة منشورة لتنبيهه الحالي، فيبقى أداةً لتوليد
+  أصول العلامة فقط (`tools/requirements-brand.txt`).
+- **تحصين المستودع:** تحديثات Dependabot الأمنية مفعّلة، وتنبيهات Dependabot المفتوحة صفر،
+  وSecret scanning وPush protection مفعّلان، وفرع `main` محمي من الحذف والـforce-push.
+- **الإصدار:** `Ghanima-2.3.1-win64.zip` مبني من هذا الالتزام ويحتوي كل مزايا الموثوقية من 2.3.0.
+  البناء لسه غير موقّع لحين موافقة SignPath Foundation.
 
 ## جديد في 2.3.0
 
@@ -109,7 +122,7 @@
 
 *معاينة الواجهة الإنجليزية ببيانات تجريبية من اختبار الواجهة؛ البيانات الحقيقية تجي من المتاجر.*
 
-## ميزات 2.1.0 (كلها موجودة في 2.3.0)
+## ميزات 2.1.0 (كلها موجودة في 2.3.1)
 
 ## جديد في 2.1.0
 
@@ -290,7 +303,7 @@
 - **«المحرك رفض اتصال الواجهة»:** توكن الجسر غير متطابق (غالباً بعد تحديث نصفي).
   سكّر كل نوافذ غنيمة ثم افتحها من أيقونة سطح المكتب من جديد.
 - **«متاجر غير مفعّلة داخل المحرك»:** صلاحيات GOG/IndieGala غير ممنوحة للملف — أعد
-  فتح غنيمة من الاختصار، وتأكد أنك تستخدم نسخة 2.3.0 كاملة (لا تنقل exe وحده).
+  فتح غنيمة من الاختصار، وتأكد أنك تستخدم نسخة 2.3.1 كاملة (لا تنقل exe وحده).
 - **GOG/IndieGala ما تظهر:** تظهر بعد أول فحص للمحرك؛ اضغط «استلام الكل» أو تأكد من
   تسجيل الدخول (GOG). IndieGala غالباً تظهر حتى بدون دخول.
 - **دخلت بالمتجر بس غنيمة ما اكتشفت الدخول:** تأكد إنك سجّلت داخل نوافذ Edge التي
@@ -376,7 +389,7 @@ python tests\ui\i18n_ui_test.py
 powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 ```
 
-ينشئ `release/Ghanima-2.3.0-win64.zip` (يحتوي exe و`_internal` و`extension`
+ينشئ `release/Ghanima-2.3.1-win64.zip` (يحتوي exe و`_internal` و`extension`
 و`extension-source` و`brand` و`docs` و`README` والرخص والوثائق) و`release/SHA256SUMS.txt`.
 على جهاز آخر: فكّ الضغط في أي مجلد (يفضّل بدون OneDrive)، شغّل:
 
@@ -388,7 +401,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 `data`** الذي يتكوّن بعد التشغيل. تحقق من البصمة قبل التشغيل:
 
 ```powershell
-Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
+Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -403,9 +416,9 @@ Get-Content .\SHA256SUMS.txt
 - الإصدارات: <https://github.com/mustafa-alnafaai/ghanima/releases>
 - `.github/workflows/ci.yml` يشغّل اختبارات بايثون، فحص ترجمة الواجهة، إعادة بناء الإضافة من
   المصدر، اختبار الواجهة الثنائي، وبناء الحزمة والتحقق منها.
-- `.github/workflows/release.yml` عند دفع وسم `v2.3.0` (أو تشغيله يدوياً على الوسم) يبني
+- `.github/workflows/release.yml` عند دفع وسم `v2.3.1` (أو تشغيله يدوياً على الوسم) يبني
   الإضافة و`Ghanima.exe` على GitHub-hosted runner، يرسل الـ exe إلى SignPath إذا كانت إعدادات
-  المستودع موجودة، ينتظر الموافقة اليدوية، يتحقق من التوقيع، ثم ينشر `Ghanima-2.3.0-win64.zip`
+  المستودع موجودة، ينتظر الموافقة اليدوية، يتحقق من التوقيع، ثم ينشر `Ghanima-2.3.1-win64.zip`
   و`SHA256SUMS.txt` في GitHub Release. إذا ما ضُبطت إعدادات SignPath ينشر إصداراً **غير موقّع**
   مع تنبيه واضح في الملاحظات.
 - خطوات التقديم والموافقة والـ variables/secrets بالتفصيل: [docs/SIGNPATH.md](docs/SIGNPATH.md).

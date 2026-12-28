@@ -1,5 +1,47 @@
 # سجل التغييرات — Ghanima Changelog
 
+## 2.3.1 — 2026-12-29 (Mustafa S.AL-Nafaai)
+
+### English
+
+- **Maintenance release: dependency and repository hygiene.** No application code change from
+  2.3.0; every Phase 1 reliability feature is included.
+- **Dev dependency security:** `node-forge` (transitive dev dependency of the extension build via
+  `@devicefarmer/adbkit`) updated 1.4.5 → 1.5.0. It is not part of the built extension. Five
+  Dependabot alerts cleared (GHSA-q5xr-2c22-5qfr, GHSA-cr65-7wx4-q5vw, GHSA-v27q-xm59-5w47,
+  GHSA-8vcw-c7rf-mfwq, GHSA-4f24-j528-49r3).
+- **Build dependency:** removed `pillow==13.0.0` from `requirements-build.txt`; PyInstaller does
+  not need it because the icon is already a multi-size `.ico`. GHSA-rr9w-vmjp-9cg9 affects Pillow
+  ≤ 13.0.0 and no fixed PyPI release existed at the time of writing. Pillow stays only in
+  `tools/requirements-brand.txt` for brand-asset generation (dev tooling, not part of the build or
+  runtime).
+- **Repository:** Dependabot security updates enabled; open Dependabot alerts 0; secret scanning
+  and push protection on; ruleset `Protect main` blocks deletion and force-pushes on `main`
+  (normal pushes still allowed); delete head branches on merge, auto-merge and update-branch
+  enabled.
+- **Release:** `Ghanima-2.3.1-win64.zip` rebuilt from this commit; version bumped to **2.3.1**
+  (`ghanima/__init__.py`, `version_info.txt`, `web/app.js`, `release.ps1`, READMEs, SECURITY,
+  CODE_SIGNING_POLICY, this changelog). SignPath signing is still pending.
+
+### العربية
+
+- **إصدار صيانة: نظافة الاعتماديات والمستودع.** كود التطبيق ما تغيّر عن 2.3.0؛ وكل مزايا
+  الموثوقية في المرحلة الأولى موجودة.
+- **أمان اعتماديات التطوير:** `node-forge` (اعتمادية تطوير غير مباشرة لبناء الإضافة عبر
+  `@devicefarmer/adbkit`) من 1.4.5 إلى 1.5.0. غير مضمّنة في الإضافة المبنية. انغلقت خمسة تنبيهات
+  Dependabot (GHSA-q5xr-2c22-5qfr، GHSA-cr65-7wx4-q5vw، GHSA-v27q-xm59-5w47،
+  GHSA-8vcw-c7rf-mfwq، GHSA-4f24-j528-49r3).
+- **اعتمادية البناء:** حُذف `pillow==13.0.0` من `requirements-build.txt`؛ PyInstaller ما يحتاجه
+  لأن الأيقونة `.ico` جاهزة متعددة الأحجام. GHSA-rr9w-vmjp-9cg9 يصيب Pillow ≤ 13.0.0 وما كانت
+  موجودة نسخة مصلّحة على PyPI وقت الكتابة. Pillow يبقى فقط في `tools/requirements-brand.txt`
+  لتوليد أصول العلامة (أداة تطوير، مو ضمن البناء ولا التشغيل).
+- **المستودع:** تحديثات Dependabot الأمنية مفعّلة، تنبيهات Dependabot المفتوحة 0، وSecret scanning
+  وPush protection مفعّلان، وقاعدة `Protect main` تمنع حذف `main` والـforce-push عليه (الدفع
+  العادي يبقى مسموحاً)، وحذف الفرع عند الدمج والدمج التلقائي وتحديث الفرع مفعّلة.
+- **الإصدار:** `Ghanima-2.3.1-win64.zip` مبني من هذا الالتزام، والإصدار صار **2.3.1** في
+  `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1` والـREADMEs وSECURITY
+  وCODE_SIGNING_POLICY وهذا السجل. توقيع SignPath لسه معلّقاً.
+
 ## 2.3.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
 
 ### English

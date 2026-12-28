@@ -95,7 +95,7 @@ The full policy, including the language cookie and the browser profile, is in
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.1-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -126,5 +126,5 @@ The project meets the foundation's conditions to the best of the maintainer's kn
 The application steps and the maintainer-side configuration checklist are in
 [docs/SIGNPATH.md](docs/SIGNPATH.md).
 
-*Last updated: 2026-12-28 — version 2.3.0. Signing status: prepared, pending SignPath Foundation
+*Last updated: 2026-12-29 — version 2.3.1. Signing status: prepared, pending SignPath Foundation
 approval.*
