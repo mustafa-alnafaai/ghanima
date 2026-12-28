@@ -76,8 +76,9 @@ elsewhere are not signed.
 - The maintainer reviews the release commit and tag, starts or approves the release, and is the
   person who approves every SignPath signing request.
 - No other person currently has write access to the repository or to the SignPath project.
-- **MFA is enabled on the maintainer's GitHub and SignPath accounts** (required by SignPath
-  Foundation).
+- **MFA requirement:** every team member (currently only the maintainer) must have multi-factor
+  authentication enabled on GitHub and must enable it on SignPath when the account is created
+  (required by SignPath Foundation).
 - Reviewers from SignPath Foundation are not members of the project team; they act for the
   foundation.
 
@@ -121,7 +122,11 @@ The project meets the foundation's conditions to the best of the maintainer's kn
 - an uninstaller is provided ([`uninstall.ps1`](uninstall.ps1) and documented in the README);
 - binaries are built from source on GitHub-hosted runners by the release workflow;
 - every signing request is approved manually by the maintainer;
-- MFA is enabled for team members on GitHub and SignPath.
+- the SignPath artifact configuration enforces the PE metadata restrictions required by the
+  foundation: `ProductName=Ghanima` and `ProductVersion`/`FileVersion` equal to the release
+  version, which the workflow passes as the `version` parameter;
+- the code signing policy is linked from the project's home page and from every release page;
+- MFA is required for team members on GitHub and SignPath.
 
 The application steps and the maintainer-side configuration checklist are in
 [docs/SIGNPATH.md](docs/SIGNPATH.md).

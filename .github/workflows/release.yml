@@ -55,6 +55,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check that the tag matches the app version
+        id: version
         shell: pwsh
         run: |
           $tagVersion = $env:TAG.TrimStart("v")
@@ -71,6 +72,7 @@ jobs:
           if ($tagVersion -ne $pyVersion -or $tagVersion -ne $viVersion -or $tagVersion -ne $jsVersion) {
             throw "Version mismatch. Bump ghanima/__init__.py, version_info.txt, the web/app.js fallback, release.ps1 default, README and CHANGELOG before tagging."
           }
+          "version=$tagVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
       - uses: actions/setup-python@v7
         with:
@@ -167,6 +169,10 @@ jobs:
           wait-for-completion-timeout-in-seconds: 7200
           output-artifact-directory: signed
           skip-decompress: false
+          # The artifact configuration enforces ProductName=Ghanima and
+          # ProductVersion/FileVersion equal to this release version.
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
 
       - name: Verify and use the signed executable
         if: steps.signpath-config.outputs.enabled == 'true'
@@ -236,6 +242,7 @@ jobs:
           - Extract the ZIP, run \`install.ps1\` (or \`launch.vbs\`), then open the Ghanima shortcut.
           - On first run, sign in once to the stores you use.
           - Read the [README](https://github.com/${{ github.repository }}#readme) (English) or [README.ar.md](https://github.com/${{ github.repository }}/blob/main/README.ar.md) (العربية).
+          - [Code signing policy](https://github.com/${REPO}/blob/main/CODE_SIGNING_POLICY.md): free code signing provided by SignPath.io, certificate by SignPath Foundation.
 
           EOF
           if [ "$SIGNED" = "true" ]; then

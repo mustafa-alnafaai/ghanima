@@ -9,6 +9,12 @@ no Azure account and no private key in this repository.
 > has **not been submitted/approved at the time of writing**. Published releases remain **unsigned**
 > until approval. Only the project owner (Mustafa S.AL-Nafaai) can apply and approve signing
 > requests: it needs the owner's identity, accounts, email and MFA.
+>
+> SignPath Foundation also evaluates **project reputation** (community adoption such as stars,
+> forks, contributors and external usage). Ghanima is a new project; if the application is declined
+> for that reason, keep releasing and growing genuine adoption, then re-apply. No other free,
+> official Authenticode route for a portable Windows executable currently exists (see the last
+> section).
 
 ## 1. Eligibility checklist
 
@@ -32,16 +38,28 @@ From [SignPath Foundation's conditions](https://signpath.org/terms):
 
 1. Open <https://signpath.org/apply> and fill in the form. Suggested answers:
 
+   - **Project name:** Ghanima (غنيمة)
    - **Project / repository URL:** `https://github.com/mustafa-alnafaai/ghanima`
+   - **Homepage URL:** `https://github.com/mustafa-alnafaai/ghanima`
+   - **Download URL:** `https://github.com/mustafa-alnafaai/ghanima/releases`
+   - **Tagline:** "Never miss a free game — automatic free-game claiming for Epic Games, Steam, GOG and IndieGala."
+   - **Category:** Developer tools / Gaming utility (Windows desktop)
    - **License:** GPL-3.0 (`LICENSE`)
-   - **Download / release URL:** `https://github.com/mustafa-alnafaai/ghanima/releases`
    - **Code signing policy URL:** `https://github.com/mustafa-alnafaai/ghanima/blob/main/CODE_SIGNING_POLICY.md`
+   - **Privacy policy URL:** `https://github.com/mustafa-alnafaai/ghanima/blob/main/PRIVACY.md`
    - **Description:** "Ghanima is a free and open-source Windows desktop app (GPL-3.0) that
      automatically claims free game giveaways from Epic Games, Steam, GOG and IndieGala using the
      user's own browser session. Bilingual Arabic/English interface. Local-only app with no
      telemetry. We want to sign the Windows x64 executable `Ghanima.exe` (built by PyInstaller on
      GitHub-hosted runners) so users no longer see Unknown Publisher."
-   - **Maintainer name and email:** Mustafa S.AL-Nafaai and the owner's email.
+   - **Build system:** GitHub Actions (GitHub-hosted `windows-latest` runners).
+   - **Reputation / adoption (answer honestly):** public GPL-3.0 repository; first public
+     releases v2.2.0–v2.3.1 on 2026-12-28/29; bilingual documentation, automated tests, CodeQL code
+     scanning and secret scanning enabled. State the real stars/forks/contributors/downloads at
+     application time. Do not invent numbers.
+   - **First name, last name, email:** the owner's real name and a monitored email address
+     (SignPath sends the invitation and review result there). Keep the email out of the repository.
+   - **How did you find SignPath Foundation?** GitHub / open-source recommendations.
    - The only artifact to be signed is `Ghanima.exe`.
 
 2. Answer any follow-up questions from the SignPath Foundation reviewers. They check the items in
@@ -61,8 +79,12 @@ In <https://app.signpath.io>:
    `https://github.com/mustafa-alnafaai/ghanima`.
 3. **Artifact configuration:** create one with slug `ghanima-exe` and paste the contents of
    [`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml). It expects
-   a ZIP (the GitHub Actions artifact) containing the single executable `Ghanima.exe` at its root
-   and applies Authenticode signing to it. Make it the project's default or select it by slug.
+   a ZIP (the GitHub Actions artifact) containing `Ghanima.exe` at its root and applies
+   Authenticode signing to it. SignPath Foundation requires file metadata restrictions, so the
+   configuration declares a required `version` parameter and enforces
+   `ProductName=Ghanima`, `ProductVersion=${version}` and `FileVersion=${version}` on the PE.
+   The release workflow passes the tag version (for example `2.3.2`) as that parameter via the
+   action's `parameters` input. Make it the project's default or select it by slug.
 4. **Signing policy:** slug `release-signing`, using the SignPath Foundation release certificate.
    - Approval: **manual approval** by the approver (the owner) for every request.
    - Trusted build system: GitHub.com — requests must come from a GitHub-hosted workflow run.
@@ -111,6 +133,12 @@ marked in the release notes. A release is never marked signed by a step that did
 Only the executable produced by this workflow from this repository is submitted. Do not upload
 locally built binaries or third-party binaries to SignPath.
 
+> **Use a new tag for the first signed release.** The published `v2.3.1` tag predates the metadata
+> restrictions and the `version` parameter in the workflow/artifact configuration. After approval,
+> bump the version and publish a new tag (for example `v2.3.2`) from `main`; that tag carries the
+> updated workflow and `.signpath/artifact-configuration.xml`. Re-running the old `v2.3.1` tag would
+> use its older files.
+
 ## 6. What a signed release looks like for users
 
 - Windows shows **SignPath Foundation** as the verified publisher, not "Mustafa S.AL-Nafaai".
@@ -143,3 +171,28 @@ locally built binaries or third-party binaries to SignPath.
 - Action used: `signpath/github-action-submit-signing-request` v3.3
   (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`)
 - Artifact configuration syntax: <https://docs.signpath.io/artifact-configuration/syntax>
+- Artifact configuration examples (file metadata restrictions):
+  <https://docs.signpath.io/artifact-configuration/examples>
+
+## Why SignPath — and what else exists
+
+For a portable, publicly downloadable Windows executable the realistic options for a
+**free, official, CA-backed** signature are very limited:
+
+- **SignPath Foundation (chosen):** free Authenticode signing for eligible open-source projects;
+  the certificate is issued to SignPath Foundation and SignPath.io performs the signing from
+  GitHub Actions. No private key in this repository, no cost. It is a discretionary programme:
+  eligibility includes licence, maintenance, documentation, privacy, manual approval for every
+  signing request, and a project reputation assessment.
+- **Certum Open Source Code Signing:** as of late 2026 this is no longer a free certificate
+  (paid, hardware/SimplySign based); verify current terms before paying.
+- **Microsoft Trusted Signing (Azure):** a Microsoft-managed paid service (Basic tier is around
+  US$10/month at the time of writing), not free.
+- **Microsoft Store:** Store-hosted packages are signed by Microsoft, but only for distribution
+  through the Store — it does not sign the portable ZIP and requires MSIX packaging, a Partner
+  Center account and Store review.
+- **Self-signed certificate / GPG:** not trusted by Windows SmartScreen; useful only for integrity
+  checks, not for removing Unknown Publisher.
+
+Until SignPath approves the project, Ghanima releases stay clearly labelled **unsigned** and ship
+`SHA256SUMS.txt` so users can verify downloads. Do not promise a signed build before it exists.
