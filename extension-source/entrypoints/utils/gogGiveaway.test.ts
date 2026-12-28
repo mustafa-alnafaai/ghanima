@@ -12,8 +12,10 @@ import {
   fetchGiveaway,
   fetchOwnedGameIds,
   parseGiveawayFromHomepage,
+  readGiveawayClaimed,
   readGogSession,
   hasRedeemSuccessScreen,
+  waitForGiveawayClaimed,
   waitForRedeemConfirmation,
   storeGogGiveaway,
   withKnownGogMark,
@@ -274,6 +276,75 @@ describe('readGogSession', () => {
     const fetchImpl = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
 
     await expect(readGogSession(fetchImpl)).resolves.toBeNull();
+  });
+});
+
+describe('readGiveawayClaimed', () => {
+  const statusFetch = (status: Response) => vi.fn(async () => status);
+
+  it('asks the status with credentials, and reads isClaimed true and false', async () => {
+    const claimed = statusFetch(response(200, { isClaimed: true }));
+    await expect(readGiveawayClaimed(claimed)).resolves.toBe('claimed');
+    expect(claimed).toHaveBeenCalledWith(GOG_STATUS_URL, expect.objectContaining({ credentials: 'include' }));
+
+    await expect(readGiveawayClaimed(statusFetch(response(200, { isClaimed: false })))).resolves.toBe('not-claimed');
+  });
+
+  it('reads 401 and 403 as signed out', async () => {
+    await expect(readGiveawayClaimed(statusFetch(response(401, { message: 'Unauthorized' })))).resolves.toBe('signed-out');
+    await expect(readGiveawayClaimed(statusFetch(response(403, { message: 'Forbidden' })))).resolves.toBe('signed-out');
+  });
+
+  it('reads anything else as unknown rather than not claimed', async () => {
+    await expect(readGiveawayClaimed(statusFetch(response(500, 'boom')))).resolves.toBe('unknown');
+    await expect(readGiveawayClaimed(statusFetch(response(404, 'Not Found')))).resolves.toBe('unknown');
+    await expect(readGiveawayClaimed(statusFetch(response(200, {})))).resolves.toBe('unknown');
+    await expect(readGiveawayClaimed(statusFetch(response(200, '<html>login</html>')))).resolves.toBe('unknown');
+    await expect(readGiveawayClaimed(vi.fn(async () => { throw new TypeError('Failed to fetch'); }))).resolves.toBe('unknown');
+  });
+});
+
+describe('waitForGiveawayClaimed', () => {
+  it('returns a claimed status at once, without waiting', async () => {
+    const fetchImpl = vi.fn(async () => response(200, { isClaimed: true }));
+    const waitFn = vi.fn(async () => {});
+
+    await expect(waitForGiveawayClaimed(fetchImpl, waitFn)).resolves.toBe('claimed');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(waitFn).not.toHaveBeenCalled();
+  });
+
+  it('rechecks a lagging status twice, two seconds apart, and returns the claim once it shows', async () => {
+    const fetchImpl = vi.fn()
+      .mockResolvedValueOnce(response(200, { isClaimed: false }))
+      .mockResolvedValueOnce(response(200, { isClaimed: false }))
+      .mockResolvedValueOnce(response(200, { isClaimed: true }));
+    const waits: number[] = [];
+
+    await expect(waitForGiveawayClaimed(fetchImpl, async (ms) => { waits.push(ms); })).resolves.toBe('claimed');
+    expect(waits).toEqual([2000, 2000]);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up after three tries with the last answer (not-claimed or unknown)', async () => {
+    const waitFn = vi.fn(async () => {});
+    const notClaimed = vi.fn(async () => response(200, { isClaimed: false }));
+    const unknown = vi.fn(async () => response(500, 'boom'));
+
+    await expect(waitForGiveawayClaimed(notClaimed, waitFn)).resolves.toBe('not-claimed');
+    expect(notClaimed).toHaveBeenCalledTimes(3);
+    await expect(waitForGiveawayClaimed(unknown, waitFn)).resolves.toBe('unknown');
+    expect(unknown).toHaveBeenCalledTimes(3);
+    expect(waitFn).toHaveBeenCalledTimes(4);
+  });
+
+  it('stops rechecking when the status says signed out', async () => {
+    const fetchImpl = vi.fn(async () => response(401, { message: 'Unauthorized' }));
+    const waitFn = vi.fn(async () => {});
+
+    await expect(waitForGiveawayClaimed(fetchImpl, waitFn)).resolves.toBe('signed-out');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(waitFn).not.toHaveBeenCalled();
   });
 });
 

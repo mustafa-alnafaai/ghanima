@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addFreeLicenseInMainWorld, parseSteamFreeLicenseOutcome } from './steamFreeLicense';
+import { addFreeLicenseInMainWorld, parseSteamFreeLicenseAnswer, parseSteamFreeLicenseOutcome } from './steamFreeLicense';
 
 // The free-to-keep block's form as Steam serves it. Its "action" input hides the
 // form's action property, so only getAttribute reads the address.
@@ -154,5 +154,38 @@ describe('parseSteamFreeLicenseOutcome', () => {
     expect(parseSteamFreeLicenseOutcome(undefined)).toBe('failed');
     expect(parseSteamFreeLicenseOutcome(true)).toBe('failed');
     expect(parseSteamFreeLicenseOutcome('claimed')).toBe('failed');
+  });
+});
+
+describe('parseSteamFreeLicenseAnswer', () => {
+  it('reads the outcome and the library verification from the background answer', () => {
+    expect(parseSteamFreeLicenseAnswer({
+      outcome: 'sent',
+      verification: { result: 'verified', method: 'steam-library' },
+    })).toEqual({
+      outcome: 'sent',
+      verification: { result: 'verified', method: 'steam-library' },
+    });
+    expect(parseSteamFreeLicenseAnswer({
+      outcome: 'sent',
+      verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed' },
+    })).toEqual({
+      outcome: 'sent',
+      verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed' },
+    });
+  });
+
+  it('still accepts the older answer that was the outcome alone', () => {
+    expect(parseSteamFreeLicenseAnswer('sent')).toEqual({ outcome: 'sent' });
+    expect(parseSteamFreeLicenseAnswer('no-form')).toEqual({ outcome: 'no-form' });
+    expect(parseSteamFreeLicenseAnswer(undefined)).toEqual({ outcome: 'failed' });
+  });
+
+  it('drops a malformed verification rather than marking a claim verified', () => {
+    expect(parseSteamFreeLicenseAnswer({ outcome: 'sent', verification: { result: 'trusted', method: 'steam-library' } }))
+      .toEqual({ outcome: 'sent' });
+    expect(parseSteamFreeLicenseAnswer({ outcome: 'sent', verification: { result: 'verified', method: 'steam library' } }))
+      .toEqual({ outcome: 'sent' });
+    expect(parseSteamFreeLicenseAnswer({ outcome: 'claimed' })).toEqual({ outcome: 'failed' });
   });
 });

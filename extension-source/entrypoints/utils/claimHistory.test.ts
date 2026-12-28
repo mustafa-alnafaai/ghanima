@@ -72,6 +72,42 @@ describe('parseClaimConfirmed', () => {
     expect(claim?.title).toHaveLength(200);
     expect(claim?.store).toHaveLength(200);
   });
+
+  it('keeps a well-formed verification, its method lowercased and its note cut to 200 characters', () => {
+    expect(parseClaimConfirmed({
+      platform: 'Steam',
+      verification: { result: 'verified', method: 'Steam-Library', note: '  confirmed  ' },
+    })).toEqual({
+      platform: Platforms.Steam,
+      verification: { result: 'verified', method: 'steam-library', note: 'confirmed' },
+    });
+    const longNote = parseClaimConfirmed({
+      platform: 'GOG',
+      verification: { result: 'unverified', method: 'gog-status', note: 'n'.repeat(500) },
+    });
+    expect(longNote?.verification?.note).toHaveLength(200);
+  });
+
+  it('drops a verification with an unknown result, an unsafe or too long method, or no note to speak of', () => {
+    const withoutVerification = { platform: Platforms.Steam };
+    expect(parseClaimConfirmed({ platform: 'Steam', verification: { result: 'trusted', method: 'steam-library' } }))
+      .toEqual(withoutVerification);
+    expect(parseClaimConfirmed({ platform: 'Steam', verification: { result: 'verified', method: 'steam library!' } }))
+      .toEqual(withoutVerification);
+    expect(parseClaimConfirmed({ platform: 'Steam', verification: { result: 'verified', method: 'm'.repeat(61) } }))
+      .toEqual(withoutVerification);
+    expect(parseClaimConfirmed({ platform: 'Steam', verification: { result: 'verified', method: '' } }))
+      .toEqual(withoutVerification);
+    expect(parseClaimConfirmed({ platform: 'Steam', verification: 'verified' })).toEqual(withoutVerification);
+    expect(parseClaimConfirmed({
+      platform: 'Steam',
+      verification: { result: 'unverified', method: 'steam-library', note: '   ' },
+    })).toEqual({ platform: Platforms.Steam, verification: { result: 'unverified', method: 'steam-library' } });
+  });
+
+  it('leaves records without a verification without one', () => {
+    expect(parseClaimConfirmed({ platform: 'Steam' })).toEqual({ platform: Platforms.Steam });
+  });
 });
 
 describe('findClaimedGame', () => {
@@ -120,6 +156,17 @@ describe('claimRecord', () => {
   it('is null when neither the list nor the tab names the game', () => {
     expect(claimRecord({ platform: Platforms.Epic }, null, NOW)).toBeNull();
   });
+
+  it("copies the tab's verification, timestamped when the claim is recorded", () => {
+    const verification = { result: 'verified' as const, method: 'steam-library' };
+    expect(claimRecord({ platform: Platforms.Steam, verification }, game({ platform: Platforms.Steam }), NOW)?.verification)
+      .toEqual({ result: 'verified', method: 'steam-library', checkedAt: NOW.toISOString() });
+  });
+
+  it('leaves verification off a record whose claim reported none', () => {
+    const record = claimRecord({ platform: Platforms.Epic }, game(), NOW);
+    expect(record).not.toHaveProperty('verification');
+  });
 });
 
 describe('addClaimRecord', () => {
@@ -131,6 +178,18 @@ describe('addClaimRecord', () => {
   it('keeps one entry per listed game', () => {
     const history = [record({ link: game().link })];
     expect(addClaimRecord(history, record({ title: 'julai', link: game().link, claimedAt: '2026-12-14T10:00:00.000Z' }))).toBe(history);
+  });
+
+  // Dedupe still wins over newer or different verification: one claim, one entry.
+  it('keeps the existing entry when a listed game is confirmed again, verification included', () => {
+    const existing = record({ link: game().link, verification: { result: 'unverified', method: 'epic-in-library', checkedAt: NOW.toISOString() } });
+    const again = record({
+      link: game().link,
+      claimedAt: '2026-12-14T10:00:00.000Z',
+      verification: { result: 'verified', method: 'epic-confirmation', checkedAt: '2026-12-14T10:00:00.000Z' },
+    });
+
+    expect(addClaimRecord([existing], again)).toEqual([existing]);
   });
 
   it('tells apart one game sent to two stores', () => {
@@ -158,6 +217,11 @@ describe('readClaimHistory', () => {
   it('keeps only well-formed entries', () => {
     expect(readClaimHistory([record(), { title: 'x' }, 'y', record({ platform: 'Origin' as Platforms })])).toEqual([record()]);
     expect(readClaimHistory(undefined)).toEqual([]);
+  });
+
+  it('keeps the verification stored on an entry', () => {
+    const verified = record({ verification: { result: 'verified', method: 'gog-status', checkedAt: NOW.toISOString() } });
+    expect(readClaimHistory([verified])).toEqual([verified]);
   });
 });
 

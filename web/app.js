@@ -9,7 +9,7 @@
     return node ? node.content : "";
   };
   const TOKEN = META("gh-token");
-  const VERSION = META("gh-version") || "2.2.1";
+  const VERSION = META("gh-version") || "2.3.0";
   const EXTENSION_ID = META("gh-extension-id");
   const BRIDGE_TOKEN = META("gh-bridge-token");
 
@@ -120,6 +120,101 @@
     "store-failed": tr("تعذر تحديث قائمة المتجر. جرّب مرة ثانية."),
     "unknown-platform": tr("هذا المتجر غير مدعوم للاستلام التلقائي."),
   };
+  const PLATFORM_NAMES = {
+    epic: "Epic Games",
+    steam: "Steam",
+    gog: "GOG",
+    indiegala: "IndieGala",
+    fab: "Fab",
+    prime: "Prime Gaming",
+  };
+  const CLAIM_TERMINAL_STATES = { claimed: true, verified: true, unverified: true, manual: true };
+  // State labels for the claim ledger. "claimed" means the store accepted the
+  // claim; only "verified" is independently confirmed ownership.
+  const CLAIM_STATE_LABELS = {
+    pending: tr("جاري الاستلام..."),
+    claimed: tr("تم الاستلام"),
+    verified: tr("مؤكدة"),
+    unverified: tr("مستلمة — غير مؤكدة"),
+    failed: tr("فشل الاستلام"),
+    needs_login: tr("تحتاج تسجيل دخول"),
+    manual: tr("معلّمة يدوياً"),
+  };
+  const CLAIM_STATE_CLASSES = {
+    pending: "claim-pending",
+    claimed: "claim-claimed",
+    verified: "claim-verified",
+    unverified: "claim-unverified",
+    failed: "claim-failed",
+    needs_login: "claim-needs-login",
+    manual: "claim-manual",
+  };
+  // Why a claim stopped or failed. The code is looked up first; the backend or
+  // engine message is only a fallback because it may arrive in either language.
+  const CLAIM_FAILURE_COPY = Object.assign({}, CLAIM_ERROR_COPY, {
+    network: tr("تعذر الاتصال بالمتجر."),
+    timeout: tr("المتجر تأخر في الرد."),
+    "rate-limited": tr("المتجر يطلب الانتظار قليلاً (حد الطلبات)."),
+    rate_limited: tr("المتجر يطلب الانتظار قليلاً (حد الطلبات)."),
+    http_429: tr("المتجر يطلب الانتظار قليلاً (حد الطلبات)."),
+    changed: tr("صفحة المتجر تغيّرت والمحرك يحتاج تحديثاً."),
+    captcha: tr("المتجر يطلب تحققاً أمنياً (CAPTCHA)."),
+    action: tr("المتجر يطلب خطوة منك لإكمال الاستلام."),
+    unfinished: tr("الاستلام ما اكتمل داخل المتجر."),
+    "not-free": tr("العرض ما عاد مجانياً."),
+    notFree: tr("العرض ما عاد مجانياً."),
+    needs_login: tr("الحساب مو مسجّل دخول في المتجر."),
+    busy: tr("المحرك كان مشغولاً بعملية استلام ثانية."),
+    unconfirmed: tr("ما وصل تأكيد من المتجر خلال الوقت المتوقع."),
+    engine_only: tr("عروض هذا المتجر تجي من المحرك"),
+    "offer-ended": tr("انتهى العرض قبل الاستلام."),
+    "engine-confirmed": tr("المحرك أكد الاستلام."),
+    "engine-already": tr("المحرك يقول إن العرض مستلم من قبل."),
+    engine_list: tr("المحرك يعرضها كمستلمة."),
+    claim_failed: tr("تعذر إكمال الاستلام."),
+    http_server: tr("المتجر رد بخطأ في الخادم."),
+    http_client: tr("المتجر رفض الطلب."),
+    invalid_response: tr("رد المتجر غير مفهوم."),
+    unknown_error: tr("صار خطأ غير متوقع من المتجر."),
+    unexpected_error: tr("صار خطأ غير متوقع من المتجر."),
+  });
+  const CLAIM_FAILURE_SHORT = {
+    network: tr("تعذر الاتصال"),
+    timeout: tr("انتهت المهلة"),
+    "rate-limited": tr("حد الطلبات"),
+    rate_limited: tr("حد الطلبات"),
+    http_429: tr("حد الطلبات"),
+    changed: tr("تغيّرت الصفحة"),
+    captcha: tr("تحقق مطلوب"),
+    action: tr("خطوة مطلوبة"),
+    unfinished: tr("ما اكتمل"),
+    "not-free": tr("العرض تغيّر"),
+    notFree: tr("العرض تغيّر"),
+    "offer-ended": tr("انتهى العرض"),
+    "signed-out": tr("تسجيل الدخول مطلوب"),
+    needs_login: tr("تسجيل الدخول مطلوب"),
+    "store-off": tr("المتجر غير مفعّل"),
+    "not-listed": tr("مو بقائمة المحرك"),
+    "not-started": tr("العرض ما بدأ"),
+    unavailable: tr("مو متاح بمنطقتك"),
+    "invalid-link": tr("رابط غير صالح"),
+    "store-failed": tr("تعذر تحديث المتجر"),
+    "unknown-platform": tr("متجر غير مدعوم"),
+    busy: tr("المحرك مشغول"),
+    unconfirmed: tr("بدون تأكيد"),
+    claim_failed: tr("تعذر الاستلام"),
+  };
+  const VERIFICATION_METHOD_LABELS = {
+    "engine-history": tr("سجل المحرك"),
+    "engine-list": tr("قائمة المحرك"),
+    "library-check": tr("فحص المكتبة"),
+    "steam-library": tr("مكتبة Steam"),
+    "gog-status": tr("حالة GOG"),
+    "epic-confirmation": tr("تأكيد Epic"),
+    "epic-in-library": tr("مكتبة Epic"),
+    "indiegala-api": tr("واجهة IndieGala"),
+    unknown: tr("غير معروفة"),
+  };
 
   const ICON_PATHS = {
     refresh:
@@ -211,6 +306,9 @@
     last_scan: null,
     last_attempt: null,
     source_status: {},
+    claims: {},
+    events: [],
+    event_seq: 0,
     data_dir: "",
     booting: true,
     loaded: false,
@@ -225,6 +323,9 @@
       type: "all",
       libraryStatus: "all",
       stores: new Set(SOURCE_ORDER),
+      claimStore: "all",
+      claimState: "all",
+      eventLimit: 40,
     },
   };
 
@@ -251,6 +352,9 @@
     pendingStart: false,
     claimRequestedAt: 0,
     pendingClaims: new Map(),
+    importedKeys: null,
+    importing: false,
+    importRetryAt: 0,
   };
 
   // ------------------------------------------------------------------ formatting / helpers
@@ -262,6 +366,11 @@
 
   function safeImage(url) {
     return typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
+  }
+
+  function safeLink(url) {
+    const value = typeof url === "string" ? url.trim() : "";
+    return /^https?:\/\//i.test(value) ? value : "";
   }
 
   function formatMoney(value) {
@@ -457,12 +566,245 @@
     }
   }
 
+  // ------------------------------------------------------------------ claim ledger helpers
+  function claimForOffer(offer) {
+    if (!offer) return null;
+    const id = typeof offer === "string" ? offer : offer.id;
+    if (!id) return null;
+    const claims = state.claims || {};
+    if (claims[id]) return claims[id];
+    return typeof offer === "object" && offer.claim ? offer.claim : null;
+  }
+
+  function isTerminalClaimState(value) {
+    return !!value && CLAIM_TERMINAL_STATES[value] === true;
+  }
+
+  function platformLabel(platform) {
+    const key = String(platform || "").toLowerCase();
+    return PLATFORM_NAMES[key] || (platform ? String(platform) : tr("متجر"));
+  }
+
+  // Short, honest wait phrases. Arabic/English word order differs, so every
+  // unit is chosen in its own branch instead of being glued together.
+  function retryWaitLabel(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    if (IS_EN) {
+      if (total < 60) return "in " + total + " s";
+      if (total < 3600) return "in " + Math.ceil(total / 60) + " min";
+      return "in " + Math.ceil(total / 3600) + " h";
+    }
+    if (total < 60) return tr("خلال ") + total + tr(" ثانية");
+    if (total < 3600) return tr("خلال ") + Math.ceil(total / 60) + tr(" دقيقة");
+    return tr("خلال ") + Math.ceil(total / 3600) + tr(" ساعة");
+  }
+
+  function retryCountdownLabel(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    if (IS_EN) {
+      if (total < 60) return "Retry in " + total + " s";
+      if (total < 3600) return "Retry in " + Math.ceil(total / 60) + " min";
+      return "Retry in " + Math.ceil(total / 3600) + " h";
+    }
+    if (total < 60) return tr("إعادة المحاولة خلال ") + total + tr(" ثانية");
+    if (total < 3600) return tr("إعادة المحاولة خلال ") + Math.ceil(total / 60) + tr(" دقيقة");
+    return tr("إعادة المحاولة خلال ") + Math.ceil(total / 3600) + tr(" ساعة");
+  }
+
+  function retryEtaText(value, now) {
+    const t = Date.parse(value || "");
+    if (!Number.isFinite(t)) return "—";
+    const current = Number.isFinite(now) ? now : Date.now();
+    if (t <= current) return tr("الآن");
+    return retryWaitLabel(t - current);
+  }
+
+  function claimRetryDue(claim, now) {
+    if (!claim) return true;
+    const t = claim.next_retry_at ? Date.parse(claim.next_retry_at) : NaN;
+    if (!Number.isFinite(t)) return true;
+    return t <= (Number.isFinite(now) ? now : Date.now());
+  }
+
+  // The backend considers a pending attempt stale after 15 minutes; mirror
+  // that so an abandoned attempt can be retried from the UI.
+  function claimPendingStale(claim, now) {
+    if (!claim || claim.state !== "pending") return false;
+    const t = claim.last_attempt_at ? Date.parse(claim.last_attempt_at) : NaN;
+    if (!Number.isFinite(t)) return true;
+    return (Number.isFinite(now) ? now : Date.now()) - t > 15 * 60 * 1000;
+  }
+
+  function verificationMethodLabel(method) {
+    const key = String(method || "").toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(VERIFICATION_METHOD_LABELS, key)) {
+      return VERIFICATION_METHOD_LABELS[key];
+    }
+    return method ? String(method) : tr("غير معروفة");
+  }
+
+  function claimErrorText(error) {
+    if (!error) return "";
+    const code = String(error.code || "").toLowerCase();
+    if (code && Object.prototype.hasOwnProperty.call(CLAIM_FAILURE_COPY, code)) {
+      return CLAIM_FAILURE_COPY[code];
+    }
+    const httpMatch = code.match(/^http_(\d{3})$/);
+    if (httpMatch) {
+      if (httpMatch[1] === "429") return CLAIM_FAILURE_COPY.rate_limited;
+      return tr("المتجر رد بخطأ") + " (" + httpMatch[1] + ")";
+    }
+    const message = error.message != null ? String(error.message).trim() : "";
+    if (message) return localizeServerError(message);
+    return CLAIM_FAILURE_COPY.claim_failed;
+  }
+
+  function claimFailureShortText(error) {
+    if (!error) return "";
+    const code = String(error.code || "").toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(CLAIM_FAILURE_SHORT, code)) {
+      return CLAIM_FAILURE_SHORT[code];
+    }
+    const httpMatch = code.match(/^http_(\d{3})$/);
+    if (httpMatch) {
+      if (httpMatch[1] === "429") return CLAIM_FAILURE_SHORT.rate_limited;
+      return tr("خطأ ") + httpMatch[1];
+    }
+    return tr("تعذر الاستلام");
+  }
+
+  // Engine health problems (shared with the existing warning banner).
+  function claimProblemCopy(problem) {
+    const mapping = {
+      captcha: [tr("تحقق أمان مطلوب"), tr("افتح نافذة المتجر وأكمل التحقق، وبعدها غنيمة تكمّل الاستلام تلقائياً.")],
+      action: [tr("المتجر يطلب خطوة منك"), tr("افتح نافذة المتجر وأكمل الخطوة المطلوبة (تحقق أو موافقة)، وبعدها نكمّل تلقائياً.")],
+      unfinished: [tr("الاستلام ما اكتمل"), tr("جرّب إعادة المحاولة، وإذا تكرر افتح المتجر وكمّل الاستلام يدوياً.")],
+      notFree: [tr("العرض تغيّر"), tr("السعر ما عاد صفراً، لذلك ما نكمل شراء. راح نحدّث القائمة.")],
+      network: [tr("تعذر الاتصال بالمتجر"), tr("راح نعيد المحاولة تلقائياً، وتقدر تضغط إعادة المحاولة الحين.")],
+      changed: [tr("صفحة المتجر تغيّرت"), tr("المحرك يحتاج تحديثاً. تقدر تفتح المتجر وتستلم يدوياً مؤقتاً.")],
+    };
+    return mapping[problem] || [tr("المتجر يحتاج انتباهك"), tr("راجع حالة المتجر أو أعد المحاولة.")];
+  }
+
+  function problemToClaimCode(problem) {
+    if (problem === "network") return "network";
+    if (problem === "changed") return "changed";
+    if (problem === "captcha") return "captcha";
+    if (problem === "action") return "action";
+    if (problem === "unfinished") return "unfinished";
+    if (problem === "notFree") return "not-free";
+    return "claim_failed";
+  }
+
+  // One chip for both offer cards and the Activity ledger. Returns "" when the
+  // ledger has no record so existing behaviour stays untouched.
+  function claimStateChip(offer, claim, now) {
+    if (!claim || !claim.state) return "";
+    const claimState = claim.state;
+    const label = CLAIM_STATE_LABELS[claimState] || tr("غير معروفة");
+    const cls = CLAIM_STATE_CLASSES[claimState] || "claim-failed";
+    let text = label;
+    let title = "";
+    if (claimState === "failed") {
+      const shortText = claimFailureShortText(claim.last_error);
+      if (shortText) text = label + " — " + shortText;
+      title = claimErrorText(claim.last_error);
+    } else if (claimState === "needs_login") {
+      title = claimErrorText(claim.last_error) || CLAIM_ERROR_COPY["signed-out"];
+    } else if (claimState === "pending") {
+      title = tr("المحاولة جارية الآن.");
+    } else if (claimState === "unverified") {
+      title = tr("المتجر قبل الاستلام، لكن ما تأكدنا إن اللعبة بمكتبتك.");
+    } else if (claimState === "verified") {
+      const verification = claim.verification;
+      if (verification) {
+        title = verificationMethodLabel(verification.method) + (verification.note ? " — " + verification.note : "");
+      }
+    } else if (claimState === "manual") {
+      title = tr("علّمتها مستلمة بنفسك.");
+    }
+    return (
+      '<span class="status-chip ' +
+      cls +
+      (isTerminalClaimState(claimState) ? " is-terminal" : "") +
+      '"' +
+      (title ? ' title="' + esc(title) + '"' : "") +
+      ">" +
+      esc(text) +
+      "</span>"
+    );
+  }
+
+  function newAttemptId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    } catch (err) {}
+    return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function claimRetryButtonHtml(offer) {
+    return (
+      '<button type="button" class="btn btn-primary btn-small btn-smart-claim" data-action="claim-offer" data-id="' +
+      esc(offer.id) +
+      '" title="' +
+      esc(tr("أعد محاولة استلام اللعبة")) +
+      '">' +
+      icon("refresh") +
+      esc(tr("إعادة الاستلام")) +
+      "</button>"
+    );
+  }
+
+  function claimRetryWaitButtonHtml(offer, claim, now) {
+    const retryAt = claim && claim.next_retry_at ? claim.next_retry_at : "";
+    const t = Date.parse(retryAt || "");
+    const remaining = Number.isFinite(t) ? t - now : 0;
+    return (
+      '<button type="button" class="btn btn-secondary btn-small is-waiting" disabled data-claim-retry="' +
+      esc(retryAt) +
+      '" data-id="' +
+      esc(offer.id) +
+      '" title="' +
+      esc(tr("إعادة المحاولة التالية: {when}", { when: formatDateTime(retryAt) })) +
+      '">' +
+      icon("clock") +
+      '<span data-claim-retry-label>' +
+      esc(retryCountdownLabel(Math.max(0, remaining))) +
+      "</span></button>"
+    );
+  }
+
+  function claimLoginButtonHtml(platform) {
+    return (
+      '<button type="button" class="btn btn-secondary btn-small" data-action="login" data-platform="' +
+      esc(platform || "") +
+      '">' +
+      icon("login") +
+      esc(tr("تسجيل الدخول")) +
+      "</button>"
+    );
+  }
+
+  function claimLoadingButtonHtml(label) {
+    return (
+      '<button type="button" class="btn btn-primary btn-small is-loading" disabled>' +
+      icon("refresh", "refresh-icon") +
+      esc(label) +
+      "</button>"
+    );
+  }
+
   function isAutoClaimed(offer) {
     return !!offer && bridge.autoClaimedIds.has(offer.id);
   }
 
   function isClaimed(offer) {
-    return !!offer && (!!offer.claimed || isAutoClaimed(offer));
+    if (!offer) return false;
+    const claim = claimForOffer(offer);
+    // The ledger is authoritative: only a terminal claim counts. failed,
+    // needs_login and pending must stay claimable.
+    if (claim) return isTerminalClaimState(claim.state);
+    return !!offer.claimed || isAutoClaimed(offer);
   }
 
   function computeAutoClaimedIds(status) {
@@ -590,9 +932,18 @@
   }
 
   function computeSignature(now) {
-    return state.offers
+    const offers = state.offers
       .map((offer) => offer.id + ":" + effectiveStatus(offer, now))
       .join("|");
+    const claims = Object.keys(state.claims || {})
+      .sort()
+      .map(function (id) {
+        const claim = state.claims[id] || {};
+        const due = claim.state === "failed" ? (claimRetryDue(claim, now) ? "due" : "wait") : "";
+        return id + ":" + (claim.state || "") + ":" + due + ":" + (claim.updated_at || "");
+      })
+      .join("|");
+    return offers + "#" + claims + "#" + (Number(state.event_seq) || 0);
   }
 
   // ------------------------------------------------------------------ API
@@ -636,6 +987,9 @@
     state.last_scan = next.last_scan || null;
     state.last_attempt = next.last_attempt || null;
     state.source_status = next.source_status || {};
+    state.claims = next.claims && typeof next.claims === "object" && !Array.isArray(next.claims) ? next.claims : {};
+    state.events = Array.isArray(next.events) ? next.events : [];
+    state.event_seq = Number(next.event_seq) || 0;
     state.data_dir = next.data_dir || state.data_dir;
     state.loaded = true;
     state.booting = false;
@@ -674,7 +1028,14 @@
     const platforms = Object.keys(payload);
     if (!platforms.length) return;
     const signature = JSON.stringify(payload);
-    if (signature === engineSync.signature) return;
+    // GOG / IndieGala health is owned by the engine sync. A Python scan may
+    // report them as "engine_only" (not a failure) and overwrite the healthy
+    // status, so re-post when their stored status is missing or not ok.
+    const staleHealth = platforms.some(function (platform) {
+      const info = state.source_status ? state.source_status[platform] : null;
+      return !info || info.ok !== true;
+    });
+    if (signature === engineSync.signature && !staleHealth) return;
     engineSync.inFlight = true;
     try {
       let latest = null;
@@ -702,6 +1063,171 @@
   // ------------------------------------------------------------------ auto-claim bridge
   function claimRecordKey(record) {
     return [record.platform || "", normTitle(record.title || ""), record.claimedAt || ""].join("|");
+  }
+
+  // ------------------------------------------------------------------ claim ledger I/O
+  // Every claim-related endpoint returns the full authoritative state; apply it
+  // and let the caller re-render. Pending claims live in the bridge object and
+  // are never touched by a state update.
+  function applyClaimState(next) {
+    if (!next) return false;
+    applyServerState(next);
+    bridge.autoClaimedIds = computeAutoClaimedIds(bridge.status);
+    return true;
+  }
+
+  async function postClaimResult(offerId, body) {
+    if (!offerId) return null;
+    try {
+      const result = await api("/api/claims/result", {
+        method: "POST",
+        body: Object.assign({ offer_id: offerId }, body || {}),
+      });
+      if (result && result.state) applyClaimState(result.state);
+      return result;
+    } catch (err) {
+      // Best effort: the ledger is a record, not a prerequisite for the UI.
+      return null;
+    }
+  }
+
+  // Post a claim outcome at most once per pending attempt. The pending entry is
+  // always released after the POST settles (even when it fails) so the offer
+  // can never stay stuck in "claiming".
+  function settlePendingClaim(offerId, pending, body) {
+    if (!pending || pending.settling) return;
+    pending.settling = true;
+    const finish = function () {
+      if (bridge.pendingClaims.get(offerId) === pending) bridge.pendingClaims.delete(offerId);
+      updateBridgeUi(true);
+    };
+    postClaimResult(offerId, Object.assign({ attempt_id: pending.attemptId }, body || {})).then(finish, finish);
+  }
+
+  function claimFailureFromEngine(code) {
+    const raw = String(code == null ? "" : code).trim();
+    const lower = raw.toLowerCase();
+    if (lower === "signed-out") return { state: "needs_login", code: "signed-out", message: raw };
+    if (lower === "timeout") return { state: "failed", code: "timeout", message: raw };
+    if (
+      lower === "busy" ||
+      lower === "not-listed" ||
+      lower === "not-started" ||
+      lower === "unavailable" ||
+      lower === "invalid-link" ||
+      lower === "store-off" ||
+      lower === "unknown-platform" ||
+      lower === "store-failed"
+    ) {
+      return { state: "failed", code: lower, message: raw };
+    }
+    if (
+      lower === "network" ||
+      lower === "no-bridge" ||
+      lower === "empty-response" ||
+      lower.indexOf("network") >= 0 ||
+      lower.indexOf("failed to fetch") >= 0
+    ) {
+      return { state: "failed", code: "network", message: raw };
+    }
+    return { state: "failed", code: "claim_failed", message: raw || "engine-error" };
+  }
+
+  function claimAttemptDeniedText(reason, retryAfterS) {
+    if (reason === "already_claimed" || reason === "verified") return tr("هذا العرض مستلم من قبل.");
+    if (reason === "in_progress") return tr("استلام هذا العرض جارٍ حالياً… انتظر شوي.");
+    if (reason === "retry_wait") {
+      const seconds = Math.max(1, Math.ceil(Number(retryAfterS) || 0));
+      if (IS_EN) {
+        if (seconds < 60) return "Try again in " + seconds + " second" + (seconds === 1 ? "" : "s") + ".";
+        const minutes = Math.ceil(seconds / 60);
+        return "Try again in " + minutes + " minute" + (minutes === 1 ? "" : "s") + ".";
+      }
+      if (seconds < 60) return tr("جرّب مرة ثانية بعد ") + seconds + tr(" ثانية.");
+      return tr("جرّب مرة ثانية بعد ") + Math.ceil(seconds / 60) + tr(" دقيقة.");
+    }
+    if (reason === "offer_ended") return tr("انتهى هذا العرض.");
+    if (reason === "already_attempted") return tr("هذي المحاولة مسجلة من قبل.");
+    return tr("ما نقدر نبدأ استلام هذا العرض حالياً.");
+  }
+
+  // Import keys: platform, link, title and claim time identify a history
+  // record; the verification verdict is part of the key so a later verified
+  // record for the same claim can upgrade an older unverified import.
+  function claimHistoryKey(record) {
+    const verification = record && record.verification ? record.verification : null;
+    return [
+      record.platform || "",
+      record.link || "",
+      record.title || "",
+      record.claimedAt || "",
+      verification ? (verification.result || "") + ":" + (verification.method || "") : "",
+    ].join("|");
+  }
+
+  function claimImportRecord(record) {
+    const out = { title: record.title, platform: record.platform, claimedAt: record.claimedAt };
+    if (typeof record.store === "string") out.store = record.store;
+    if (typeof record.link === "string") out.link = record.link;
+    if (record.verification && typeof record.verification === "object") {
+      out.verification = {
+        result: record.verification.result,
+        method: record.verification.method,
+        checkedAt: record.verification.checkedAt,
+        note: record.verification.note,
+      };
+    }
+    return out;
+  }
+
+  // The engine's claim history is the source of truth for what it claimed. On
+  // the first status import the newest records (up to 200, chunks of 50); on
+  // later statuses only records whose key we have not sent yet. Failures retry
+  // quietly after a pause and never toast-spam.
+  async function importClaimHistory(status) {
+    if (!state.loaded || bridge.importing || Date.now() < bridge.importRetryAt) return;
+    const history = Array.isArray(status && status.claimHistory) ? status.claimHistory : [];
+    if (!bridge.importedKeys) bridge.importedKeys = new Set();
+    const pendingRecords = [];
+    history.forEach(function (record) {
+      if (!record || typeof record !== "object") return;
+      const key = claimHistoryKey(record);
+      if (bridge.importedKeys.has(key)) return;
+      pendingRecords.push({ key: key, record: claimImportRecord(record), at: Date.parse(record.claimedAt || "") || 0 });
+    });
+    if (!pendingRecords.length) return;
+    pendingRecords.sort(function (a, b) { return b.at - a.at; });
+    const batch = pendingRecords.slice(0, 200);
+    batch.forEach(function (item) { bridge.importedKeys.add(item.key); });
+    bridge.importing = true;
+    let latestState = null;
+    let failed = false;
+    try {
+      for (let i = 0; i < batch.length; i += 50) {
+        const chunk = batch.slice(i, i + 50);
+        try {
+          const result = await api("/api/claims/import", {
+            method: "POST",
+            body: { records: chunk.map(function (item) { return item.record; }) },
+          });
+          if (result && result.state) latestState = result.state;
+        } catch (err) {
+          failed = true;
+          break;
+        }
+      }
+    } finally {
+      bridge.importing = false;
+    }
+    if (failed) {
+      // Let a later poll import whatever did not go through.
+      batch.forEach(function (item) { bridge.importedKeys.delete(item.key); });
+      bridge.importRetryAt = Date.now() + 15000;
+    }
+    if (latestState) {
+      applyClaimState(latestState);
+      updateBridgeUi(true);
+    }
   }
 
   function extensionRequest(action, extra) {
@@ -845,26 +1371,44 @@
     bridge.stores = status.stores || bridge.stores;
     bridge.autoClaimedIds = computeAutoClaimedIds(status);
     void syncEngineOffers(status);
+    void importClaimHistory(status);
 
-    // Settle smart single-offer claims. A claim-history/claimed mark ends one;
-    // a fresh store warning or a long silence releases the card for a retry.
+    // Settle smart single-offer claims against the ledger. A claim-history /
+    // claimed mark ends one; a signed-out session, a fresh store warning or a
+    // long silence is recorded as needs_login / failed so it can be retried.
     if (bridge.pendingClaims.size > 0) {
       const pendingNow = Date.now();
       bridge.pendingClaims.forEach(function (pending, offerId) {
+        if (!pending || pending.settling) return;
         const offer = state.offers.find(function (item) { return item.id === offerId; });
         if (!offer) {
           bridge.pendingClaims.delete(offerId);
           return;
         }
-        if (bridge.autoClaimedIds.has(offerId) || offer.claimed) {
+        const ledgerClaim = claimForOffer(offer);
+        if (ledgerClaim && isTerminalClaimState(ledgerClaim.state)) {
+          // The imported history already recorded the final state; verified is
+          // sticky, so there is nothing left to report.
           bridge.pendingClaims.delete(offerId);
+          return;
+        }
+        if (bridge.autoClaimedIds.has(offerId) || offer.claimed) {
+          settlePendingClaim(offerId, pending, {
+            state: "claimed",
+            code: "engine-confirmed",
+            message: "confirmed by the engine",
+          });
           return;
         }
         const pendingLogin = (status.login || {})[pending.platform];
         if (pendingLogin === false && pendingNow - pending.startedAt > 700) {
           // The engine discovered the store is signed out (we did not know the
-          // login state before). Release the card and open that store's login.
-          bridge.pendingClaims.delete(offerId);
+          // login state before). Record it honestly and open that store's login.
+          settlePendingClaim(offerId, pending, {
+            state: "needs_login",
+            code: "signed-out",
+            message: "store session signed out",
+          });
           openLogin(pending.platform);
           return;
         }
@@ -872,12 +1416,30 @@
         const problemAt = claimHealth && claimHealth.at ? Date.parse(claimHealth.at) : 0;
         const problemIsFresh = claimHealth && claimHealth.problem && problemAt && problemAt >= pending.startedAt - 500;
         if (problemIsFresh) {
-          bridge.pendingClaims.delete(offerId);
-          showToast(tr("تعذر إكمال استلام «") + pending.title + tr("» — راجع التنبيه فوق أو جرّب مرة ثانية."), "error", 6200);
+          const code = problemToClaimCode(claimHealth.problem);
+          const copy = claimProblemCopy(claimHealth.problem);
+          settlePendingClaim(offerId, pending, {
+            state: "failed",
+            code: code,
+            message: claimHealth.detail || claimHealth.detailKey || code,
+          });
+          showToast(
+            tr("تعذر إكمال استلام «{title}» — {reason}. {hint}", {
+              title: pending.title,
+              reason: copy[0],
+              hint: copy[1],
+            }),
+            "error",
+            6800
+          );
           return;
         }
         if (pendingNow - pending.startedAt > 240000) {
-          bridge.pendingClaims.delete(offerId);
+          settlePendingClaim(offerId, pending, {
+            state: "failed",
+            code: "unconfirmed",
+            message: "no confirmation from the store",
+          });
           showToast(tr("ما وصلنا تأكيد لاستلام «") + pending.title + tr("». جرّب مرة ثانية أو افتح صفحة العرض."), "info", 6200);
         }
       });
@@ -1096,11 +1658,34 @@
       return;
     }
     if (button) button.disabled = true;
+    // Register the attempt with the ledger first. The backend is the authority
+    // on whether a claim may start (terminal, in progress, retry backoff, ended).
+    const attemptId = newAttemptId();
+    let attempt = null;
+    try {
+      attempt = await api("/api/claims/attempt", {
+        method: "POST",
+        body: { offer_id: offerId, attempt_id: attemptId },
+      });
+    } catch (error) {
+      handleError(error);
+      updateBridgeUi(true);
+      return;
+    }
+    if (attempt && attempt.state) applyClaimState(attempt.state);
+    if (!attempt || attempt.allowed !== true) {
+      showToast(claimAttemptDeniedText(attempt && attempt.reason, attempt && attempt.retry_after_s), "info", 5200);
+      updateBridgeUi(true);
+      return;
+    }
     bridge.pendingClaims.set(offerId, {
       title: localizeData(offer.title) || tr("عرض مجاني"),
       platform: platform,
       link: offer.url || "",
       startedAt: Date.now(),
+      attemptId: attemptId,
+      offerId: offerId,
+      settling: false,
     });
     updateBridgeUi(true);
     let reply = null;
@@ -1110,33 +1695,51 @@
       reply = { ok: false, error: String(err) };
     }
     if (!reply || !reply.ok) {
-      bridge.pendingClaims.delete(offerId);
-      const code = reply && reply.error;
+      const code = String((reply && reply.error) || "claim_failed");
+      settlePendingClaim(offerId, bridge.pendingClaims.get(offerId), claimFailureFromEngine(code));
       if (code === "signed-out") {
         showToast(tr("سجّل دخولك في ") + SOURCE_NAMES[platform] + tr(" أولاً — فتحنا لك صفحة الدخول."), "info", 5600);
         openLogin(platform);
       } else if (code === "not-listed") {
-    showToast(tr("«{title}» مو بقائمة المحرك حالياً. جرّب «استلام الكل» أو افتح صفحة العرض.", { title: offer.title || tr("العرض") }), "error", 6200);
+        showToast(tr("«{title}» مو بقائمة المحرك حالياً. جرّب «استلام الكل» أو افتح صفحة العرض.", { title: offer.title || tr("العرض") }), "error", 6200);
+      } else if (code === "busy") {
+        showToast(tr("المحرك مشغول باستلام غيره… جرّب مرة ثانية بعد شوي."), "info", 3600);
       } else {
-    const message = (code && tr(CLAIM_ERROR_COPY[code])) || tr("تعذر بدء استلام «") + (localizeData(offer.title) || tr("العرض")) + tr("». جرّب مرة ثانية.");
+        const message =
+          (code && tr(CLAIM_ERROR_COPY[code])) ||
+          tr("تعذر بدء استلام «") + (localizeData(offer.title) || tr("العرض")) + tr("». جرّب مرة ثانية.");
         showToast(message, "error", 5600);
       }
-      updateBridgeUi(true);
       return;
     }
     if (reply.started) {
-    showToast(tr("بدأنا استلام «") + (localizeData(offer.title) || tr("العرض")) + tr("»… راح نضيفها لحسابك."), "info", 4600);
+      showToast(tr("بدأنا استلام «") + (localizeData(offer.title) || tr("العرض")) + tr("»… راح نضيفها لحسابك."), "info", 4600);
       scheduleBridgePoll(700);
       updateBridgeUi(true);
       return;
     }
-    bridge.pendingClaims.delete(offerId);
     if (reply.busy) {
+      settlePendingClaim(offerId, bridge.pendingClaims.get(offerId), {
+        state: "failed",
+        code: "busy",
+        message: "engine busy",
+      });
       showToast(tr("المحرك مشغول باستلام غيره… جرّب مرة ثانية بعد شوي."), "info", 3600);
-    } else if (reply.already) {
+      return;
+    }
+    if (reply.already) {
+      settlePendingClaim(offerId, bridge.pendingClaims.get(offerId), {
+        state: "claimed",
+        code: "engine-already",
+        message: "already claimed by the engine",
+      });
       showToast(tr("«{title}» مستلمة من قبل ✓", { title: offer.title || tr("العرض") }), "success", 4200);
       pollBridge();
+      return;
     }
+    // The bridge answered ok without a known outcome: release the attempt so
+    // the offer is not stuck in "claiming" forever.
+    bridge.pendingClaims.delete(offerId);
     updateBridgeUi(true);
   }
 
@@ -1659,15 +2262,7 @@
       });
       if (match && match.url) offerLink = match.url;
     }
-    const mapping = {
-      captcha: [tr("تحقق أمان مطلوب"), tr("افتح نافذة المتجر وأكمل التحقق، وبعدها غنيمة تكمّل الاستلام تلقائياً.")],
-      action: [tr("المتجر يطلب خطوة منك"), tr("افتح نافذة المتجر وأكمل الخطوة المطلوبة (تحقق أو موافقة)، وبعدها نكمّل تلقائياً.")],
-      unfinished: [tr("الاستلام ما اكتمل"), tr("جرّب إعادة المحاولة، وإذا تكرر افتح المتجر وكمّل الاستلام يدوياً.")],
-      notFree: [tr("العرض تغيّر"), tr("السعر ما عاد صفراً، لذلك ما نكمل شراء. راح نحدّث القائمة.")],
-      network: [tr("تعذر الاتصال بالمتجر"), tr("راح نعيد المحاولة تلقائياً، وتقدر تضغط إعادة المحاولة الحين.")],
-      changed: [tr("صفحة المتجر تغيّرت"), tr("المحرك يحتاج تحديثاً. تقدر تفتح المتجر وتستلم يدوياً مؤقتاً.")],
-    };
-    const copy = mapping[top.problem] || [tr("المتجر يحتاج انتباهك"), tr("راجع حالة المتجر أو أعد المحاولة.")];
+    const copy = claimProblemCopy(top.problem);
     const who = SOURCE_NAMES[top.source] || tr("المتجر");
     const needsStore = top.problem === "captcha" || top.problem === "action" || top.problem === "changed";
     const needsRetry = top.problem !== "changed";
@@ -1923,6 +2518,10 @@
   function offerActionButtonsHtml(offer, now, claimed, autoClaimed) {
     const hasBridge = bridge.available && !!bridge.status;
     const live = isLive(offer, now);
+    const claim = claimForOffer(offer);
+    const claimState = claim ? claim.state : "";
+    const platform = storeKey(offer);
+    const login = hasBridge && bridge.status.login ? bridge.status.login[platform] : null;
     const openButton = offer.url
       ? '<button type="button" class="btn ' +
         (hasBridge || claimed ? "btn-secondary" : "btn-primary") +
@@ -1936,7 +2535,74 @@
     let claimButton = "";
     const busy =
       hasBridge && bridge.status && (bridge.status.isClaiming || bridge.triggerInFlight || bridge.pendingStart);
-    if (autoClaimed) {
+    const pendingHere = bridge.pendingClaims.has(offer.id);
+    if (claimState === "failed") {
+      if (hasBridge && live) {
+        if (pendingHere) claimButton = claimLoadingButtonHtml(tr("جاري الاستلام..."));
+        else if (!claimRetryDue(claim, now)) claimButton = claimRetryWaitButtonHtml(offer, claim, now);
+        else if (busy) claimButton = claimLoadingButtonHtml(tr("يستلم الآن..."));
+        else if (login === false) claimButton = claimLoginButtonHtml(platform);
+        else claimButton = claimRetryButtonHtml(offer);
+      }
+    } else if (claimState === "needs_login") {
+      if (hasBridge && live) {
+        if (pendingHere) claimButton = claimLoadingButtonHtml(tr("جاري الاستلام..."));
+        else if (busy) claimButton = claimLoadingButtonHtml(tr("يستلم الآن..."));
+        else if (login === true) claimButton = claimRetryButtonHtml(offer);
+        else claimButton = claimLoginButtonHtml(platform);
+      } else if (login !== true) {
+        claimButton = claimLoginButtonHtml(platform);
+      }
+    } else if (claimState === "pending" && hasBridge && live) {
+      if (pendingHere || !claimPendingStale(claim, now)) claimButton = claimLoadingButtonHtml(tr("جاري الاستلام..."));
+      else claimButton = claimRetryButtonHtml(offer);
+    } else if (claimState === "manual") {
+      claimButton =
+        '<button type="button" class="btn btn-secondary btn-small is-claimed" data-action="claim" data-id="' +
+        esc(offer.id) +
+        '" data-claimed="true" aria-pressed="true" title="' +
+        esc(tr("اضغط لإلغاء تحديد الاستلام")) +
+        '">' +
+        icon("check") +
+        esc(tr("معلّمة يدوياً")) +
+        "</button>";
+    } else if (claimState === "verified" || claimState === "unverified" || claimState === "claimed") {
+      if (autoClaimed && claimState !== "verified") {
+        claimButton =
+          '<button type="button" class="btn btn-secondary btn-small is-claimed btn-auto-claimed" disabled title="' +
+          esc(tr("استلمتها غنيمة تلقائياً")) +
+          '">' +
+          icon("check") +
+          esc(tr("تم الاستلام تلقائياً")) +
+          "</button>";
+      } else if (claimState === "verified") {
+        claimButton =
+          '<button type="button" class="btn btn-secondary btn-small is-claimed" disabled title="' +
+          esc(tr("المتجر أكد إن اللعبة بمكتبتك")) +
+          '">' +
+          icon("shield") +
+          esc(tr("مؤكدة")) +
+          "</button>";
+      } else if (hasBridge) {
+        claimButton =
+          '<button type="button" class="btn btn-secondary btn-small is-claimed" disabled title="' +
+          esc(claimState === "unverified" ? tr("المتجر قبل الاستلام، لكن ما تأكدنا إن اللعبة بمكتبتك.") : tr("العرض مستلم")) +
+          '">' +
+          icon("check") +
+          esc(claimState === "unverified" ? tr("مستلمة — غير مؤكدة") : tr("تم الاستلام")) +
+          "</button>";
+      } else {
+        claimButton =
+          '<button type="button" class="btn btn-secondary btn-small is-claimed" data-action="claim" data-id="' +
+          esc(offer.id) +
+          '" data-claimed="true" aria-pressed="true" title="' +
+          esc(tr("اضغط لإلغاء تحديد الاستلام")) +
+          '">' +
+          icon("check") +
+          esc(tr("تم الاستلام")) +
+          "</button>";
+      }
+    } else if (autoClaimed) {
       claimButton =
         tr('<button type="button" class="btn btn-secondary btn-small is-claimed btn-auto-claimed" disabled title="استلمتها غنيمة تلقائياً">') +
         icon("check") +
@@ -2003,11 +2669,12 @@
       esc(offer.id) +
       '">' +
       '<div class="offer-content"><div class="offer-meta"><div class="meta-right">' +
-      '<span class="status-chip ' +
-      (claimed ? "claimed" : "available") +
-      '">' +
-      (autoClaimed ? tr("تم الاستلام تلقائياً") : claimed ? tr("تم الاستلام") : tr("متاح الآن")) +
-      "</span>" +
+      (claimStateChip(offer, claimForOffer(offer), now) ||
+        '<span class="status-chip ' +
+          (claimed ? "claimed" : "available") +
+          '">' +
+          (autoClaimed ? tr("تم الاستلام تلقائياً") : claimed ? tr("تم الاستلام") : tr("متاح الآن")) +
+          "</span>") +
       '<span class="tag type">' +
       esc(tr(offer.type_label) || typeLabel(offer.offer_type)) +
       "</span></div>" +
@@ -2203,7 +2870,7 @@
       '<article class="library-row" data-offer-id="' +
       esc(offer.id) +
       '"><div class="library-info"><div class="offer-meta"><div class="meta-right">' +
-      statusChip(status, autoClaimed) +
+      (claimStateChip(offer, claimForOffer(offer), now) || statusChip(status, autoClaimed)) +
       '<span class="tag type">' +
       esc(tr(offer.type_label) || typeLabel(offer.offer_type)) +
       "</span></div></div>" +
@@ -2227,6 +2894,661 @@
       '<span class="discount-badge">-' +
       esc(String(discount)) +
       "%</span></div></article>"
+    );
+  }
+
+  // ------------------------------------------------------------------ activity view
+  const ACTIVITY_EVENT_LIMIT = 40;
+  const EVENT_VISUALS = {
+    claim_requested: { icon: "clock", cls: "event-info" },
+    claim_claimed: { icon: "check", cls: "event-claimed" },
+    claim_verified: { icon: "shield", cls: "event-success" },
+    claim_unverified: { icon: "info", cls: "event-warn" },
+    claim_failed: { icon: "alert", cls: "event-error" },
+    claim_needs_login: { icon: "login", cls: "event-warn" },
+    claim_imported: { icon: "folder", cls: "event-info" },
+    manual_claimed: { icon: "check", cls: "event-success" },
+    manual_unmarked: { icon: "close", cls: "event-info" },
+  };
+
+  function claimStateSummary() {
+    const counts = { total: 0, verified: 0, unverified: 0, claimed: 0, failed: 0, needs_login: 0, pending: 0, manual: 0 };
+    Object.keys(state.claims || {}).forEach(function (id) {
+      const claim = (state.claims || {})[id];
+      if (!claim) return;
+      counts.total += 1;
+      if (Object.prototype.hasOwnProperty.call(counts, claim.state)) counts[claim.state] += 1;
+    });
+    return counts;
+  }
+
+  function sortedClaims() {
+    return Object.keys(state.claims || {})
+      .map(function (id) { return state.claims[id]; })
+      .filter(Boolean)
+      .sort(function (a, b) {
+        const at = Date.parse(b.updated_at || b.last_result_at || b.last_attempt_at || b.claimed_at || "") || 0;
+        const bt = Date.parse(a.updated_at || a.last_result_at || a.last_attempt_at || a.claimed_at || "") || 0;
+        if (at !== bt) return at - bt;
+        return String(a.title || "").localeCompare(String(b.title || ""), "ar");
+      });
+  }
+
+  function filteredClaims() {
+    const storeFilter = state.filters.claimStore || "all";
+    const stateFilter = state.filters.claimState || "all";
+    return sortedClaims().filter(function (claim) {
+      if (storeFilter !== "all" && String(claim.platform || "") !== storeFilter) return false;
+      if (stateFilter !== "all" && claim.state !== stateFilter) return false;
+      return true;
+    });
+  }
+
+  function activityFilterSelect(id, label, options, value) {
+    const opts = options
+      .map(function (entry) {
+        return (
+          '<option value="' +
+          esc(entry[0]) +
+          '"' +
+          (entry[0] === value ? " selected" : "") +
+          ">" +
+          esc(entry[1]) +
+          "</option>"
+        );
+      })
+      .join("");
+    return (
+      '<label class="activity-filter" for="' +
+      id +
+      '"><span>' +
+      esc(label) +
+      '</span><span class="select-wrap"><select id="' +
+      id +
+      '" class="select">' +
+      opts +
+      "</select>" +
+      icon("chevron") +
+      "</span></label>"
+    );
+  }
+
+  function healthFactHtml(label, valueHtml, title) {
+    return (
+      '<div class="health-fact"' +
+      (title ? ' title="' + esc(title) + '"' : "") +
+      "><dt>" +
+      esc(label) +
+      "</dt><dd>" +
+      valueHtml +
+      "</dd></div>"
+    );
+  }
+
+  function healthWhenHtml(value) {
+    if (!value) return "—";
+    return '<span title="' + esc(formatDateTime(value)) + '">' + esc(relativeTime(value)) + "</span>";
+  }
+
+  // Store list health comes from the Python scans (source_status); an absent
+  // entry stays "unknown" instead of being guessed.
+  function storeHealthCardHtml(source, now) {
+    const info = state.source_status ? state.source_status[source] : null;
+    const name = SOURCE_NAMES[source] || source;
+    // "engine_only" means this store's offers come from the browser engine,
+    // not that the store is failing.
+    const engineOwned = !!(info && info.ok === false && String(info.error_code || "") === "engine_only");
+    let pillClass = "idle";
+    let pillText = tr("غير معروف");
+    if (info && info.ok === true) {
+      pillClass = "ok";
+      pillText = tr("متصل");
+    } else if (engineOwned) {
+      pillClass = "idle";
+      pillText = tr("من المحرك");
+    } else if (info && info.ok === false) {
+      pillClass = "error";
+      pillText = tr("خطأ");
+    }
+    const numberOrDash = function (value) {
+      if (value === null || value === undefined || value === "") return "—";
+      const n = Number(value);
+      return Number.isFinite(n) ? '<span class="num">' + esc(String(Math.round(n))) + "</span>" : "—";
+    };
+    const elapsed =
+      info && Number(info.elapsed_ms) > 0
+        ? '<span class="num">' + esc(String(Math.round(Number(info.elapsed_ms)))) + " ms</span>"
+        : "—";
+    const facts =
+      healthFactHtml(tr("آخر فحص"), healthWhenHtml(info && info.checked_at)) +
+      healthFactHtml(tr("آخر نجاح"), healthWhenHtml(info && info.last_success)) +
+      healthFactHtml(tr("زمن الاستجابة"), elapsed) +
+      healthFactHtml(tr("المحاولات / الإعادات"), numberOrDash(info && info.attempts) + " / " + numberOrDash(info && info.retries)) +
+      healthFactHtml(tr("إخفاقات متتالية"), numberOrDash(info && info.consecutive_failures)) +
+      healthFactHtml(tr("إجمالي الإخفاقات"), numberOrDash(info && info.total_failures));
+    let extra = "";
+    if (!info) {
+      extra = '<p class="health-note">' + esc(tr("ما وصلنا حالة لهذا المتجر بعد.")) + "</p>";
+    } else if (engineOwned) {
+      extra =
+        '<p class="health-note">' +
+        esc(localizeServerError(info.error) || tr("عروض هذا المتجر تجي من المحرك")) +
+        "</p>";
+    } else if (info.ok === false) {
+      const metaBits = [];
+      if (info.error_code) metaBits.push('<code dir="ltr">' + esc(String(info.error_code)) + "</code>");
+      if (info.http_status) metaBits.push('<span class="num">HTTP ' + esc(String(info.http_status)) + "</span>");
+      const retryLine = info.next_retry_at
+        ? '<div class="health-retry">' +
+          icon("clock") +
+          "<span>" +
+          esc(tr("إعادة المحاولة التالية: ")) +
+          '<span data-wait-until="' +
+          esc(info.next_retry_at) +
+          '">' +
+          esc(retryEtaText(info.next_retry_at, now)) +
+          "</span></span></div>"
+        : "";
+      extra =
+        '<div class="health-error" role="status"><p dir="auto">' +
+        esc(localizeServerError(info.error) || tr("تعذر الاتصال بالمتجر")) +
+        "</p>" +
+        (metaBits.length ? '<div class="health-error-meta">' + metaBits.join("") + "</div>" : "") +
+        retryLine +
+        "</div>";
+    }
+    return (
+      '<article class="health-card" data-store="' +
+      source +
+      '"><div class="health-head"><span class="source-logo ' +
+      source +
+      '" aria-hidden="true">' +
+      (STORE_LOGOS[source] || "E") +
+      '</span><div class="health-head-copy"><div class="health-title">' +
+      esc(name) +
+      '</div><div class="health-sub">' +
+      esc(tr("فحص قائمة المتجر")) +
+      '</div></div><span class="source-pill ' +
+      pillClass +
+      '">' +
+      esc(pillText) +
+      '</span></div><dl class="health-facts">' +
+      facts +
+      "</dl>" +
+      extra +
+      "</article>"
+    );
+  }
+
+  function lastClaimAtForPlatform(platform) {
+    let latest = 0;
+    let latestValue = "";
+    Object.keys(state.claims || {}).forEach(function (id) {
+      const claim = state.claims[id];
+      if (!claim || String(claim.platform || "") !== platform) return;
+      [claim.claimed_at, claim.verified_at].forEach(function (value) {
+        const t = Date.parse(value || "");
+        if (Number.isFinite(t) && t > latest) {
+          latest = t;
+          latestValue = value;
+        }
+      });
+    });
+    return latestValue;
+  }
+
+  function engineHealthStageText(entry) {
+    if (entry && entry.problem) return claimProblemCopy(entry.problem)[0];
+    if (entry && entry.lastOkAt) return tr("سليم");
+    return tr("غير معروف");
+  }
+
+  function engineAccountHtml(source, status, now) {
+    const login = status.login ? status.login[source] : null;
+    let pillClass = "idle";
+    let pillText = tr("غير معروف");
+    if (login === true) {
+      pillClass = "ok";
+      pillText = tr("متصل");
+    } else if (login === false) {
+      pillClass = "error";
+      pillText = tr("سجل الخروج");
+    }
+    const health = (status.health && status.health[source]) || {};
+    const rows = [];
+    ["check", "claim"].forEach(function (stage) {
+      const entry = health[stage] || null;
+      const labelText = stage === "check" ? tr("الفحص") : tr("الاستلام");
+      const when =
+        entry && entry.lastOkAt
+          ? tr("آخر نجاح {when}", { when: relativeTime(entry.lastOkAt) })
+          : tr("ما في نجاح مسجل");
+      rows.push(
+        '<div class="engine-health-row"><span class="engine-health-stage">' +
+          esc(labelText) +
+          '</span><span class="engine-health-state' +
+          (entry && entry.problem ? " is-problem" : "") +
+          '">' +
+          esc(engineHealthStageText(entry)) +
+          '</span><span class="engine-health-when">' +
+          esc(when) +
+          "</span></div>"
+      );
+      if (entry && entry.problem) {
+        const copy = claimProblemCopy(entry.problem);
+        const detail = entry.detail || entry.detailKey || "";
+        rows.push(
+          '<div class="engine-problem"><p>' +
+            esc(copy[1]) +
+            "</p>" +
+            (detail ? '<p class="engine-problem-detail" dir="auto">' + esc(String(detail).slice(0, 160)) + "</p>" : "") +
+            (entry.game ? '<p class="engine-problem-detail"><code dir="ltr">' + esc(String(entry.game).slice(0, 80)) + "</code></p>" : "") +
+            (entry.at ? '<p class="engine-problem-when">' + esc(tr("وقت المشكلة: {when}", { when: relativeTime(entry.at) })) + "</p>" : "") +
+            "</div>"
+        );
+      }
+    });
+    const lastClaim = lastClaimAtForPlatform(source);
+    return (
+      '<li class="engine-account" data-platform="' +
+      source +
+      '"><div class="engine-account-top"><span class="engine-account-name">' +
+      esc(SOURCE_NAMES[source] || source) +
+      '</span><span class="source-pill ' +
+      pillClass +
+      '">' +
+      esc(pillText) +
+      "</span></div>" +
+      rows.join("") +
+      '<div class="engine-last-claim">' +
+      icon("gift") +
+      "<span>" +
+      esc(tr("آخر استلام مؤكد: ")) +
+      (lastClaim
+        ? '<span title="' + esc(formatDateTime(lastClaim)) + '">' + esc(relativeTime(lastClaim)) + "</span>"
+        : "—") +
+      "</span></div></li>"
+    );
+  }
+
+  // Engine / browser-session health comes from the bridge status only. When
+  // the bridge is offline or unchecked we say so instead of showing stale data.
+  function engineHealthCardHtml(now) {
+    const status = bridge.status;
+    let pillClass = "idle";
+    let pillText = tr("غير معروف");
+    if (bridge.checked && !bridge.available) {
+      pillClass = "error";
+      pillText = tr("غير متصل");
+    } else if (bridge.available && status) {
+      if (status.isClaiming) {
+        pillClass = "ok";
+        pillText = tr("يستلم الآن");
+      } else if (status.active === false) {
+        pillClass = "idle";
+        pillText = tr("متوقف");
+      } else {
+        pillClass = "ok";
+        pillText = tr("متصل");
+      }
+    } else if (!bridge.checked) {
+      pillText = tr("جاري الفحص...");
+    }
+    let body = "";
+    if (!bridge.checked) {
+      body = '<p class="health-note">' + esc(tr("لسه ما تحققنا من اتصال محرك الاستلام التلقائي.")) + "</p>";
+    } else if (!bridge.available || !status) {
+      const unauthorized = bridge.error === "unauthorized";
+      body =
+        '<p class="health-note">' +
+        esc(
+          unauthorized
+            ? tr("المحرك رفض اتصال الواجهة. توكن الجسر غير متطابق.")
+            : tr("محرك الاستلام المحلي مو متصل حالياً. حالة المتاجر أعلاه محفوظة من آخر فحص.")
+        ) +
+        "</p>";
+    } else {
+      const progress = status.claimProgress;
+      const progressText = progress
+        ? '<span class="num">' +
+          esc(String(progress.current)) +
+          '</span> / <span class="num">' +
+          esc(String(progress.total)) +
+          "</span>"
+        : status.isClaiming
+          ? esc(tr("جاري فحص المتاجر واستلام المجاني…"))
+          : "—";
+      const facts =
+        healthFactHtml(tr("آخر فحص للمحرك"), healthWhenHtml(status.lastCheckAt)) +
+        healthFactHtml(
+          tr("حالة الاستلام"),
+          esc(status.isClaiming ? tr("يستلم الآن") : status.active === false ? tr("متوقف") : tr("جاهز"))
+        ) +
+        healthFactHtml(tr("التقدم"), progressText) +
+        healthFactHtml(
+          tr("إصدار المحرك"),
+          status.version ? '<span class="num">' + esc(String(status.version)) + "</span>" : "—"
+        );
+      body =
+        '<dl class="health-facts engine-facts">' +
+        facts +
+        '</dl><ul class="engine-accounts">' +
+        SOURCE_ORDER.map(function (source) { return engineAccountHtml(source, status, now); }).join("") +
+        "</ul>";
+    }
+    return (
+      '<article class="health-card is-engine" data-store="engine"><div class="health-head"><span class="settings-icon gold" aria-hidden="true">' +
+      icon("bolt") +
+      '</span><div class="health-head-copy"><div class="health-title">' +
+      esc(tr("المحرك والجلسات")) +
+      '</div><div class="health-sub">' +
+      esc(tr("من محرك الاستلام التلقائي داخل المتصفح")) +
+      '</div></div><span class="source-pill ' +
+      pillClass +
+      '">' +
+      esc(pillText) +
+      "</span></div>" +
+      body +
+      "</article>"
+    );
+  }
+
+  function claimActionsHtml(claim, offer, now) {
+    if (!claim) return "";
+    const hasBridge = bridge.available && !!bridge.status;
+    const busy = hasBridge && bridge.status && (bridge.status.isClaiming || bridge.triggerInFlight || bridge.pendingStart);
+    const claimState = claim.state;
+    const platform = String(claim.platform || (offer ? storeKey(offer) : ""));
+    const login = hasBridge && bridge.status.login ? bridge.status.login[platform] : null;
+    const pendingHere = !!(offer && bridge.pendingClaims.has(offer.id));
+    if (claimState === "failed") {
+      // Synthetic engine-history entries have no library offer to retry.
+      if (!offer || !isLive(offer, now) || !hasBridge) return "";
+      if (pendingHere) return claimLoadingButtonHtml(tr("جاري الاستلام..."));
+      if (!claimRetryDue(claim, now)) return claimRetryWaitButtonHtml(offer, claim, now);
+      if (busy) return claimLoadingButtonHtml(tr("يستلم الآن..."));
+      if (login === false) return claimLoginButtonHtml(platform);
+      return claimRetryButtonHtml(offer);
+    }
+    if (claimState === "needs_login") {
+      if (!hasBridge || login !== true) return claimLoginButtonHtml(platform);
+      if (!offer || !isLive(offer, now)) return "";
+      if (pendingHere) return claimLoadingButtonHtml(tr("جاري الاستلام..."));
+      if (busy) return claimLoadingButtonHtml(tr("يستلم الآن..."));
+      return claimRetryButtonHtml(offer);
+    }
+    if (claimState === "pending") {
+      if (!offer || !isLive(offer, now) || !hasBridge) return "";
+      if (pendingHere) return claimLoadingButtonHtml(tr("جاري الاستلام..."));
+      if (claimPendingStale(claim, now)) return claimRetryButtonHtml(offer);
+    }
+    return "";
+  }
+
+  function claimRowHtml(claim, now) {
+    const platform = String(claim.platform || "");
+    const offer = claim.offer_id
+      ? state.offers.find(function (item) { return item.id === claim.offer_id; })
+      : null;
+    const title = localizeData((offer && offer.title) || claim.title) || tr("عرض مجاني");
+    const link = safeLink((offer && offer.url) || claim.link || "");
+    const bits = [];
+    if (claim.attempts) bits.push(tr("المحاولات: {count}", { count: String(claim.attempts) }));
+    if (claim.consecutive_failures) bits.push(tr("إخفاقات متتالية: {count}", { count: String(claim.consecutive_failures) }));
+    if (claim.last_attempt_at) bits.push(tr("آخر محاولة: {when}", { when: relativeTime(claim.last_attempt_at) }));
+    if (claim.last_result_at) bits.push(tr("آخر نتيجة: {when}", { when: relativeTime(claim.last_result_at) }));
+    if (claim.claimed_at) bits.push(tr("تاريخ الاستلام: {when}", { when: relativeTime(claim.claimed_at) }));
+    const verification = claim.verification;
+    let verifyHtml = "";
+    if (verification) {
+      verifyHtml =
+        '<div class="claim-verify">' +
+        icon(verification.result === "verified" ? "shield" : "info") +
+        "<span>" +
+        esc(tr("طريقة التحقق: {method}", { method: verificationMethodLabel(verification.method) })) +
+        (verification.checked_at
+          ? " · " + esc(tr("وقت التحقق: {when}", { when: relativeTime(verification.checked_at) }))
+          : "") +
+        "</span>" +
+        (verification.note ? '<span class="claim-note" dir="auto">' + esc(String(verification.note).slice(0, 160)) + "</span>" : "") +
+        "</div>";
+    }
+    let errorHtml = "";
+    if (claim.last_error && (claim.state === "failed" || claim.state === "needs_login")) {
+      const code = claim.last_error.code ? String(claim.last_error.code) : "";
+      errorHtml =
+        '<div class="claim-error-box"><span dir="auto">' +
+        esc(claimErrorText(claim.last_error)) +
+        "</span>" +
+        (code ? ' <code class="claim-code" dir="ltr">' + esc(code.slice(0, 64)) + "</code>" : "") +
+        "</div>";
+    }
+    const retryAt = claim.state === "failed" && claim.next_retry_at ? claim.next_retry_at : "";
+    const retryHtml = retryAt
+      ? '<div class="claim-retry-eta">' +
+        icon("clock") +
+        "<span>" +
+        esc(tr("إعادة المحاولة التالية: ")) +
+        '<span data-wait-until="' +
+        esc(retryAt) +
+        '">' +
+        esc(retryEtaText(retryAt, now)) +
+        "</span></span></div>"
+      : "";
+    const actions = claimActionsHtml(claim, offer, now);
+    return (
+      '<article class="claim-row state-' +
+      esc(String(claim.state || "unknown")) +
+      '" data-claim-id="' +
+      esc(String(claim.offer_id || "")) +
+      '" data-claim-state="' +
+      esc(String(claim.state || "")) +
+      '"><div class="claim-main"><div class="claim-head"><div class="claim-chips">' +
+      claimStateChip(offer, claim, now) +
+      '<span class="tag">' +
+      esc(platformLabel(platform)) +
+      '</span></div><div class="claim-dates">' +
+      bits.map(function (bit) { return "<span>" + esc(bit) + "</span>"; }).join("") +
+      '</div></div><h3 class="claim-title" dir="auto">' +
+      (link
+        ? '<a class="claim-title-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + "</a>"
+        : esc(title)) +
+      "</h3>" +
+      verifyHtml +
+      errorHtml +
+      retryHtml +
+      "</div>" +
+      (actions ? '<div class="claim-actions">' + actions + "</div>" : "") +
+      "</article>"
+    );
+  }
+
+  function claimsSectionHtml(now) {
+    const all = sortedClaims();
+    const list = filteredClaims();
+    const platforms = SOURCE_ORDER.slice();
+    all.forEach(function (claim) {
+      const platform = String(claim.platform || "");
+      if (platform && platforms.indexOf(platform) < 0 && PLATFORM_NAMES[platform]) platforms.push(platform);
+    });
+    const storeOptions = [["all", tr("كل المتاجر")]].concat(
+      platforms.map(function (platform) { return [platform, platformLabel(platform)]; })
+    );
+    const stateOptions = [
+      ["all", tr("الكل")],
+      ["verified", tr("مؤكدة")],
+      ["unverified", tr("مستلمة — غير مؤكدة")],
+      ["claimed", tr("تم الاستلام")],
+      ["failed", tr("فشل الاستلام")],
+      ["needs_login", tr("تحتاج تسجيل دخول")],
+      ["pending", tr("جاري الاستلام...")],
+      ["manual", tr("معلّمة يدوياً")],
+    ];
+    const filters =
+      '<div class="activity-filters">' +
+      activityFilterSelect("claimStoreFilter", tr("المتجر"), storeOptions, state.filters.claimStore || "all") +
+      activityFilterSelect("claimStateFilter", tr("الحالة"), stateOptions, state.filters.claimState || "all") +
+      "</div>";
+    let content;
+    if (!all.length) {
+      content = emptyState(
+        "shield",
+        tr("ما في استلامات مسجلة بعد"),
+        tr("أول ما يبدأ استلام — تلقائي أو يدوي — راح ينحفظ هنا مع حالته الصادقة.")
+      );
+    } else if (!list.length) {
+      content = emptyState("search", tr("ما لقينا استلامات بهذه الفلاتر"), tr("جرّب تغيّر المتجر أو الحالة."));
+    } else {
+      content =
+        '<div class="claim-list">' +
+        list.map(function (claim) { return claimRowHtml(claim, now); }).join("") +
+        "</div>";
+    }
+    return sectionHeading(tr("سجل الاستلامات"), list.length, tr("الأحدث أولاً")) + filters + content;
+  }
+
+  function eventHeadline(event) {
+    const title = localizeData(event.title) || tr("عرض مجاني");
+    const vars = { title: title };
+    if (event.type === "claim_requested") return tr("طلب استلام «{title}»", vars);
+    if (event.type === "claim_claimed") return tr("تم استلام «{title}» (بانتظار التأكيد)", vars);
+    if (event.type === "claim_verified") return tr("تأكد استلام «{title}»", vars);
+    if (event.type === "claim_unverified") return tr("استُلمت «{title}» — غير مؤكدة", vars);
+    if (event.type === "claim_failed") return tr("فشل استلام «{title}»", vars);
+    if (event.type === "claim_needs_login") return tr("استلام «{title}» يحتاج تسجيل دخول", vars);
+    if (event.type === "claim_imported") return tr("أُضيف «{title}» من سجل المحرك", vars);
+    if (event.type === "manual_claimed") return tr("«{title}» معلّمة كمستلمة يدوياً", vars);
+    if (event.type === "manual_unmarked") return tr("أُلغي تحديد استلام «{title}»", vars);
+    return tr("حدث استلام على «{title}»", vars);
+  }
+
+  function eventItemHtml(event) {
+    const visual = EVENT_VISUALS[event.type] || { icon: "info", cls: "event-info" };
+    const when = event.at ? relativeTime(event.at) : "—";
+    const meta = ['<span class="tag">' + esc(platformLabel(event.platform)) + "</span>"];
+    if (event.attempt) {
+      meta.push('<span class="event-meta-item">' + esc(tr("المحاولة {n}", { n: String(event.attempt) })) + "</span>");
+    }
+    if (event.code) meta.push('<code class="event-code" dir="ltr">' + esc(String(event.code).slice(0, 64)) + "</code>");
+    if (event.retry_after_s) {
+      meta.push(
+        '<span class="event-meta-item">' +
+          esc(tr("إعادة المحاولة بعد {seconds} ثانية", { seconds: String(event.retry_after_s) })) +
+          "</span>"
+      );
+    }
+    let detail = "";
+    if (event.verification) {
+      const verification = event.verification;
+      const verdict = verification.result === "verified" ? CLAIM_STATE_LABELS.verified : tr("غير مؤكدة");
+      detail +=
+        '<p class="event-detail">' +
+        icon("shield") +
+        "<span>" +
+        esc(tr("طريقة التحقق: {method} ({verdict})", { method: verificationMethodLabel(verification.method), verdict: verdict })) +
+        (verification.note ? ' — <span dir="auto">' + esc(String(verification.note).slice(0, 160)) + "</span>" : "") +
+        "</span></p>";
+    }
+    if (event.code || event.message) {
+      const text = claimErrorText({ code: event.code, message: event.message });
+      if (text) {
+        const clipped = text.length > 220 ? text.slice(0, 220) + "…" : text;
+        detail += '<p class="event-detail is-error" dir="auto">' + esc(clipped) + "</p>";
+      }
+    }
+    return (
+      '<li class="event-item ' +
+      visual.cls +
+      '" data-event-type="' +
+      esc(String(event.type || "")) +
+      '"><span class="event-icon" aria-hidden="true">' +
+      icon(visual.icon) +
+      '</span><div class="event-body"><div class="event-head"><span class="event-title">' +
+      esc(eventHeadline(event)) +
+      '</span><time class="event-time" datetime="' +
+      esc(String(event.at || "")) +
+      '" title="' +
+      esc(formatDateTime(event.at)) +
+      '">' +
+      esc(when) +
+      "</time></div>" +
+      '<div class="event-meta">' +
+      meta.join("") +
+      "</div>" +
+      detail +
+      "</div></li>"
+    );
+  }
+
+  function eventsSectionHtml() {
+    const events = (Array.isArray(state.events) ? state.events : [])
+      .slice()
+      .sort(function (a, b) {
+        const seqDiff = (Number(b.seq) || 0) - (Number(a.seq) || 0);
+        if (seqDiff) return seqDiff;
+        return (Date.parse(b.at || "") || 0) - (Date.parse(a.at || "") || 0);
+      });
+    const wanted = Number(state.filters.eventLimit) || ACTIVITY_EVENT_LIMIT;
+    const limit = Math.max(ACTIVITY_EVENT_LIMIT, Math.min(events.length || ACTIVITY_EVENT_LIMIT, wanted));
+    const shown = events.slice(0, limit);
+    const remaining = events.length - shown.length;
+    const more =
+      remaining > 0
+        ? '<div class="events-more"><button type="button" class="btn btn-secondary btn-small" data-action="more-events">' +
+          icon("chevron") +
+          esc(tr("عرض المزيد ({count})", { count: String(remaining) })) +
+          "</button></div>"
+        : "";
+    if (!shown.length) {
+      return (
+        sectionHeading(tr("سجل الأحداث"), 0, tr("الأحدث أولاً")) +
+        emptyState("clock", tr("ما في أحداث بعد"), tr("أول ما تبدأ محاولة استلام راح ينحفظ هنا كل شي صار."))
+      );
+    }
+    return (
+      sectionHeading(tr("سجل الأحداث"), events.length, tr("الأحدث أولاً")) +
+      '<ol class="event-list">' +
+      shown.map(eventItemHtml).join("") +
+      "</ol>" +
+      more
+    );
+  }
+
+  function renderActivityView() {
+    const now = Date.now();
+    const counts = claimStateSummary();
+    return (
+      '<div class="activity-view">' +
+      tr('<div class="page-head"><div class="page-head-copy"><div class="page-eyebrow">النشاط والسجل</div>') +
+      tr("<h1>كل استلام، خطوة بخطوة.</h1>") +
+      tr("<p>حالة المتاجر والمحرك، وسجل كل محاولة استلام — بالأحدث أولاً وبدون تخمين.</p></div></div>") +
+      '<section class="activity-section" aria-label="' +
+      esc(tr("ملخص الاستلامات")) +
+      '"><div class="stats-grid activity-stats">' +
+      statCard("violet", "layers", esc(String(counts.total)), tr("إجمالي الاستلامات")) +
+      statCard("mint", "shield", esc(String(counts.verified)), tr("مؤكدة")) +
+      statCard("gold", "info", esc(String(counts.unverified)), tr("مستلمة — غير مؤكدة")) +
+      statCard("red", "alert", esc(String(counts.failed + counts.needs_login)), tr("تحتاج انتباه")) +
+      "</div></section>" +
+      '<section class="activity-section" aria-label="' +
+      esc(tr("صحة المتاجر والمحرك")) +
+      '">' +
+      sectionHeading(tr("صحة المتاجر والمحرك"), null, tr("من آخر فحص محفوظ")) +
+      '<div class="health-grid">' +
+      SOURCE_ORDER.map(function (source) { return storeHealthCardHtml(source, now); }).join("") +
+      engineHealthCardHtml(now) +
+      "</div></section>" +
+      '<section class="activity-section" aria-label="' +
+      esc(tr("سجل الاستلامات")) +
+      '">' +
+      claimsSectionHtml(now) +
+      "</section>" +
+      '<section class="activity-section" aria-label="' +
+      esc(tr("سجل الأحداث")) +
+      '">' +
+      eventsSectionHtml() +
+      "</section>" +
+      "</div>"
     );
   }
 
@@ -2424,6 +3746,7 @@
     let html;
     if (state.view === "library") html = renderLibraryView();
     else if (state.view === "settings") html = renderSettingsView();
+    else if (state.view === "activity") html = renderActivityView();
     else html = renderOffersView();
     view.innerHTML = html;
     bindImages(view);
@@ -2607,13 +3930,16 @@
 
   // ------------------------------------------------------------------ actions / events
   function switchView(view) {
-    if (view !== "offers" && view !== "library" && view !== "settings") return;
+    if (view !== "offers" && view !== "library" && view !== "activity" && view !== "settings") return;
     if (state.view === view) return;
     state.view = view;
     state.filters.query = "";
     state.filters.type = "all";
     state.filters.libraryStatus = "all";
     state.filters.stores = new Set(SOURCE_ORDER);
+    state.filters.claimStore = "all";
+    state.filters.claimState = "all";
+    state.filters.eventLimit = ACTIVITY_EVENT_LIMIT;
     renderSidebar();
     renderActiveView();
   }
@@ -2623,6 +3949,9 @@
     state.filters.type = "all";
     state.filters.libraryStatus = "all";
     state.filters.stores = new Set(SOURCE_ORDER);
+    state.filters.claimStore = "all";
+    state.filters.claimState = "all";
+    state.filters.eventLimit = ACTIVITY_EVENT_LIMIT;
     renderActiveView({ preserveScroll: true });
   }
 
@@ -2706,6 +4035,11 @@
         clearFilters();
         return;
       }
+      if (action === "more-events") {
+        state.filters.eventLimit = (Number(state.filters.eventLimit) || ACTIVITY_EVENT_LIMIT) + ACTIVITY_EVENT_LIMIT;
+        renderActiveView({ preserveScroll: true });
+        return;
+      }
     }
     const typeChip = event.target.closest("[data-filter-type]");
     if (typeChip) {
@@ -2746,6 +4080,12 @@
     if (!target) return;
     if (target.id === "autoRefreshSelect") {
       saveSettings({ auto_refresh_minutes: Number(target.value) }, target);
+    } else if (target.id === "claimStoreFilter") {
+      state.filters.claimStore = target.value;
+      renderActiveView({ preserveScroll: true });
+    } else if (target.id === "claimStateFilter") {
+      state.filters.claimState = target.value;
+      renderActiveView({ preserveScroll: true });
     }
   }
 
@@ -2803,6 +4143,18 @@
 
   function tick() {
     const now = Date.now();
+    // Live countdowns for retry waits and store-health next-retry lines.
+    document.querySelectorAll("[data-wait-until]").forEach(function (el) {
+      const value = el.dataset.waitUntil;
+      if (!value) return;
+      el.textContent = retryEtaText(value, now);
+    });
+    document.querySelectorAll("[data-claim-retry-label]").forEach(function (label) {
+      const button = label.closest("[data-claim-retry]");
+      if (!button) return;
+      const t = Date.parse(button.dataset.claimRetry || "");
+      if (Number.isFinite(t)) label.textContent = retryCountdownLabel(Math.max(0, t - now));
+    });
     document.querySelectorAll("[data-deadline]").forEach(function (el) {
       const value = el.dataset.deadline;
       const kind = el.dataset.deadlineKind || "end";

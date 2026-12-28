@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { finishEpicClaim, orderAfterClick, purchaseEndAtDeadline } from './epicClaimEnd';
+import { epicOwnedVerification, epicPurchaseVerification, finishEpicClaim, orderAfterClick, purchaseEndAtDeadline } from './epicClaimEnd';
 import { BUILT_IN_EPIC_LABELS } from './epicLabels';
 import { reactPage } from '@/entrypoints/tests/reactDom';
 
@@ -21,8 +21,9 @@ describe('finishEpicClaim', () => {
   it('records a finished claim, then closes the tab', async () => {
     const { calls, deps: d } = deps();
 
-    expect(await finishEpicClaim({ kind: 'done' }, false, d)).toBe('claimed');
+    expect(await finishEpicClaim({ kind: 'done', evidence: 'confirmed' }, false, d)).toBe('claimed');
     expect(calls).toEqual(['recordClaimed', 'closeTab']);
+    expect(d.recordClaimed).toHaveBeenCalledWith('confirmed');
   });
 
   it('reports a checkout that never finished, then closes the tab', async () => {
@@ -50,8 +51,9 @@ describe('finishEpicClaim', () => {
   it('counts a claim as finished even if a captcha frame is still up', async () => {
     const { calls, deps: d } = deps();
 
-    expect(await finishEpicClaim({ kind: 'done' }, true, d)).toBe('claimed');
+    expect(await finishEpicClaim({ kind: 'done', evidence: 'launcher prompt' }, true, d)).toBe('claimed');
     expect(calls).toEqual(['recordClaimed', 'closeTab']);
+    expect(d.recordClaimed).toHaveBeenCalledWith('launcher prompt');
   });
 
   // Nothing was ordered: the checkout's total cost something.
@@ -68,6 +70,20 @@ describe('finishEpicClaim', () => {
 
     expect(await finishEpicClaim({ kind: 'refused' }, false, d)).toBe('refused');
     expect(calls).toEqual(['reportRefused', 'closeTab']);
+  });
+});
+
+// Epic has no library lookup here: the claim's verification names the store-page evidence it saw.
+describe('Epic claim verification', () => {
+  it('names the DOM evidence each finished claim was confirmed by', () => {
+    for (const evidence of ['confirmed', 'launcher prompt', 'In Library'] as const) {
+      expect(epicPurchaseVerification(evidence)).toEqual({ result: 'verified', method: 'epic-confirmation', note: evidence });
+    }
+  });
+
+  it('verifies a pre-existing "In Library" only when the page proves a signed-in account', () => {
+    expect(epicOwnedVerification(true)).toEqual({ result: 'verified', method: 'epic-in-library', note: 'In Library' });
+    expect(epicOwnedVerification(false)).toEqual({ result: 'unverified', method: 'epic-in-library', note: 'sign-in not confirmed' });
   });
 });
 

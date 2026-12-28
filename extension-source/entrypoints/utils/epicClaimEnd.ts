@@ -1,5 +1,7 @@
 import { EpicLabels } from "@/entrypoints/utils/epicLabels.ts";
 import { hasPaidOrderButton, OrderReading } from "@/entrypoints/utils/epicOrderTotal.ts";
+import { EpicPurchaseDone } from "@/entrypoints/utils/epicPurchaseDone.ts";
+import type { ClaimVerificationEvidence } from "@/entrypoints/utils/claimHistory.ts";
 
 // Every outcome closes the tab, an unsolved captcha too: nothing in it would finish the claim, and no
 // other tab opens for a game whose tab is open. The captcha warning stays and offers "Try again".
@@ -8,7 +10,7 @@ import { hasPaidOrderButton, OrderReading } from "@/entrypoints/utils/epicOrderT
 // deadline ("notFree"), or a checkout that drew only buttons it doesn't know, or showed a paid order's button
 // after the free one was clicked ("refused"; see epicOrderTotal.ts).
 export type EpicPurchaseEnd =
-    | { kind: "done" }
+    | { kind: "done"; evidence: EpicPurchaseDone }
     | { kind: "timeout" }
     | { kind: "notFree"; total: string }
     | { kind: "refused" };
@@ -16,11 +18,27 @@ export type EpicPurchaseEnd =
 export type EpicClaimEnd = "claimed" | "captchaUnsolved" | "unfinished" | "notFree" | "refused";
 
 export interface EpicClaimEndDeps {
-    recordClaimed: () => Promise<void>;
+    recordClaimed: (evidence: EpicPurchaseDone) => Promise<void>;
     reportUnfinished: () => Promise<void>;
     reportNotFree: (total: string) => Promise<void>;
     reportRefused: () => Promise<void>;
     closeTab: () => Promise<void>;
+}
+
+// What the claim flow itself observed: Epic's confirmation text, its launcher prompt, or "In Library"
+// appearing after "Get". This is the store page's confirmation, not an account-library lookup.
+export function epicPurchaseVerification(evidence: EpicPurchaseDone): ClaimVerificationEvidence {
+    return { result: "verified", method: "epic-confirmation", note: evidence };
+}
+
+// A page that already showed "In Library" before any click: verified only when the page also proves
+// a signed-in account; an unreadable header leaves it unverified.
+export function epicOwnedVerification(isSignedIn: boolean): ClaimVerificationEvidence {
+    return {
+        result: isSignedIn ? "verified" : "unverified",
+        method: "epic-in-library",
+        note: isSignedIn ? "In Library" : "sign-in not confirmed",
+    };
 }
 
 export interface CheckoutPending {
@@ -53,8 +71,8 @@ export async function finishEpicClaim(
         await deps.reportNotFree(purchase.total);
     } else if (end === "refused") {
         await deps.reportRefused();
-    } else if (end === "claimed") {
-        await deps.recordClaimed();
+    } else if (purchase.kind === "done") {
+        await deps.recordClaimed(purchase.evidence);
     } else if (end === "captchaUnsolved") {
         console.info('[claimer] The captcha is still unsolved; closing the tab ("Try again" in the popup reopens it)');
     } else {

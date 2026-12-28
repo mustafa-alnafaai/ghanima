@@ -21,6 +21,7 @@ import {
 import {
   addFreeLicenseInMainWorld,
   parseSteamFreeLicenseOutcome,
+  SteamFreeLicenseAnswer,
   SteamFreeLicenseOutcome,
 } from "@/entrypoints/utils/steamFreeLicense.ts";
 import {isSteamAgeCheckPage, parseSteamAgeCheckOutcome, passAgeCheckInMainWorld, SteamAgeCheckOutcome} from "@/entrypoints/utils/steamAgeCheck.ts";
@@ -1497,7 +1498,9 @@ export const background = {
 
   // Answers once Steam has: the claim tab closes after this. A request that failed may still have
   // added the game (its page was gone before Steam answered, #404, #423, #427), so the library decides.
-  async steamAddFreeLicense(tabId: number, subId: number, pageUrl: string): Promise<SteamFreeLicenseOutcome> {
+  // After "sent" the library also decides whether the claim can be marked verified: the lookup can
+  // answer without the session (empty lists) or not at all, which is "unverified", never "verified".
+  async steamAddFreeLicense(tabId: number, subId: number, pageUrl: string): Promise<SteamFreeLicenseAnswer> {
     let outcome: SteamFreeLicenseOutcome;
     try {
       const [injection] = await browser.scripting.executeScript({
@@ -1511,9 +1514,19 @@ export const background = {
       await logError("steamAddFreeLicense", e);
       outcome = "failed";
     }
-    if (outcome !== "failed" || !(await this.isSteamGameOwned(pageUrl))) return outcome;
-    await logActivity(`${Platforms.Steam} claim ${pageAddress(pageUrl)}: Add to Account failed, but the game is in the library`);
-    return "sent";
+    let isOwned: boolean | null = null;
+    if (outcome === "failed") {
+      isOwned = await this.isSteamGameOwned(pageUrl);
+      if (!isOwned) return { outcome };
+      await logActivity(`${Platforms.Steam} claim ${pageAddress(pageUrl)}: Add to Account failed, but the game is in the library`);
+      outcome = "sent";
+    }
+    if (outcome !== "sent") return { outcome };
+    if (isOwned === null) isOwned = await this.isSteamGameOwned(pageUrl);
+    return {
+      outcome,
+      verification: { result: isOwned ? "verified" : "unverified", method: "steam-library", ...(isOwned ? {} : { note: "library not confirmed" }) },
+    };
   },
 
   async isSteamGameOwned(pageUrl: string): Promise<boolean> {
@@ -3531,19 +3544,29 @@ export const background = {
         return marked.some((game, i) => game.claimed !== listed[i].claimed) ? marked : listed;
       });
       await logActivity(`${Platforms.IndieGala} claim ${page}: ${report === "claimed" ? "claimed" : "already in library"}`);
+      await recordHealthOk(Platforms.IndieGala, new Date(), "claim");
       return;
     }
-    if (report === "signed-out") {
+    if (report === "signed-out" || report === "unauthorized") {
       // Every attempt goes, the tabs the run then skips included: nothing
       // could be claimed signed out, so all are tried once the user signs in.
+      // Both answers come from the freebie page's own request ("login" body or 401/403),
+      // so they are definitive; the worker's fetch never records a sign-out.
       await recordLoginState(Platforms.IndieGala, false);
       await updateStorageItem<ClaimAttempts>(INDIEGALA_CLAIM_ATTEMPTS_KEY, () => ({}));
-      await logActivity(`${Platforms.IndieGala} claim ${page}: signed out, so not claimed`);
+      await logActivity(`${Platforms.IndieGala} claim ${page}: ${report === "signed-out" ? "signed out" : "unauthorized"}, so not claimed`);
       await this.showProblemBadge();
       return;
     }
     const reason = report === "unreadable" ? "failed, the page lacked what the claim needs" : report;
     await logActivity(`${Platforms.IndieGala} claim ${page}: ${reason}, tried again in a day`);
+    // A claim tab's failed try shows in Store Health's claim stage: "unreadable" means the page
+    // changed, "failed" is a request that didn't go through (or an answer it didn't recognise).
+    if (report === "failed") {
+      await this.recordClaimProblem(Platforms.IndieGala, "network", undefined, "IndieGala didn't answer the claim", url);
+    } else {
+      await this.recordClaimProblem(Platforms.IndieGala, "changed", undefined, "the page lacked what the claim needs", url);
+    }
   },
 
   // Gated on its own date, not claimFrequency: the wheel resets once a day. Always

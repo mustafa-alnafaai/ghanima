@@ -80,7 +80,7 @@ describe('parseFreebiesList', () => {
   });
 });
 
-import { claimFreebie, fetchFreebies, fetchFreebiesPage, indieGalaFreebieSlug, parseClaimReport, withIndieGalaClaimStatus } from './indieGalaGiveaway';
+import { claimFreebie, fetchFreebies, fetchFreebiesPage, indieGalaClaimVerification, indieGalaFreebieSlug, parseClaimReport, withIndieGalaClaimStatus } from './indieGalaGiveaway';
 import { NetworkError, StoreChangedError } from './network';
 import { classifyFailure } from './health';
 
@@ -148,6 +148,18 @@ describe('parseClaimReport', () => {
 
   it.each([undefined, null, '', 'ok', 'CLAIMED', 42, {}])('rejects %s', (value) => {
     expect(parseClaimReport(value)).toBeNull();
+  });
+});
+
+// IndieGala's own answer to the library add is the acknowledgement these records name.
+describe('indieGalaClaimVerification', () => {
+  it('verifies a fresh claim and an already-owned freebie through the API', () => {
+    expect(indieGalaClaimVerification('claimed')).toEqual({ result: 'verified', method: 'indiegala-api' });
+    expect(indieGalaClaimVerification('already-claimed')).toEqual({ result: 'verified', method: 'indiegala-api', note: 'already' });
+  });
+
+  it.each(['signed-out', 'unauthorized', 'failed'] as const)('confirms nothing for "%s"', (outcome) => {
+    expect(indieGalaClaimVerification(outcome)).toBeNull();
   });
 });
 

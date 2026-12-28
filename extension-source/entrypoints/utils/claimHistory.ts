@@ -3,8 +3,21 @@ import {FreeGame} from "@/entrypoints/types/freeGame.ts";
 
 // The Claimed tab's list (#148): every claim a tab confirmed, newest first. Background-only writes.
 export const CLAIM_HISTORY_KEY = "claimHistory";
-// Around 200 bytes an entry, so the cap stays far under storage.local's quota.
+// Around 200 bytes an entry; its verification adds at most ~300 more, so the cap stays far under storage.local's quota.
 export const CLAIM_HISTORY_LIMIT = 2000;
+
+export type ClaimVerificationResult = "verified" | "unverified";
+
+// What the claiming tab observed. checkedAt is filled in by the background when the claim is recorded.
+export interface ClaimVerificationEvidence {
+    result: ClaimVerificationResult;
+    method: string;
+    note?: string;
+}
+
+export interface ClaimVerification extends ClaimVerificationEvidence {
+    checkedAt: string;
+}
 
 export interface ClaimRecord {
     title: string;
@@ -14,6 +27,8 @@ export interface ClaimRecord {
     link?: string;
     img?: string;
     claimedAt: string;
+    // Absent on older records and on stores that only report a claim without checking it.
+    verification?: ClaimVerification;
 }
 
 // What a tab sends with "claimConfirmed". A title is needed only where the address can't name the
@@ -22,10 +37,14 @@ export interface ClaimConfirmed {
     platform: Platforms;
     title?: string;
     store?: string;
+    verification?: ClaimVerificationEvidence;
 }
 
 const PLATFORMS: readonly string[] = Object.values(Platforms);
+const VERIFICATION_RESULTS: readonly ClaimVerificationResult[] = ["verified", "unverified"];
 const MAX_TEXT_LENGTH = 200;
+const MAX_METHOD_LENGTH = 60;
+const METHOD_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const LOCALE_SEGMENT = /^[a-z]{2}(-[a-z0-9]{2,4})?$/;
 
 function isPlatform(value: unknown): value is Platforms {
@@ -37,13 +56,25 @@ function text(value: unknown): string | undefined {
     return trimmed || undefined;
 }
 
+// Anything malformed is dropped rather than guessed at: a claim never becomes verified by a bad payload.
+export function parseClaimVerification(value: unknown): ClaimVerificationEvidence | undefined {
+    if (typeof value !== "object" || value === null) return undefined;
+    const raw = value as Record<string, unknown>;
+    const result = VERIFICATION_RESULTS.find((candidate) => candidate === raw.result);
+    const method = typeof raw.method === "string" ? raw.method.trim().toLowerCase() : "";
+    if (!result || method.length > MAX_METHOD_LENGTH || !METHOD_PATTERN.test(method)) return undefined;
+    const note = text(raw.note);
+    return {result, method, ...(note ? {note} : {})};
+}
+
 export function parseClaimConfirmed(data: unknown): ClaimConfirmed | null {
     if (typeof data !== "object" || data === null) return null;
     const raw = data as Record<string, unknown>;
     if (!isPlatform(raw.platform)) return null;
     const title = text(raw.title);
     const store = text(raw.store);
-    return {platform: raw.platform, ...(title ? {title} : {}), ...(store ? {store} : {})};
+    const verification = parseClaimVerification(raw.verification);
+    return {platform: raw.platform, ...(title ? {title} : {}), ...(store ? {store} : {}), ...(verification ? {verification} : {})};
 }
 
 // A store page without its query, locale or what follows the game's id: Epic opens /p/<slug> under
@@ -86,6 +117,7 @@ export function claimRecord(claim: ClaimConfirmed, game: FreeGame | null, now: D
         ...(game?.link ? {link: game.link} : {}),
         ...(game?.img ? {img: game.img} : {}),
         claimedAt: now.toISOString(),
+        ...(claim.verification ? {verification: {...claim.verification, checkedAt: now.toISOString()}} : {}),
     };
 }
 

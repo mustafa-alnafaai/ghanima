@@ -121,7 +121,7 @@ locally built binaries or third-party binaries to SignPath.
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 

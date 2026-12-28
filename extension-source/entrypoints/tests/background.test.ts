@@ -2699,6 +2699,33 @@ describe('IndieGala claim records', () => {
     expect(await getStorageItem('indieGalaLoggedIn')).toBe(false);
   });
 
+  // 401/403 from the freebie page's own request is as definitive as the "login" body.
+  it('records the account signed out for "unauthorized" too, and clears its attempts', async () => {
+    await setStorageItem('indieGalaLoggedIn', true);
+    await setStorageItem('indieGalaClaimAttempts', { [LEAPER]: new Date().toISOString() });
+    const runner = Object.create(background);
+
+    await reportOutcome(runner, 'unauthorized');
+
+    expect(await getStorageItem('indieGalaLoggedIn')).toBe(false);
+    expect(await getStorageItem('indieGalaClaimAttempts')).toEqual({});
+  });
+
+  it('records a claim-stage health problem for a failed or unreadable claim, and clears it on a later claim', async () => {
+    const runner = Object.create(background);
+    const claimHealth = () => getStorageItem<PlatformHealth>(healthKey(Platforms.IndieGala, 'claim'));
+
+    await reportOutcome(runner, 'failed');
+    expect(activeProblem(await claimHealth())?.problem).toBe('network');
+
+    await reportOutcome(runner, 'unreadable');
+    expect(activeProblem(await claimHealth())?.problem).toBe('changed');
+
+    await reportOutcome(runner, 'claimed');
+    expect(activeProblem(await claimHealth())).toBeNull();
+    expect((await claimHealth())?.lastOkAt).toBeTruthy();
+  });
+
   it('logs each claim tab\'s outcome for problem reports', async () => {
     const runner = Object.create(background);
 
@@ -3649,12 +3676,39 @@ describe('adding a free Steam game', () => {
     return runner;
   }
 
-  it("answers what the page's request got", async () => {
+  it("answers what the page's request got, and checks the library to verify it", async () => {
     vi.spyOn(fakeBrowser.scripting, 'executeScript').mockResolvedValue([{ result: 'sent' }] as never);
-    const fetchMock = stubOwnership();
+    const fetchMock = stubOwnership([5711280]);
 
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('sent');
-    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({
+      outcome: 'sent',
+      verification: { result: 'verified', method: 'steam-library' },
+    });
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
+  // Without the session Steam's ownership lookup answers with empty lists, and an unreadable
+  // answer proves nothing: neither may mark a claim verified.
+  it('marks a sent claim unverified when the library is empty', async () => {
+    vi.spyOn(fakeBrowser.scripting, 'executeScript').mockResolvedValue([{ result: 'sent' }] as never);
+    const fetchMock = stubOwnership([], []);
+
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({
+      outcome: 'sent',
+      verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed' },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks a sent claim unverified when the library cannot be read', async () => {
+    vi.spyOn(fakeBrowser.scripting, 'executeScript').mockResolvedValue([{ result: 'sent' }] as never);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"unexpected": true}', { status: 200 })));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({
+      outcome: 'sent',
+      verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed' },
+    });
   });
 
   // #404, #423, #427: the page was gone before Steam answered, and the game was in the library after all.
@@ -3662,7 +3716,10 @@ describe('adding a free Steam game', () => {
     vi.spyOn(fakeBrowser.scripting, 'executeScript').mockRejectedValue(new Error('Frame with ID 0 was removed.'));
     stubOwnership([5711280]);
 
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('sent');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({
+      outcome: 'sent',
+      verification: { result: 'verified', method: 'steam-library' },
+    });
     expect((await readActivityLog()).map((entry) => entry.text)).toContain(
       "Steam claim store.steampowered.com/app/5711280/Vampire_Party/: Add to Account failed, but the game is in the library",
     );
@@ -3672,7 +3729,10 @@ describe('adding a free Steam game', () => {
     vi.spyOn(fakeBrowser.scripting, 'executeScript').mockResolvedValue([{ result: 'failed' }] as never);
     const fetchMock = stubOwnership([], [5711280]);
 
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('sent');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({
+      outcome: 'sent',
+      verification: { result: 'verified', method: 'steam-library' },
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -3680,7 +3740,7 @@ describe('adding a free Steam game', () => {
     vi.spyOn(fakeBrowser.scripting, 'executeScript').mockRejectedValue(new Error('Frame with ID 0 was removed.'));
     stubOwnership([], []);
 
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('failed');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({ outcome: 'failed' });
   });
 
   it('answers "failed" when the library cannot be read', async () => {
@@ -3688,7 +3748,7 @@ describe('adding a free Steam game', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{"unexpected": true}', { status: 200 })));
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('failed');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({ outcome: 'failed' });
   });
 
   it('leaves "no-form" and "signed-out" as they are', async () => {
@@ -3696,15 +3756,15 @@ describe('adding a free Steam game', () => {
     const fetchMock = stubOwnership([5711280], [5711280]);
 
     executeScript.mockResolvedValueOnce([{ result: 'no-form' }] as never);
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('no-form');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({ outcome: 'no-form' });
     executeScript.mockResolvedValueOnce([{ result: 'signed-out' }] as never);
-    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toBe('signed-out');
+    await expect(runnerWithoutWaits().steamAddFreeLicense(7, 2031830, page)).resolves.toEqual({ outcome: 'signed-out' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("passes the claim tab's address from the message", async () => {
     const runner = runnerWithoutWaits();
-    runner.steamAddFreeLicense = vi.fn(async () => 'sent');
+    runner.steamAddFreeLicense = vi.fn(async () => ({ outcome: 'sent' }));
 
     await runner.handleMessage(
       { target: 'background', action: 'steamAddFreeLicense', data: { subId: 2031830 } },

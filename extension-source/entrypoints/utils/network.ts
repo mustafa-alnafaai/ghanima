@@ -4,6 +4,10 @@ import type { HealthDetailKey } from "@/entrypoints/utils/health.ts";
 // Kept short in total: a check can run right after browser start, before the network is up,
 // and an MV3 service worker is shut down after ~30 s without extension activity.
 export const RETRY_DELAYS_MS = [2_000, 5_000, 10_000];
+// Spread each wait by ±20 %, so retries of many checks don't arrive at the store together.
+export const RETRY_JITTER_RATIO = 0.2;
+// A store's Retry-After is honoured, but a long one must not outlast the worker or the caller's time limit.
+export const MAX_RETRY_AFTER_MS = 120_000;
 const PROXY_LOGIN_REQUIRED = 407;
 
 // No answer even after the retries. Kept apart from a store's real answer so the health
@@ -55,6 +59,23 @@ function isRetryableStatus(status: number): boolean {
     return status === 429 || status >= 500;
 }
 
+// Retry-After is either seconds or an HTTP-date. Only 429 and 503 carry a meaningful one here;
+// a missing, malformed or non-retryable answer gives null.
+function retryAfterMs(response: Response, now: number): number | null {
+    if (response.status !== 429 && response.status !== 503) return null;
+    const header = response.headers.get("Retry-After")?.trim();
+    if (!header) return null;
+    if (/^\d+$/.test(header)) return Math.min(Number(header) * 1000, MAX_RETRY_AFTER_MS);
+    const at = Date.parse(header);
+    if (Number.isNaN(at)) return null;
+    return Math.min(Math.max(0, at - now), MAX_RETRY_AFTER_MS);
+}
+
+function jitteredDelay(ms: number): number {
+    const spread = ms * RETRY_JITTER_RATIO;
+    return Math.round(ms - spread + Math.random() * spread * 2);
+}
+
 // Matches fetch's signature, so it can stand in wherever a `fetchImpl` is accepted.
 export async function fetchWithRetry(
     input: RequestInfo | URL,
@@ -66,19 +87,21 @@ export async function fetchWithRetry(
     // about why the retries were needed.
     let lastFailure: string | null = null;
     for (let attempt = 0; ; attempt++) {
+        let serverDelay: number | null = null;
         try {
             const response = await fetch(input, init);
             if (!isRetryableStatus(response.status) || attempt >= delays.length) return response;
             // Unread, it would hold its connection until garbage collection.
             await response.body?.cancel().catch(() => undefined);
             lastFailure = `${describeUrl(input)} answered ${response.status}`;
+            serverDelay = retryAfterMs(response, Date.now());
         } catch (error: unknown) {
             // Retrying with the same, already aborted signal would only fail again.
             if (init?.signal?.aborted) throw stoppedByCaller(error, lastFailure);
             if (attempt >= delays.length) throw new NetworkError(messageOf(error), { cause: error });
             lastFailure = messageOf(error);
         }
-        await waitFn(delays[attempt]);
+        await waitFn(serverDelay ?? jitteredDelay(delays[attempt]));
         if (init?.signal?.aborted) throw stoppedByCaller(init.signal.reason, lastFailure);
     }
 }

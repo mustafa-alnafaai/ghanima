@@ -45,6 +45,12 @@ export type GiveawayLookup = {
 
 export type ClaimOutcome = "claimed" | "already-claimed" | "unauthorized" | "failed";
 
+// Whether /giveaway/status says this account has the running giveaway. "signed-out" is only
+// definitive from a gog.com page; the worker's request may simply have lacked the session.
+export type GiveawayClaimStatus = "claimed" | "not-claimed" | "signed-out" | "unknown";
+export const GOG_CLAIM_VERIFY_ATTEMPTS = 3;
+export const GOG_CLAIM_VERIFY_DELAY_MS = 2_000;
+
 function asRecord(value: unknown): Record<string, unknown> | null {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     return value as Record<string, unknown>;
@@ -186,6 +192,39 @@ export async function readGogSession(fetchImpl: typeof fetch = fetch): Promise<L
     } catch {
         return null;
     }
+}
+
+// Never throws: only a 200 with a boolean isClaimed settles it; 401/403 is the session and anything
+// else (a server error, a missing field, a dropped request) is "unknown", never "not-claimed".
+export async function readGiveawayClaimed(fetchImpl: typeof fetch = fetch): Promise<GiveawayClaimStatus> {
+    try {
+        const response = await fetchImpl(GOG_STATUS_URL, JSON_REQUEST);
+        if (response.status === 401 || response.status === 403) return "signed-out";
+        if (!response.ok) return "unknown";
+        const isClaimed = asRecord(parseJsonBody(await response.text()))?.isClaimed;
+        if (isClaimed === true) return "claimed";
+        if (isClaimed === false) return "not-claimed";
+        return "unknown";
+    } catch {
+        return "unknown";
+    }
+}
+
+// The status can lag the claim just accepted: check at once, then again a couple of times, a couple
+// of seconds apart. Adding at most (attempts - 1) * delayMs (4 s by default) after a claim.
+export async function waitForGiveawayClaimed(
+    fetchImpl: typeof fetch = fetch,
+    waitFn: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    attempts: number = GOG_CLAIM_VERIFY_ATTEMPTS,
+    delayMs: number = GOG_CLAIM_VERIFY_DELAY_MS
+): Promise<GiveawayClaimStatus> {
+    let status: GiveawayClaimStatus = "unknown";
+    for (let attempt = 0; attempt < Math.max(1, attempts); attempt++) {
+        if (attempt > 0) await waitFn(delayMs);
+        status = await readGiveawayClaimed(fetchImpl);
+        if (status === "claimed" || status === "signed-out") return status;
+    }
+    return status;
 }
 
 // GET: GOG's CSRF guard answers a token-less POST with 403 before auth. Never throws: a failed

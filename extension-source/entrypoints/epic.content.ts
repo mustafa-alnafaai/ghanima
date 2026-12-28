@@ -5,7 +5,7 @@ import {FreeGame} from "@/entrypoints/types/freeGame.ts";
 import { oncePerPageRun } from "@/entrypoints/utils/oncePerPageRun";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
-import {detectAndRecordLoginState} from "@/entrypoints/utils/loginState.ts";
+import {detectAndRecordLoginState, readEpicLoginState} from "@/entrypoints/utils/loginState.ts";
 import {isEpicIosGiveaway} from "@/entrypoints/utils/epicGames.ts";
 import {HealthDetailKey, HealthProblem} from "@/entrypoints/utils/health.ts";
 import {CaptchaNotice, showCaptchaNotice} from "@/entrypoints/utils/captchaNotice.ts";
@@ -32,6 +32,8 @@ import {
 } from "@/entrypoints/utils/epicCheckoutTrace.ts";
 import {describeError} from "@/entrypoints/utils/diagnosticText.ts";
 import {
+    epicOwnedVerification,
+    epicPurchaseVerification,
     EpicPurchaseEnd,
     finishEpicClaim,
     orderAfterClick,
@@ -200,6 +202,10 @@ export default defineContentScript({
             }
             if (page.kind === 'owned') {
                 console.log('[claimer] Already in library');
+                // The page's own "In Library" is evidence only from a page that proves a signed-in account;
+                // an unreadable header (or one still hydrating) leaves the record unverified.
+                const verification = epicOwnedVerification(readEpicLoginState(document) === true);
+                await reportClaimConfirmed({platform: Platforms.Epic, verification});
                 await markClaimed();
                 await reportHealth(undefined, undefined, withReloadNote('') || undefined);
                 await closeCurrentTab();
@@ -243,8 +249,8 @@ export default defineContentScript({
             }
             isClaimOver = true;
             await finishEpicClaim(purchase, isCaptchaUp(), {
-                recordClaimed: async () => {
-                    await reportClaimConfirmed({platform: Platforms.Epic});
+                recordClaimed: async (evidence) => {
+                    await reportClaimConfirmed({platform: Platforms.Epic, verification: epicPurchaseVerification(evidence)});
                     await markClaimed();
                     await reportHealth(undefined, undefined, describeCheckout());
                     console.log('[claimer] Claim completed');
@@ -666,7 +672,7 @@ export default defineContentScript({
                 if (done) {
                     traceStep(done);
                     reportOrderPlaced();
-                    return { kind: 'done' };
+                    return { kind: 'done', evidence: done };
                 }
 
                 // Click nothing under a captcha. Once it's gone Epic may move on by itself or want the
@@ -727,7 +733,7 @@ export default defineContentScript({
             if (doneLate) {
                 traceStep(doneLate);
                 reportOrderPlaced();
-                return { kind: 'done' };
+                return { kind: 'done', evidence: doneLate };
             }
             const end = purchaseEndAtDeadline(lastOrderReading, hasCheckoutDrawn,
                 { orderClicked: isOrderFree, captchaPending: isCaptchaPending });

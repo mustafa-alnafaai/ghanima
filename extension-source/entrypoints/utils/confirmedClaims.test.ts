@@ -91,6 +91,29 @@ describe('recordConfirmedClaim', () => {
       { title: 'Horn', platform: Platforms.PrimeGaming, store: 'GOG', claimedAt: NOW.toISOString() },
     ]);
   });
+
+  it("stores the verification its tab reported, timestamped at the claim's record", async () => {
+    const party = { title: 'Vampire Party', platform: Platforms.Steam, link: 'https://store.steampowered.com/app/5711280/Vampire_Party/', img: 'https://cdn.example/party.jpg' };
+    await setStorageItem('steamGames', [party]);
+
+    await recordConfirmedClaim(
+      { platform: Platforms.Steam, verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed' } },
+      'https://store.steampowered.com/app/5711280/Vampire_Party/',
+      NOW,
+    );
+
+    expect(await getStorageItem(CLAIM_HISTORY_KEY)).toEqual([{
+      ...party,
+      claimedAt: NOW.toISOString(),
+      verification: { result: 'unverified', method: 'steam-library', note: 'library not confirmed', checkedAt: NOW.toISOString() },
+    }]);
+  });
+
+  it('leaves verification off when the tab reported none', async () => {
+    await recordConfirmedClaim({ platform: Platforms.Epic, title: 'Horn' }, undefined, NOW);
+
+    expect((await getStorageItem<Record<string, unknown>[]>(CLAIM_HISTORY_KEY))?.[0]).not.toHaveProperty('verification');
+  });
 });
 
 describe('startClaimHistory', () => {

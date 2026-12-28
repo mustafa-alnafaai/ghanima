@@ -5,7 +5,7 @@ import {FreeGamesResponse} from "@/entrypoints/types/freeGamesResponse.ts";
 import {Platforms} from "@/entrypoints/enums/platforms.ts";
 import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessaging.ts";
 import {recordLoginState} from "@/entrypoints/utils/loginState.ts";
-import {claimGiveaway, fetchGiveaway, fetchOwnedGameIds, hasRedeemSuccessScreen, readGogSession, storeGogGiveaway, waitForRedeemConfirmation} from "@/entrypoints/utils/gogGiveaway.ts";
+import {claimGiveaway, fetchGiveaway, fetchOwnedGameIds, hasRedeemSuccessScreen, readGogSession, storeGogGiveaway, waitForGiveawayClaimed, waitForRedeemConfirmation} from "@/entrypoints/utils/gogGiveaway.ts";
 import {extractRedeemCodeParam, extractRedeemTitleParam, findButtonByAnyText, setControlledInputValue, submitRedeemCode} from "@/entrypoints/utils/redeemCode.ts";
 import {recordRedeemFallback, removePendingRedemption} from "@/entrypoints/utils/pendingRedemptions.ts";
 import {realClick, wait, waitForElement, waitForPageLoad} from "@/entrypoints/utils/helpers.ts";
@@ -153,7 +153,20 @@ export default defineContentScript({
 
             await recordLoginState(Platforms.GOG, true);
             // "already-claimed" is not a new game, so it doesn't raise the counter.
-            if (outcome === "claimed") await reportClaimConfirmed({platform: Platforms.GOG});
+            if (outcome === "claimed") {
+                // The store accepted the claim; /giveaway/status now has to show it for the history to
+                // call it verified. A signed-out answer here is definitive (this runs on gog.com).
+                const status = await waitForGiveawayClaimed();
+                if (status === "signed-out") await recordLoginState(Platforms.GOG, false);
+                await reportClaimConfirmed({
+                    platform: Platforms.GOG,
+                    verification: {
+                        result: status === "claimed" ? "verified" : "unverified",
+                        method: "gog-status",
+                        ...(status === "claimed" ? {} : {note: status}),
+                    },
+                });
+            }
             await closeCurrentTab();
         }
     },

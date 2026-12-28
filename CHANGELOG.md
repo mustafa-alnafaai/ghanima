@@ -1,5 +1,108 @@
 # سجل التغييرات — Ghanima Changelog
 
+## 2.3.0 — 2026-12-28 (Mustafa S.AL-Nafaai)
+
+### English
+
+**Phase 1 — Reliability.** Every claim is now tracked, checked and de-duplicated instead of being
+assumed successful after a click.
+
+- **Claim ledger and verification.** `library.json` (now schema 2, migrated additively, no data
+  removed) keeps a claim record per game with state `pending`, `claimed`, `verified`, `unverified`,
+  `failed`, `needs_login` or `manual`, plus attempts, consecutive failures, verification
+  `{result, method, checked_at, note}`, last error and `next_retry_at`. A `verified` claim is sticky
+  and can never be downgraded; older claimed offers and manual marks are stored as `unverified`
+  (never presented as verified).
+- **Engine verification receipts.** New claims carry a verification block in `claimHistory`:
+  Steam rechecks owned apps (`steam-library`), GOG re-reads `/giveaway/status` after claiming
+  (`gog-status`), Epic records the store-page confirmation evidence (`epic-confirmation` — the page
+  confirmed the claim, not an independent library lookup), IndieGala records the store API
+  acknowledgement (`indiegala-api`). Unknown/empty evidence is `unverified`.
+- **Idempotent claim APIs.** New token-protected endpoints `POST /api/claims/attempt`,
+  `/api/claims/result`, `/api/claims/verify` and `/api/claims/import`. Attempts are idempotent on
+  `attempt_id`; terminal claims cannot be claimed again; an in-flight attempt is not counted twice;
+  stale results and `verified` downgrades are rejected. `GET /api/state` now exposes `claims`,
+  `events` and `event_seq` (plus `claim` on each offer).
+- **Duplicate-claim prevention.** The engine's claim history is imported and matched to offers by
+  normalized store page, then platform + title, de-duplicated, with unmatched history kept as
+  `engine:<platform>:<hash>` entries. Engine list `claimed` marks cannot clear a terminal claim.
+- **Smart retry/backoff.** Python fetchers retry only transient failures (429/5xx, timeouts,
+  connection errors, truncated JSON) with capped exponential backoff and jitter, honour `Retry-After`
+  (seconds or HTTP-date), and record `attempts`, `retries`, `http_status`, `error_code` and
+  `retry_after_s`. Epic and Steam have separate policies. `source_status` gains
+  `consecutive_failures`, `total_failures`, `last_failure_at`, `next_retry_at` and the retry fields.
+  Failed claims wait for a growing per-store backoff; `needs_login` can be retried immediately
+  after sign-in. The extension's `fetchWithRetry` now honours `Retry-After` and adds jitter.
+- **Session-expiry handling.** IndieGala `unauthorized`/401/403 now records `indieGalaLoggedIn =
+  false` and claim-stage health failures instead of being reported as a generic failure; the
+  dashboard shows a `needs sign-in` claim with a sign-in button. Unknown login state stays unknown.
+- **Store Health Monitor and Activity & History.** New Activity & History view (Arabic RTL and
+  English LTR) with a per-store health card (Epic, Steam, GOG, IndieGala): connected/error, last
+  check, last success, response time, consecutive/total failures, attempts/retries, localized error
+  and next retry, alongside engine sign-in and check/claim problems. It also lists all claims
+  (state chip, attempts, verification method/time/note, localized failure reason, retry countdown,
+  retry/sign-in actions), an event timeline (newest first) and summary counters.
+- **Per-game operation log.** Append-only, sequence-numbered `events` (latest 500) record claim
+  requests, results, verifications, imports and manual marks. Strings are truncated and rendered as
+  text.
+- **Tests.** `tests/test_phase1.py` adds 37 tests for the ledger, idempotency, store adapters, retries,
+  health counters, imports, retry/backoff parsing and the new HTTP endpoints; the Playwright UI test
+  covers the Activity view in both languages (220 checks). Python suite: 69 tests.
+- **Version 2.3.0** in `ghanima/__init__.py`, `version_info.txt`, `web/app.js`, `release.ps1`,
+  READMEs and this changelog; release asset `Ghanima-2.3.0-win64.zip`.
+- **Still unchanged on purpose:** no AI, no cloud account, no Electron, no plugin downloads; data
+  stays local JSON. SignPath signing is still pending the owner's application; 2.3.0 is unsigned
+  until then.
+
+### العربية
+
+**المرحلة الأولى — الموثوقية.** كل استلام صار متتبَّعاً ومُتحقَّقاً منه ومحمياً من التكرار، بدل
+افتراض النجاح بمجرد الضغط.
+
+- **سجل الاستلام والتحقق:** `library.json` (الآن schema 2، ترقية إضافية بدون حذف بيانات) يحفظ لكل
+  لعبة سجلاً بحالة `pending` أو `claimed` أو `verified` أو `unverified` أو `failed` أو
+  `needs_login` أو `manual`، مع المحاولات والإخفاقات المتتالية وبيانات التحقق
+  `{result, method, checked_at, note}` وآخر خطأ و`next_retry_at`. حالة `verified` ثابتة ولا تُنزل
+  أبداً؛ الاستلامات القديمة والتحديد اليدوي تُخزَّن `unverified` (ولا تظهر كمؤكدة).
+- **إيصالات تحقق من المحرك:** الاستلامات الجديدة تحمل كتلة تحقق في `claimHistory`: Steam يعيد فحص
+  الألعاب المملوكة (`steam-library`)، GOG يعيد قراءة `/giveaway/status` بعد الاستلام
+  (`gog-status`)، Epic يسجّل دليل تأكيد صفحة المتجر (`epic-confirmation` — الصفحة أكّدت الاستلام،
+  وليس فحصاً مستقلاً للمكتبة)، وIndieGala يسجّل إقرار واجهة المتجر (`indiegala-api`). الدليل
+  المجهول أو الفارغ = `unverified`.
+- **واجهات استلام قابلة للتكرار بأمان:** مسارات جديدة محمية بالتوكن: `POST /api/claims/attempt`
+  و`/api/claims/result` و`/api/claims/verify` و`/api/claims/import`. المحاولة لا تُحسب مرتين بنفس
+  `attempt_id`؛ الحالات النهائية ما تنستلم مرة ثانية؛ المحاولة الجارية ما تنحسب مرتين؛ النتائج
+  القديمة وتنزيل `verified` مرفوضة. `GET /api/state` صار يعرض `claims` و`events` و`event_seq`
+  (و`claim` مع كل عرض).
+- **منع الاستلام المكرر:** سجل استلامات المحرك يُستورد ويُطابق مع العروض حسب صفحة المتجر المطبّعة
+  ثم المنصة والاسم، ويُزال المكرر، والسجلات غير المطابقة تُحفظ بصيغة `engine:<platform>:<hash>`.
+  علامة `claimed` القادمة من قائمة المحرك ما تقدر تمسح استلاماً نهائياً.
+- **إعادة محاولة ذكية وتراجع:** جامع البيانات في بايثون يعيد المحاولة فقط عند الأخطاء المؤقتة
+  (429/5xx، المهلة، انقطاع الاتصال، JSON مقطوع) بتراجع أُسّي محدود مع تشتيت، ويحترم `Retry-After`
+  (ثوانٍ أو تاريخ HTTP)، ويسجّل `attempts` و`retries` و`http_status` و`error_code` و
+  `retry_after_s`. لـEpic وSteam سياستان مختلفتان. `source_status` صار يحتوي
+  `consecutive_failures` و`total_failures` و`last_failure_at` و`next_retry_at` وحقول الإعادة.
+  الاستلام الفاشل ينتظر تراجعاً متزايداً حسب المتجر، و`needs_login` يُعاد فوراً بعد تسجيل الدخول.
+  `fetchWithRetry` في الإضافة صار يحترم `Retry-After` ويضيف تشتيتاً.
+- **معالجة انتهاء الجلسة:** رد IndieGala `unauthorized`/401/403 صار يسجّل
+  `indieGalaLoggedIn = false` وفشل صحة مرحلة الاستلام بدل فشل عام؛ واللوحة تعرض استلاماً بحالة
+  «يحتاج تسجيل دخول» مع زر تسجيل الدخول. حالة الدخول المجهولة تبقى مجهولة.
+- **مراقب صحة المتاجر وصفحة النشاط والسجل:** صفحة جديدة (عربي RTL وإنجليزي LTR) فيها بطاقة صحة
+  لكل متجر (Epic وSteam وGOG وIndieGala): متصل/خطأ، آخر فحص، آخر نجاح، مدة الاستجابة، الإخفاقات
+  المتتالية/الإجمالية، المحاولات وإعاداتها، الخطأ المترجم وموعد إعادة المحاولة، مع حالة تسجيل
+  الدخول ومشاكل الفحص/الاستلام في المحرك. وتعرض أيضاً كل الاستلامات (شريحة الحالة، المحاولات،
+  طريقة التحقق/وقته/ملاحظته، سبب الفشل المترجم، عدّاد الإعادة، أزرار الإعادة/تسجيل الدخول)،
+  وخطاً زمنياً للأحداث (الأحدث أولاً) وعدّادات ملخصة.
+- **سجل عمليات لكل لعبة:** `events` مُلحقة فقط ومرقّمة تسلسلياً (آخر 500) تسجّل الطلبات والنتائج
+  والتحقق والاستيراد والتحديد اليدوي. النصوص تُقصّ وتُعرض كنص.
+- **الاختبارات:** `tests/test_phase1.py` يضيف 37 اختباراً للسجل والتكرار الذكي والتراجع وعدّادات
+  الصحة والاستيراد ومهايئات المتاجر وتحليل `Retry-After` والواجهات الجديدة؛ واختبار Playwright
+  يغطي صفحة النشاط باللغتين (220 فحصاً). مجموع اختبارات بايثون: 69.
+- **الإصدار 2.3.0** في `ghanima/__init__.py` و`version_info.txt` و`web/app.js` و`release.ps1`
+  والـ READMEs وهذا السجل؛ واسم الحزمة `Ghanima-2.3.0-win64.zip`.
+- **بدون تغيير مقصود:** لا AI، لا حساب سحابي، لا Electron، ولا تنزيل إضافات؛ البيانات تبقى JSON
+  محلية. توقيع SignPath لسه ينتظر تقديم المالك؛ إصدار 2.3.0 غير موقّع لحينها.
+
 ## 2.2.1 — 2026-12-28 (Mustafa S.AL-Nafaai)
 
 ### English

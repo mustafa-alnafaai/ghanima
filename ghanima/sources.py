@@ -9,9 +9,12 @@ returned. Permanently free titles and ordinary discounts are ignored.
 from __future__ import annotations
 
 import concurrent.futures
+import email.utils
 import html
 import json
 import logging
+import math
+import random
 import re
 import socket
 import time
@@ -22,6 +25,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .util import ensure_utc, iso_z, parse_utc
+from .adapters import scan_adapters
 
 LOGGER = logging.getLogger(__name__)
 
@@ -35,6 +39,15 @@ STEAM_BASE = "https://store.steampowered.com"
 EPIC_FREE_PAGE = "https://store.epicgames.com/ar/free-games"
 
 SOURCE_LABELS = {"epic": "Epic Games", "steam": "Steam"}
+
+# Per-store retry policies for the Python fetchers. Epic's backend is slower
+# and rate-limits harder; Steam's search is cheaper. Retries only apply to
+# transient failures (429/5xx, timeouts, connection errors, truncated JSON).
+_EPIC_POLICY = {"retries": 2, "base_s": 1.0, "max_s": 12.0, "jitter": 0.35}
+_STEAM_SEARCH_POLICY = {"retries": 2, "base_s": 0.8, "max_s": 8.0, "jitter": 0.35}
+_DEFAULT_RETRY_POLICY = {"retries": 1, "base_s": 0.8, "max_s": 6.0, "jitter": 0.35}
+_TRANSIENT_HTTP_CODES = (429, 500, 502, 503, 504)
+_RETRY_AFTER_CAP_S = 120.0
 
 TYPE_LABELS = {
     "game": "لعبة",
@@ -70,6 +83,90 @@ class SourceError(RuntimeError):
     """A store could not be read or returned unusable data."""
 
 
+def _new_stats() -> dict[str, Any]:
+    return {
+        "attempts": 0,
+        "retries": 0,
+        "http_status": None,
+        "error_code": None,
+        "retry_after_s": None,
+    }
+
+
+def _parse_retry_after(value: Any) -> float | None:
+    """Seconds requested by a Retry-After header (delta-seconds or HTTP-date)."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return max(0.0, min(float(text), _RETRY_AFTER_CAP_S))
+    except ValueError:
+        pass
+    try:
+        parsed = email.utils.parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return None
+    if parsed is None:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    delay = (parsed - datetime.now(timezone.utc)).total_seconds()
+    return max(0.0, min(delay, _RETRY_AFTER_CAP_S))
+
+
+def _retry_delay(policy: dict[str, Any], attempt: int, retry_after: float | None) -> float:
+    """Capped exponential backoff with jitter, honoring Retry-After when longer."""
+    base = float(policy.get("base_s") or 0.8)
+    cap = float(policy.get("max_s") or 6.0)
+    if retry_after is not None:
+        delay = max(retry_after, base)
+    else:
+        delay = min(cap, base * (2 ** attempt))
+    jitter = float(policy.get("jitter") or 0.0)
+    if jitter > 0:
+        delay += random.uniform(0.0, jitter * delay)
+    return round(max(0.0, delay), 3)
+
+
+def _error_code_for(exc: BaseException) -> str:
+    if isinstance(exc, urllib.error.HTTPError):
+        if exc.code == 429:
+            return "rate_limited"
+        return "http_client" if 400 <= exc.code < 500 else "http_server"
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "timeout"
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, (TimeoutError, socket.timeout)):
+            return "timeout"
+        return "network"
+    if isinstance(exc, json.JSONDecodeError):
+        return "invalid_response"
+    if isinstance(exc, SourceError):
+        return "invalid_response"
+    return "unknown_error"
+
+
+def _stats_fields(stats: dict[str, Any], exc: BaseException | None = None) -> dict[str, Any]:
+    """Structured retry/health fields attached to every fetch result."""
+    http_status = stats.get("http_status")
+    error_code = stats.get("error_code")
+    if exc is not None:
+        if http_status is None and isinstance(exc, urllib.error.HTTPError):
+            http_status = int(exc.code)
+        if not error_code:
+            error_code = _error_code_for(exc)
+    return {
+        "attempts": max(1, int(stats.get("attempts") or 0)) if exc is None else int(stats.get("attempts") or 1),
+        "retries": int(stats.get("retries") or 0),
+        "error_code": None if exc is None else (error_code or "unknown_error"),
+        "http_status": http_status,
+        "retry_after_s": None if exc is None else stats.get("retry_after_s"),
+    }
+
+
 def _friendly_error(exc: BaseException) -> str:
     if isinstance(exc, urllib.error.HTTPError):
         if exc.code == 429:
@@ -87,9 +184,35 @@ def _friendly_error(exc: BaseException) -> str:
     return "تعذر قراءة بيانات المتجر"
 
 
-def _get_json(url: str, timeout: float = 15, retries: int = 1) -> Any:
+def _get_json(
+    url: str,
+    timeout: float = 15,
+    retries: int | None = None,
+    *,
+    stats: dict[str, Any] | None = None,
+    policy: dict[str, Any] | None = None,
+    sleep: Any = None,
+) -> Any:
+    """GET JSON with transient-only retries, Retry-After and jittered backoff.
+
+    ``stats`` (if given) is filled in place with attempts, retries, the last
+    HTTP status, an error code and any Retry-After value so the caller can
+    expose real health data instead of guessing.
+    """
+    active = dict(_DEFAULT_RETRY_POLICY)
+    if policy:
+        active.update(policy)
+    max_retries = active["retries"] if retries is None else max(0, int(retries))
+    tracker = stats if stats is not None else {}
+    pause = sleep or time.sleep
     last_exc: BaseException | None = None
-    for attempt in range(retries + 1):
+
+    def note_retry(attempt: int, retry_after: float | None) -> None:
+        tracker["retries"] = int(tracker.get("retries") or 0) + 1
+        pause(_retry_delay(active, attempt, retry_after))
+
+    for attempt in range(max_retries + 1):
+        tracker["attempts"] = int(tracker.get("attempts") or 0) + 1
         try:
             request = urllib.request.Request(url, headers=_HEADERS)
             with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -98,16 +221,41 @@ def _get_json(url: str, timeout: float = 15, retries: int = 1) -> Any:
             return json.loads(raw.decode(charset, errors="replace"))
         except urllib.error.HTTPError as exc:
             last_exc = exc
-            if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(0.8 * (attempt + 1))
+            tracker["http_status"] = int(exc.code)
+            retry_after = _parse_retry_after(
+                exc.headers.get("Retry-After") if exc.headers else None
+            )
+            tracker["retry_after_s"] = (
+                int(math.ceil(retry_after)) if retry_after is not None else None
+            )
+            if exc.code in _TRANSIENT_HTTP_CODES:
+                tracker["error_code"] = "rate_limited" if exc.code == 429 else "http_server"
+            else:
+                tracker["error_code"] = "http_client" if 400 <= exc.code < 500 else "http_server"
+            if exc.code in _TRANSIENT_HTTP_CODES and attempt < max_retries:
+                note_retry(attempt, retry_after)
                 continue
             raise
         except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as exc:
             last_exc = exc
-            if attempt < retries:
-                time.sleep(0.8 * (attempt + 1))
+            reason = getattr(exc, "reason", None)
+            tracker["error_code"] = (
+                "timeout"
+                if isinstance(exc, (TimeoutError, socket.timeout))
+                or isinstance(reason, (TimeoutError, socket.timeout))
+                else "network"
+            )
+            if attempt < max_retries:
+                note_retry(attempt, None)
                 continue
             raise
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            last_exc = exc
+            tracker["error_code"] = "invalid_response"
+            if attempt < max_retries:
+                note_retry(attempt, None)
+                continue
+            raise SourceError("استجابة المتجر غير صالحة") from exc
     if last_exc is not None:
         raise last_exc
     raise SourceError("تعذر الاتصال بالمتجر")
@@ -320,8 +468,9 @@ def fetch_epic(now: datetime | None = None, timeout: float = 15) -> dict[str, An
     started = time.perf_counter()
     current = ensure_utc(now)
     fetched_at = iso_z(current)
+    stats = _new_stats()
     try:
-        payload = _get_json(EPIC_API, timeout=timeout)
+        payload = _get_json(EPIC_API, timeout=timeout, stats=stats, policy=_EPIC_POLICY)
         elements = (
             ((payload.get("data") or {}).get("Catalog") or {})
             .get("searchStore", {})
@@ -386,6 +535,7 @@ def fetch_epic(now: datetime | None = None, timeout: float = 15) -> dict[str, An
             "upcoming": upcoming_offers,
             "count": len(offers),
             "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            **_stats_fields(stats),
         }
     except Exception as exc:  # one store must never break the whole scan
         LOGGER.warning("Epic fetch failed: %s", exc, exc_info=True)
@@ -397,6 +547,7 @@ def fetch_epic(now: datetime | None = None, timeout: float = 15) -> dict[str, An
             "upcoming": [],
             "count": 0,
             "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            **_stats_fields(stats, exc),
         }
 
 
@@ -532,7 +683,7 @@ def _steam_record(row: dict[str, Any], details: dict[str, Any], fetched_at: str)
     }
 
 
-def _search_steam_rows(timeout: float) -> list[dict[str, Any]]:
+def _search_steam_rows(timeout: float, stats: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     time_remaining = max(4.0, timeout)
@@ -550,7 +701,12 @@ def _search_steam_rows(timeout: float) -> list[dict[str, Any]]:
                 "json": 1,
             }
         )
-        payload = _get_json(f"{STEAM_SEARCH}?{query}", timeout=time_remaining)
+        payload = _get_json(
+            f"{STEAM_SEARCH}?{query}",
+            timeout=time_remaining,
+            stats=stats,
+            policy=_STEAM_SEARCH_POLICY,
+        )
         if not isinstance(payload, dict) or not payload.get("success"):
             raise SourceError("استجابة Steam غير متوقعة")
         page_rows = _parse_steam_search_rows(str(payload.get("results_html") or ""))
@@ -569,8 +725,9 @@ def fetch_steam(now: datetime | None = None, timeout: float = 15) -> dict[str, A
     started = time.perf_counter()
     current = ensure_utc(now)
     fetched_at = iso_z(current)
+    stats = _new_stats()
     try:
-        rows = _search_steam_rows(timeout)
+        rows = _search_steam_rows(timeout, stats)
         details_by_appid: dict[str, dict[str, Any]] = {}
         if rows:
             detail_timeout = max(5.0, min(timeout, 10.0))
@@ -601,6 +758,7 @@ def fetch_steam(now: datetime | None = None, timeout: float = 15) -> dict[str, A
             "upcoming": [],
             "count": len(offers),
             "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            **_stats_fields(stats),
         }
     except Exception as exc:
         LOGGER.warning("Steam fetch failed: %s", exc, exc_info=True)
@@ -612,6 +770,7 @@ def fetch_steam(now: datetime | None = None, timeout: float = 15) -> dict[str, A
             "upcoming": [],
             "count": 0,
             "elapsed_ms": int((time.perf_counter() - started) * 1000),
+            **_stats_fields(stats, exc),
         }
 
 
@@ -621,12 +780,13 @@ def fetch_all(now: datetime | None = None, timeout: float = 15) -> dict[str, Any
     current = ensure_utc(now)
     fetched_at = iso_z(current)
     results: list[dict[str, Any]] = []
+    store_adapters = scan_adapters()
     with concurrent.futures.ThreadPoolExecutor(
-        max_workers=2, thread_name_prefix="ghanima-source"
+        max_workers=max(1, len(store_adapters)), thread_name_prefix="ghanima-source"
     ) as pool:
         future_map = {
-            pool.submit(fetch_epic, current, timeout): "epic",
-            pool.submit(fetch_steam, current, timeout): "steam",
+            pool.submit(item.discover, current, timeout): item.info.key
+            for item in store_adapters
         }
         for future in concurrent.futures.as_completed(future_map):
             source = future_map[future]
@@ -643,9 +803,14 @@ def fetch_all(now: datetime | None = None, timeout: float = 15) -> dict[str, Any
                         "upcoming": [],
                         "count": 0,
                         "elapsed_ms": 0,
+                        "attempts": 1,
+                        "retries": 0,
+                        "error_code": "unexpected_error",
+                        "http_status": None,
+                        "retry_after_s": None,
                     }
                 )
-    order = {"epic": 0, "steam": 1}
+    order = {item.info.key: index for index, item in enumerate(store_adapters)}
     results.sort(key=lambda item: order.get(item["source"], 9))
     offers: list[dict[str, Any]] = []
     upcoming: list[dict[str, Any]] = []
@@ -658,6 +823,11 @@ def fetch_all(now: datetime | None = None, timeout: float = 15) -> dict[str, Any
             "count": int(result.get("count") or 0),
             "error": result.get("error"),
             "elapsed_ms": int(result.get("elapsed_ms") or 0),
+            "attempts": int(result.get("attempts") or 1),
+            "retries": int(result.get("retries") or 0),
+            "error_code": result.get("error_code"),
+            "http_status": result.get("http_status"),
+            "retry_after_s": result.get("retry_after_s"),
         }
     return {
         "offers": offers,

@@ -1,3 +1,5 @@
+import { ClaimVerificationEvidence, parseClaimVerification } from "@/entrypoints/utils/claimHistory.ts";
+
 // "Add to Account" submits form[name="add_to_cart_<subid>"] and navigates, so a tab closed
 // before Steam answers cancels it. Sending the form with fetch keeps the tab until Steam answers.
 
@@ -5,6 +7,13 @@
 // package, so nothing was sent. "failed": no answer, or an error status.
 export const STEAM_FREE_LICENSE_OUTCOMES = ["sent", "signed-out", "no-form", "failed"] as const;
 export type SteamFreeLicenseOutcome = (typeof STEAM_FREE_LICENSE_OUTCOMES)[number];
+
+// What the background answers: the POST's outcome, and after "sent" whether the library lookup
+// found the game (it may lack the session, so an unreadable or empty library is "unverified").
+export interface SteamFreeLicenseAnswer {
+  outcome: SteamFreeLicenseOutcome;
+  verification?: ClaimVerificationEvidence;
+}
 
 // Runs in the page's MAIN world, so the request goes out as the page's own (cookies, origin).
 // It is serialised, so it must stay self-contained (no references to module scope).
@@ -39,4 +48,12 @@ export async function addFreeLicenseInMainWorld(subId: number): Promise<SteamFre
 
 export function parseSteamFreeLicenseOutcome(value: unknown): SteamFreeLicenseOutcome {
   return STEAM_FREE_LICENSE_OUTCOMES.find((outcome) => outcome === value) ?? "failed";
+}
+
+// Older answers were the outcome string alone; both shapes are accepted.
+export function parseSteamFreeLicenseAnswer(value: unknown): SteamFreeLicenseAnswer {
+  if (typeof value !== "object" || value === null) return { outcome: parseSteamFreeLicenseOutcome(value) };
+  const raw = value as { outcome?: unknown; verification?: unknown };
+  const verification = parseClaimVerification(raw.verification);
+  return { outcome: parseSteamFreeLicenseOutcome(raw.outcome), ...(verification ? { verification } : {}) };
 }

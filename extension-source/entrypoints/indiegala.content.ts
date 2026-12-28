@@ -10,6 +10,7 @@ import {
     ClaimReport,
     extractProductId,
     fetchFreebies,
+    indieGalaClaimVerification,
 } from "@/entrypoints/utils/indieGalaGiveaway.ts";
 import { findAdultCheckConfirm, getRndInteger, realClick, wait, waitForPageLoad } from "@/entrypoints/utils/helpers.ts";
 import { runtimeContentScriptOptions } from "@/entrypoints/utils/runtimeContentScripts.ts";
@@ -88,7 +89,9 @@ export default defineContentScript({
             const outcome = await claimFreebie(productId, slug, csrfToken);
             // Reported before the counter, which can fail on its own.
             await reportClaim(outcome);
-            if (outcome === "claimed") await reportClaimConfirmed({platform: Platforms.IndieGala});
+            // "already-claimed" ("added") is confirmed by IndieGala too, with a note saying it was already owned.
+            const verification = indieGalaClaimVerification(outcome);
+            if (verification) await reportClaimConfirmed({platform: Platforms.IndieGala, verification});
         }
 
         // Without this report the background claims the freebie again. Never throws: the tab must

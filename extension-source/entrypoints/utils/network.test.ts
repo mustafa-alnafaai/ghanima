@@ -1,9 +1,16 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { assertStoreOk, fetchWithRetry, NetworkError, StoreChangedError, StoreRefusedError } from './network';
 
 describe('fetchWithRetry', () => {
+  // 0.5 leaves every delay at its base value, so the tests below stay exact.
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   function stubFetch(...outcomes: (number | Error)[]) {
@@ -70,6 +77,73 @@ describe('fetchWithRetry', () => {
     const response = await fetchWithRetry('https://example.com', undefined, [10], waitFn);
 
     expect(response.status).toBe(503);
+  });
+
+  describe('Retry-After and jitter', () => {
+    function stubResponding(...responses: Response[]) {
+      const mock = vi.fn(async () => responses.shift() ?? new Response('', { status: 200 }));
+      vi.stubGlobal('fetch', mock);
+      return mock;
+    }
+
+    it('waits the Retry-After seconds a 429 or 503 asks for', async () => {
+      stubResponding(new Response('', { status: 429, headers: { 'Retry-After': '7' } }), new Response('ok', { status: 200 }));
+      const first = recordWaits();
+      await fetchWithRetry('https://example.com', undefined, [10, 20], first.waitFn);
+      expect(first.waits).toEqual([7000]);
+
+      stubResponding(new Response('', { status: 503, headers: { 'Retry-After': '2' } }), new Response('ok', { status: 200 }));
+      const second = recordWaits();
+      await fetchWithRetry('https://example.com', undefined, [10, 20], second.waitFn);
+      expect(second.waits).toEqual([2000]);
+    });
+
+    it('reads an HTTP-date Retry-After as the wait from now', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-13T18:00:00.000Z'));
+      stubResponding(
+        new Response('', { status: 503, headers: { 'Retry-After': 'Sun, 13 Dec 2026 18:00:30 GMT' } }),
+        new Response('ok', { status: 200 }),
+      );
+      const { waits, waitFn } = recordWaits();
+
+      await fetchWithRetry('https://example.com', undefined, [10], waitFn);
+
+      expect(waits).toEqual([30_000]);
+    });
+
+    it('caps a long Retry-After at two minutes', async () => {
+      stubResponding(new Response('', { status: 429, headers: { 'Retry-After': '9999' } }), new Response('ok', { status: 200 }));
+      const { waits, waitFn } = recordWaits();
+
+      await fetchWithRetry('https://example.com', undefined, [10], waitFn);
+
+      expect(waits).toEqual([120_000]);
+    });
+
+    it('ignores an unreadable Retry-After and falls back to its own delay', async () => {
+      stubResponding(new Response('', { status: 429, headers: { 'Retry-After': 'soon' } }), new Response('ok', { status: 200 }));
+      const { waits, waitFn } = recordWaits();
+
+      await fetchWithRetry('https://example.com', undefined, [10], waitFn);
+
+      expect(waits).toEqual([10]);
+    });
+
+    it('spreads its own waits by ±20 % around the base delay', async () => {
+      const random = vi.mocked(Math.random);
+      random.mockReturnValue(0);
+      stubFetch(503, 200);
+      const low = recordWaits();
+      await fetchWithRetry('https://example.com', undefined, [10], low.waitFn);
+      expect(low.waits).toEqual([8]);
+
+      random.mockReturnValue(0.999999);
+      stubFetch(503, 200);
+      const high = recordWaits();
+      await fetchWithRetry('https://example.com', undefined, [10], high.waitFn);
+      expect(high.waits).toEqual([12]);
+    });
   });
 
   describe('when the caller\'s own time limit ends the retries', () => {

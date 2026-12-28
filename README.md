@@ -5,7 +5,7 @@
 **Automatic claims for free game giveaways from Epic Games, Steam, GOG and IndieGala — straight to your account.**
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.2.1-gold.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.0-gold.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#requirements)
 [![Code signing](https://img.shields.io/badge/code%20signing-SignPath%20Foundation%20(pending)-informational.svg)](CODE_SIGNING_POLICY.md)
 
@@ -30,6 +30,7 @@ at any time; [see the English preview below](#english-interface).*
 
 ## Contents
 
+- [What is new in 2.3.0](#what-is-new-in-230)
 - [What is new in 2.2.1](#what-is-new-in-221)
 - [What is new in 2.2.0](#what-is-new-in-220)
 - [Features](#features)
@@ -49,26 +50,50 @@ at any time; [see the English preview below](#english-interface).*
 - [License, copyright and attribution](#license-copyright-and-attribution)
 - [Contributing and reporting security issues](#contributing-and-reporting-security-issues)
 
+## What is new in 2.3.0
+
+**Phase 1 — Reliability.** Ghanima no longer treats "the claim button was clicked" as success: it
+records each claim, checks the store's own answer, refuses to claim the same game twice, and tells
+you honestly when a claim could not be confirmed.
+
+- **Claim Verification and an honest claim state.** Every game has a durable claim record whose
+  state is one of `pending`, `claimed`, `verified`, `unverified`, `failed`, `needs sign-in` or
+  `manual`. New claims carry a verification receipt: Steam rechecks the account's owned apps
+  (`steam-library`), GOG re-reads the giveaway status (`gog-status`), Epic records the store-page
+  confirmation (`epic-confirmation` — the Epic page confirmed the order, not an independent library
+  lookup) and IndieGala records the store API acknowledgement (`indiegala-api`). A `verified`
+  claim is sticky and is never downgraded. Games claimed before this version, or marked by hand,
+  are shown as **claimed — unverified**, never as verified.
+- **Duplicate-claim protection.** Claim attempts and results go through idempotent, token-protected
+  APIs (`/api/claims/attempt`, `/result`, `/verify`, `/import`). A verified/claimed/unverified/
+  manual game cannot be claimed again; an attempt in progress is not counted twice; older claimed
+  offers in `library.json` are backfilled as `unverified` so they are not re-claimed. The browser
+  engine's claim history is imported, matched to offers by normalized store page and title,
+  de-duplicated and used to upgrade claims when it carries verification.
+- **Smart per-store retries.** Epic and Steam scans retry only transient failures with capped
+  exponential backoff and jitter, honour `Retry-After` (seconds or HTTP-date) and record attempts,
+  retries, HTTP status and an error code. A failed claim waits for a growing per-store backoff
+  (the store's `Retry-After` wins when it asks for longer); a `needs sign-in` claim may be retried
+  as soon as you sign in. The browser engine's network retry also honours `Retry-After` with jitter.
+- **Session-expiry handling.** A 401/403 from IndieGala during a claim now marks the store signed
+  out instead of being reported as a generic failure; claims become `needs sign-in` and offer a
+  sign-in button. Unknown login state is shown as unknown, never as signed in.
+- **Store Health Monitor and Activity & History.** A new **Activity & History** page shows, for
+  Epic, Steam, GOG and IndieGala: connected/error, last check, last success, response time,
+  consecutive and total failures, attempts/retries, the localized error and the next retry time —
+  side by side with the engine's sign-in state and check/claim problems. The same page lists every
+  claim (state, attempts, verification method and time, localized failure reason, retry countdown)
+  and an event timeline. Both Arabic (RTL) and English (LTR) are supported.
+- **Per-game operation log.** The ledger keeps every attempt, result, verification, manual mark and
+  imported engine claim as an append-only event (latest 500, with sequence numbers) in
+  `data/library.json`. The library file remains JSON and is migrated additively to schema 2; no
+  data is deleted. Cloud accounts, AI features and Electron are still deliberately not used.
+- Version bumped to **2.3.0**; the release file is `Ghanima-2.3.0-win64.zip`.
+
 ## What is new in 2.2.1
 
-This is a maintenance release: the application code is unchanged from 2.2.0.
-
-- **Desktop and Start Menu shortcut icon fixed for long OneDrive paths.** `install.ps1` copies
-  `assets/icon.ico` to `%LOCALAPPDATA%\Ghanima\icons\icon-<hash>.ico` and points both shortcuts
-  there, so Explorer no longer falls back to a generic white icon when the app sits deep inside
-  OneDrive Documents. `uninstall.ps1` removes the per-copy icon. See the note under
-  [Code signing and Windows warnings](#code-signing-and-windows-warnings).
-- **GitHub Actions updated** to current major releases based on Node 24: `actions/checkout@v7`,
-  `actions/setup-python@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`,
-  `actions/download-artifact@v8`, and the SignPath signing action pinned to v3.3
-  (`f6fab66967157cd0cb21458b70a4dcf0d0c273eb`). This removes the Node 20 deprecation warnings from
-  CI and release logs.
-- **Repository housekeeping:** the empty Copilot investigation PR was closed and the stale
-  Dependabot branches were removed. Store sessions, cookies, browser profiles and tokens are not
-  in the repository or release ZIP — see [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
-- Version bumped to **2.2.1** in `ghanima/__init__.py`, `version_info.txt`, `web/app.js`,
-  `release.ps1`, both READMEs and the CHANGELOG. The release file is now
-  `Ghanima-2.2.1-win64.zip`.
+A maintenance release: the shortcut icon fix for long OneDrive paths and updated GitHub Actions.
+See [CHANGELOG.md](CHANGELOG.md) for the details.
 
 ## What is new in 2.2.0
 
@@ -148,7 +173,7 @@ source in [`extension-source/`](extension-source/).
 2. Verify the checksum **before** running anything:
 
    ```powershell
-   Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
+   Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS.txt
    ```
 
@@ -310,7 +335,7 @@ certificate is not suitable for public distribution. Verification in PowerShell:
 
 ```powershell
 Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
+Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
 ```
 
 ## Uninstall
@@ -352,7 +377,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 ```
 
-That creates `release/Ghanima-2.2.1-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
+That creates `release/Ghanima-2.3.0-win64.zip` and `release/SHA256SUMS.txt`. Pass `-SkipBuild` to
 reuse the current build, or `-Version X.Y.Z` when bumping the version.
 
 ### Rebuilding the bundled claim engine (optional)
@@ -429,7 +454,7 @@ require human verification. See [Honest verification status](#honest-verificatio
 | `tools/make_icon.py`, `tools/make_brand.py` | Icon and brand-generation scripts |
 | `tests/` | Python unit/integration tests and `tests/ui/` Playwright test |
 | `assets/`, `brand/`, `screenshots/` | App icon, brand assets and UI screenshots |
-| `docs/` | [SignPath guide](docs/SIGNPATH.md), [v2 Rust roadmap](docs/V2-RUST.md) |
+| `docs/` | [Reliability design (Phase 1)](docs/RELIABILITY.md), [SignPath guide](docs/SIGNPATH.md), [v2 Rust roadmap](docs/V2-RUST.md) |
 | `.github/workflows/` | `ci.yml` (tests), `release.yml` (build, SignPath, release) |
 | `.signpath/artifact-configuration.xml` | SignPath artifact configuration |
 | `AUTHORS.md`, `COPYRIGHT.md`, `NOTICE`, `THIRD-PARTY-NOTICES.md` | Copyright, licensing and third-party notices |
@@ -437,9 +462,12 @@ require human verification. See [Honest verification status](#honest-verificatio
 
 ## Honest verification status
 
-- **Automated tests:** 32 Python unit/integration tests pass. The Node translation check validates
+- **Automated tests:** 69 Python unit/integration tests pass, including `tests/test_phase1.py` for
+  the claim ledger, verification states, retries, health counters and the new claim APIs. The Node translation check validates
   that every Arabic source literal has an English entry. The Playwright bilingual UI test passes
-  92 checks in English and Arabic with a mocked extension bridge and deterministic sample offers.
+  220 checks in English and Arabic with a mocked extension bridge and deterministic sample offers,
+  including the new Activity & History page, the Store Health Monitor, verified/unverified/failed/
+  needs-sign-in claim states, claim-history import and retry actions.
 - **Real browser engine:** earlier real tests loaded the bundled extension in Edge with all four
   stores enabled, verified bridge-token rejection (missing/wrong token), started `claimOffer` for
   Epic/GOG/IndieGala, performed a real scan that fetched the public IndieGala list (8 freebies,

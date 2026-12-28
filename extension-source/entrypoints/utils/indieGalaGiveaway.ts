@@ -3,6 +3,7 @@ import { assertStoreOk, NetworkError } from "@/entrypoints/utils/network.ts";
 import { FreeGame } from "@/entrypoints/types/freeGame.ts";
 import { Platforms } from "@/entrypoints/enums/platforms.ts";
 import { LoginState, readIndieGalaLoginState } from "@/entrypoints/utils/loginState.ts";
+import type { ClaimVerificationEvidence } from "@/entrypoints/utils/claimHistory.ts";
 
 export const INDIEGALA_FREEBIES_URL = "https://freebies.indiegala.com/";
 
@@ -59,6 +60,14 @@ export function parseFreebiesList(html: string): IndieGalaFreebie[] {
 }
 
 export type ClaimOutcome = "claimed" | "already-claimed" | "signed-out" | "unauthorized" | "failed";
+
+// The POST's answer is IndieGala's own acknowledgement of the library add. Anything but a fresh
+// claim or "added" (already owned) confirms no claim, so it carries no verification to report.
+export function indieGalaClaimVerification(outcome: ClaimOutcome): ClaimVerificationEvidence | null {
+  if (outcome === "claimed") return { result: "verified", method: "indiegala-api" };
+  if (outcome === "already-claimed") return { result: "verified", method: "indiegala-api", note: "already" };
+  return null;
+}
 
 // "unreadable": the product page lacked what the claim needs (csrf token, product id),
 // which means the page changed.

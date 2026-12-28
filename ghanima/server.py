@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .controller import Controller
+from .claims import CLAIM_RESULT_STATES as _CLAIM_RESULT_STATES
 
 LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +40,16 @@ _CSP = (
     "font-src 'self' data:; "
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
+
+
+def _optional_text(body: dict[str, Any], key: str) -> str | None:
+    """Optional string field: missing/null -> None, any other type -> 400."""
+    value = body.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("صيغة الطلب غير صحيحة")
+    return value
 
 
 class AppServer(ThreadingHTTPServer):
@@ -315,6 +326,74 @@ class RequestHandler(BaseHTTPRequestHandler):
                 if not isinstance(claimed, bool):
                     raise ValueError("حالة الاستلام غير صالحة")
                 result = controller.set_claimed(offer_id, claimed)
+                self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/claims/attempt":
+                offer_id = body.get("offer_id") or body.get("id")
+                attempt_id = body.get("attempt_id")
+                if not isinstance(offer_id, str) or not offer_id:
+                    raise ValueError("معرّف العرض غير صالح")
+                if attempt_id is not None and not isinstance(attempt_id, str):
+                    raise ValueError("معرّف المحاولة غير صالح")
+                result = controller.claim_attempt(offer_id, attempt_id)
+                self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/claims/result":
+                offer_id = body.get("offer_id") or body.get("id")
+                state = body.get("state")
+                if not isinstance(offer_id, str) or not offer_id:
+                    raise ValueError("معرّف العرض غير صالح")
+                if not isinstance(state, str) or state not in _CLAIM_RESULT_STATES:
+                    raise ValueError("حالة الاستلام غير صالحة")
+                attempt_id = _optional_text(body, "attempt_id")
+                code = _optional_text(body, "code")
+                message = _optional_text(body, "message")
+                claimed_at = _optional_text(body, "claimed_at")
+                verification = body.get("verification")
+                if verification is not None and not isinstance(verification, dict):
+                    raise ValueError("بيانات التحقق غير صالحة")
+                retry_after_s = body.get("retry_after_s")
+                if retry_after_s is not None and (
+                    isinstance(retry_after_s, bool)
+                    or not isinstance(retry_after_s, (int, float))
+                ):
+                    raise ValueError("بيانات إعادة المحاولة غير صالحة")
+                result = controller.claim_result(
+                    offer_id,
+                    state,
+                    attempt_id=attempt_id,
+                    code=code,
+                    message=message,
+                    verification=verification,
+                    claimed_at=claimed_at,
+                    retry_after_s=retry_after_s,
+                )
+                self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/claims/verify":
+                offer_id = body.get("offer_id") or body.get("id")
+                result_value = body.get("result")
+                method = body.get("method")
+                if not isinstance(offer_id, str) or not offer_id:
+                    raise ValueError("معرّف العرض غير صالح")
+                if not isinstance(result_value, str) or result_value not in ("verified", "unverified"):
+                    raise ValueError("نتيجة التحقق غير صالحة")
+                if not isinstance(method, str) or not method.strip():
+                    raise ValueError("طريقة التحقق غير صالحة")
+                checked_at = _optional_text(body, "checked_at")
+                note = _optional_text(body, "note")
+                result = controller.verify_claim(
+                    offer_id, result_value, method, checked_at=checked_at, note=note
+                )
+                self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/claims/import":
+                records = body.get("records")
+                if not isinstance(records, list):
+                    raise ValueError("قائمة الاستلامات غير صالحة")
+                if len(records) > 200:
+                    raise ValueError("قائمة الاستلامات أكبر من الحد المسموح")
+                result = controller.import_claims(records)
                 self._json(200, {"ok": True, **result})
                 return
             if path == "/api/settings":

@@ -187,7 +187,7 @@ class SourceParsingTests(unittest.TestCase):
             }
         }
 
-        def fake_get_json(url: str, timeout: float = 15, retries: int = 1):
+        def fake_get_json(url: str, timeout: float = 15, retries: int | None = None, **kwargs):
             if "appdetails" in url:
                 return details_payload
             return search_payload

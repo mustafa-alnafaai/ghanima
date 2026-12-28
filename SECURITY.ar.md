@@ -35,7 +35,7 @@
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - حصانة ضد ثغرات المتصفح/المتجر نفسها.
 
-## الضوابط المطبّقة (2.2.1)
+## الضوابط المطبّقة (2.3.0)
 
 ### 1) الجسر بين اللوحة والمحرك
 
@@ -65,6 +65,12 @@
   تفضيل اللغة ينحفظ محلياً في `localStorage` وكوكي `gh-lang` فقط.
 - ملفات البيانات تُكتب على القرص داخل مجلد التطبيق (أو `LOCALAPPDATA\Ghanima`)،
   وعمليات الكتابة عبر ملف مؤقت + استبدال ذرّي.
+- **واجهات سجل الاستلام (2.3.0):** `/api/claims/attempt` و`/api/claims/result` و
+  `/api/claims/verify` و`/api/claims/import` تتطلب نفس `X-App-Token`، وحجم الطلب يبقى محدوداً
+  64 كيلوبايت وكائناً JSON. الحالات والمحاولات وطرق التحقق ورموز الأخطاء والسجلات المستوردة
+  تُتحقق وتُحدّد أطوالها. حالة `verified` لا تُقبل إلا مع طريقة تحقق، والسجل المستورد لازم يحمل
+  دليل المحرك ويُطابق حسب صفحة المتجر المطبّعة والاسم، والاستيراد لا يفتح أي رابط ولا يبدأ استلاماً.
+  سجل الأحداث محدود بـ500 حدث، والعناوين والرسائل تُقصّ وتُعرض كنص فقط (وليس كوسوم HTML).
 
 ### 3) المتصفح / المحرك
 
@@ -112,7 +118,7 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 
 - `release/SHA256SUMS.txt` يحتوي بصمات ملفات الإصدار (ZIP / EXE). تحقق:
   ```powershell
-  Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 - نافذة **Open File – Security Warning / Unknown Publisher** تظهر لأن الـ exe غير
@@ -133,4 +139,4 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 - أدوات العلامة التجارية: Pillow وnumpy وarabic-reshaper وpython-bidi (وقت التوليد فقط).
 - راجع `THIRD-PARTY-NOTICES.md` و`AUTHORS.md`.
 
-*آخر تحديث: 2026-12-28 — الإصدار 2.2.1.*
+*آخر تحديث: 2026-12-28 — الإصدار 2.3.0.*

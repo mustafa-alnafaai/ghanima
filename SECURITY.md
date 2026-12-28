@@ -58,7 +58,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - Vulnerabilities in Edge or a store's own website.
 
-## Controls in 2.2.1
+## Controls in 2.3.0
 
 ### 1) Bridge between the dashboard and the engine
 
@@ -87,6 +87,13 @@ credit in the advisory if you want it. Please allow time for a fix before public
 - Responses use `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
 - Data files are written to disk inside the app folder (or `LOCALAPPDATA\Ghanima`) using a
   temporary file and an atomic replace.
+- **Claim ledger APIs (2.3.0):** `/api/claims/attempt`, `/api/claims/result`,
+  `/api/claims/verify` and `/api/claims/import` require the same `X-App-Token`; bodies stay limited
+  to 64 KiB and JSON objects. States, attempts, verification methods, error codes and imported
+  records are validated and length-limited. `verified` is only accepted together with a verification
+  method, imported history must carry engine evidence and is matched by normalized store page and
+  title, and an import never opens URLs or triggers a claim. Event history is capped at 500 entries
+  and titles/messages are truncated and displayed as text (never as markup).
 - The English dictionary (`web/i18n.js`) is a static local file loaded from the same origin; no
   external translation service or CDN is involved. The language preference is stored only in a
   local cookie and `localStorage`.
@@ -137,7 +144,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   Verify:
 
   ```powershell
-  Get-FileHash .\Ghanima-2.2.1-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.3.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -164,4 +171,4 @@ credit in the advisory if you want it. Please allow time for a fix before public
 - i18n tools: acorn (parser used at development time to validate translations).
 - See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [AUTHORS.md](AUTHORS.md).
 
-*Last updated: 2026-12-28 — version 2.2.1.*
+*Last updated: 2026-12-28 — version 2.3.0.*

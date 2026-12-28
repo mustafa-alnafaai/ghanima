@@ -8,7 +8,7 @@ import {closeCurrentTab, onClaimMessage} from "@/entrypoints/utils/contentMessag
 import {detectAndRecordLoginState} from "@/entrypoints/utils/loginState.ts";
 import {MessageRequest} from "@/entrypoints/types/messageRequest.ts";
 import {readSteamKeyResult, SteamKeyResult} from "@/entrypoints/utils/steamKeyActivation.ts";
-import {parseSteamFreeLicenseOutcome} from "@/entrypoints/utils/steamFreeLicense.ts";
+import {parseSteamFreeLicenseAnswer} from "@/entrypoints/utils/steamFreeLicense.ts";
 import {
     isSteamAgeCheckPage,
     markAgeCheckPassed,
@@ -231,9 +231,9 @@ export default defineContentScript({
             } catch (error: unknown) {
                 console.error("[steam] couldn't add the free game:", error);
             }
-            const outcome = parseSteamFreeLicenseOutcome(answer);
+            const {outcome, verification} = parseSteamFreeLicenseAnswer(answer);
             if (outcome === "sent") {
-                await reportClaimConfirmed({platform: Platforms.Steam});
+                await reportClaimConfirmed({platform: Platforms.Steam, ...(verification ? {verification} : {})});
                 await reportHealth();
             } else if (outcome === "no-form") {
                 await reportHealth("changed", "no free-license form for Add to Account");

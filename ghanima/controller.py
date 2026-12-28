@@ -122,6 +122,52 @@ class Controller:
         self.store.set_claimed(offer_id, bool(claimed))
         return {"state": self.store.snapshot()}
 
+    def claim_attempt(self, offer_id: str, attempt_id: str | None = None) -> dict[str, Any]:
+        result = self.store.claim_attempt(offer_id, attempt_id)
+        return {"state": self.store.snapshot(), **result}
+
+    def claim_result(
+        self,
+        offer_id: str,
+        state: str,
+        *,
+        attempt_id: str | None = None,
+        code: str | None = None,
+        message: str | None = None,
+        verification: Any = None,
+        claimed_at: str | None = None,
+        retry_after_s: Any = None,
+    ) -> dict[str, Any]:
+        result = self.store.claim_result(
+            offer_id,
+            state,
+            attempt_id=attempt_id,
+            code=code,
+            message=message,
+            verification=verification,
+            claimed_at=claimed_at,
+            retry_after_s=retry_after_s,
+        )
+        return {"state": self.store.snapshot(), **result}
+
+    def verify_claim(
+        self,
+        offer_id: str,
+        result: str,
+        method: str,
+        *,
+        checked_at: str | None = None,
+        note: str | None = None,
+    ) -> dict[str, Any]:
+        outcome = self.store.verify_claim(
+            offer_id, result, method, checked_at=checked_at, note=note
+        )
+        return {"state": self.store.snapshot(), **outcome}
+
+    def import_claims(self, records: list[Any]) -> dict[str, Any]:
+        summary = self.store.import_claims(records)
+        return {"state": self.store.snapshot(), **summary}
+
     def update_settings(self, patch: dict[str, Any]) -> dict[str, Any]:
         settings = self.store.update_settings(patch)
         return {"state": self.store.snapshot(), "settings": settings}
