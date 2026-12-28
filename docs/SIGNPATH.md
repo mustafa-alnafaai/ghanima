@@ -5,10 +5,11 @@ Ghanima is set up to get **free Authenticode code signing for open-source projec
 Foundation and signing is performed by SignPath from GitHub Actions. There is no paid certificate,
 no Azure account and no private key in this repository.
 
-> **Status:** the workflow and configuration are ready, but the SignPath Foundation application
-> has **not been submitted/approved at the time of writing**. Published releases remain **unsigned**
-> until approval. Only the project owner (Mustafa S.AL-Nafaai) can apply and approve signing
-> requests: it needs the owner's identity, accounts, email and MFA.
+> **Status:** the SignPath Foundation application was **submitted on 2026-12-29** (the form
+> confirmed "Form submitted"). It is **pending review**; published releases remain **unsigned**
+> until approval. SignPath will contact the maintainer at the application email
+> (mustafa.alnafaai@gmail.com). After approval, every signing request still needs manual approval
+> by the owner with SignPath MFA.
 >
 > SignPath Foundation also evaluates **project reputation** (community adoption such as stars,
 > forks, contributors and external usage). Ghanima is a new project; if the application is declined

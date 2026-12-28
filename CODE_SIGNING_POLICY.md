@@ -15,10 +15,10 @@ who is responsible for them and how privacy is handled.
 
 ## Current status
 
-The project has prepared its repository and GitHub Actions workflow for the **SignPath Foundation**
-open-source signing program. **At the time of writing the SignPath Foundation application has not
-yet been approved; published `Ghanima.exe` builds are unsigned until it is.** Windows will show
-"Unknown Publisher" for those builds. This section will be updated when SignPath Foundation
+The project prepared its repository and GitHub Actions workflow for the **SignPath Foundation**
+open-source signing program and **submitted its application on 2026-12-29**. The application is
+pending review; published `Ghanima.exe` builds are **unsigned** until it is approved. Windows will
+show "Unknown Publisher" for those builds. This section will be updated when SignPath Foundation
 accepts the project and the first signed release is published.
 
 ## What is signed
