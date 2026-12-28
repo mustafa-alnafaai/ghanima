@@ -1,2 +1,5 @@
+# Packaging only: PyInstaller. The app icon is already a multi-size .ico, so
+# PyInstaller does not need Pillow to build Ghanima.exe. Pillow (ImageMath) has
+# no fixed release for GHSA-rr9w-vmjp-9cg9 yet; it stays a brand-tool dependency
+# only (tools/requirements-brand.txt), which is not part of the build or runtime.
 pyinstaller==6.22.3
-pillow==13.0.0
