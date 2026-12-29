@@ -1,5 +1,90 @@
 # سجل التغييرات — Ghanima Changelog
 
+## 2.4.0 — 2026-12-29 (Mustafa Saad Mutashar Al-Nafaai — Iraq)
+
+### English
+
+- **Honest offer capability.** The bundled engine (now 4.4.2) reports complete store lists for all
+  four stores. `/api/engine-capabilities` matches offer links/Steam app ids to the engine's list;
+  every offer carries `claimable` (true/false/unknown). Unsupported Steam DLC and similar offers
+  now show **Manual claim only** with **Open page** instead of a Claim button that ends as
+  `not-listed`. `Claim all` ignores them, and a direct backend attempt for a known-unsupported
+  offer is rejected with `unsupported_offer`.
+- **First-run guide.** A persistent three-step checklist (sign in → scan → claim) shows the actual
+  progress, per-step actions, the keep-running/background note, and can be dismissed or restored
+  from Settings.
+- **Background/tray mode (on by default).** A native Windows tray icon with **Open Ghanima** and
+  **Quit Ghanima**, a hidden local engine-host window that keeps the extension alive after the
+  visible window is closed, and a Settings **Hide window to system tray** action. Turning background
+  mode off closes the host and restores the previous "closing the window stops claiming" behavior.
+  The hidden page is served locally at `/engine-host.html` and never exposes the loopback server
+  beyond the existing app token.
+- **Update check.** Settings now has **Check for updates** and **Open releases page**. The check is
+  user-triggered, sends one unauthenticated HTTPS request to GitHub's public latest-release API,
+  caches the result for ten minutes, shows up-to-date/update-available/error states, and never
+  downloads or installs. Automatic updates remain disabled until signed builds exist.
+- **Claim notifications and session sign-out.** Optional browser/Windows notifications fire on
+  pending→finished/failed/needs-sign-in transitions and new recent engine claims; clicking one
+  opens Activity & history. **Sign out of stores** in Settings closes Ghanima's own browser
+  processes, removes cookies, login data and local/session site storage from its dedicated profile,
+  keeps the library and settings, and reopens the window. It requires explicit confirmation.
+- **Diagnostics.** Copy or download a local, privacy-safe report containing app/Python version,
+  counts, settings, sanitized store health and capability counts — no offer titles, URLs, paths,
+  sessions or tokens.
+- **Accessibility and sorting.** Added a skip link, focus target, stronger focus-visible outlines,
+  accessible names for controls, reduced-motion-friendly onboarding/settings, and sort choices for
+  offers and the library (ending soonest, newest, biggest discount, name), remembered locally.
+- **Engineering quality.** Fixed the four pre-existing upstream Vitest failures (fake-browser
+  `onMessageExternal` mock, Ghanima branding expectations, optional store-assets skip, and a real
+  `problem-report.yml` template), corrected the extension's issue-report links to Ghanima, and added
+  the Vitest suite to CI. Added `tests/test_packaging.py`, `tools/check_links.py`, CI link checks,
+  roadmap UI tests, a CycloneDX 1.5 SBOM generator (`tools/make_sbom.py`) produced by `release.ps1`
+  and attached as a release asset, and grouped Dependabot updates.
+- **Tests run:** 103 Python tests, 220 bilingual UI checks, 50 roadmap UI checks, and the extension
+  Vitest suite (111 files pass, 1 optional store-assets file skipped; 3158 tests pass, 3 skipped).
+- **Still external:** SignPath Foundation approval (release stays unsigned), real signed-in
+  GOG/IndieGala claim verification, and signed automatic updates.
+
+### العربية
+
+- **قدرة استلام صريحة.** المحرك المرفق (الآن 4.4.2) يرسل قوائم كاملة للمتاجر الأربعة. مسار
+  `/api/engine-capabilities` يطابق روابط العروض/معرّفات Steam مع قائمة المحرك، وكل عرض يحمل
+  `claimable` (true/false/unknown). عروض Steam DLC وغيرها غير المدعومة تعرض الآن **«استلام يدوي
+  فقط»** مع **«فتح الصفحة»** بدل زر استلام ينتهي بـ`not-listed`. «استلام الكل» يتجاهلها، وأي محاولة
+  استلام مباشرة لعرض غير مدعوم تُرفض بـ`unsupported_offer`.
+- **دليل أول تشغيل.** قائمة من ثلاث خطوات (تسجيل الدخول ← الفحص ← الاستلام) تعرض التقدم الفعلي
+  وإجراء كل خطوة وملاحظة استمرار التشغيل، ويمكن إخفاؤها أو إرجاعها من الإعدادات.
+- **وضع الخلفية/شريط النظام (مفعّل افتراضياً).** أيقونة Windows أصلية فيها **فتح غنيمة** و**خروج**،
+  ونافذة محرك مخفية محلية تُبقي الإضافة شغالة بعد إغلاق النافذة الظاهرة، وزر **«إخفاء النافذة إلى
+  شريط النظام»** في الإعدادات. إيقاف وضع الخلفية يغلق النافذة المخفية ويعيد سلوك «الإغلاق يوقف
+  الاستلام». الصفحة المخفية محلية على `/engine-host.html` ولا تفتح الخادم المحلي خارج توكن التطبيق.
+- **فحص التحديثات.** إعدادات جديدة فيها **«فحص التحديثات»** و**«فتح صفحة الإصدارات»**. الفحص عند
+  ضغط المستخدم فقط: طلب HTTPS واحد غير مُصادق إلى واجهة إصدارات GitHub العامة، يُخزَّن 10 دقائق،
+  ويعرض أحدث/يتوفر تحديث/خطأ، ولا ينزّل أو يثبّت شيئاً. التحديث التلقائي يبقى معطّلاً حتى تتوفر
+  إصدارات موقّعة.
+- **إشعارات الاستلام وتسجيل الخروج من المتاجر.** إشعارات اختيارية عبر المتصفح/Windows عند انتقال
+  الاستلام من انتظار إلى اكتمال/فشل/حاجة لتسجيل الدخول أو عند استلام جديد حديث من المحرك؛ الضغط
+  عليها يفتح النشاط والسجل. **تسجيل الخروج من المتاجر** في الإعدادات يغلق عمليات متصفح غنيمة،
+  ويحذف ملفات تعريف الارتباط وبيانات الدخول وتخزين المواقع/الجلسات من ملف تعريفها الخاص، ويبقي
+  المكتبة والإعدادات، ثم يعيد فتح النافذة. يتطلب تأكيداً صريحاً.
+- **التشخيصات.** نسخ أو تنزيل تقرير محلي آمن يحتوي إصدار التطبيق/Python والإحصاءات والإعدادات
+  وصحة المتاجر المنقّحة وأعداد القدرات — بدون عناوين العروض أو الروابط أو المسارات أو الجلسات أو
+  الرموز.
+- **إمكانية الوصول والترتيب.** رابط تخطٍّ، هدف تركيز، حدود تركيز أوضح، أسماء واضحة لعناصر التحكم،
+  دعم تقليل الحركة، وترتيب العروض والمكتبة (الأقرب انتهاءً، الأحدث، الأعلى خصماً، الاسم) مع تذكّر
+  الاختيار محلياً.
+- **جودة الهندسة.** أُصلحت ملفات Vitest الأربعة القديمة الفاشلة (mock لـ`onMessageExternal`،
+  توقعات هوية غنيمة، تخطي اختياري لأصول المتجر غير المرفقة، وقالب `problem-report.yml` حقيقي)،
+  وصُحّحت روابط الإبلاغ في الإضافة لتشير إلى غنيمة، وأُضيفت مجموعة Vitest إلى CI. أُضيف
+  `tests/test_packaging.py` و`tools/check_links.py` وفحص الروابط في CI واختبار واجهة roadmap ومولّد
+  SBOM بصيغة CycloneDX 1.5 (`tools/make_sbom.py`) يُنتجه `release.ps1` ويُرفق كأصل إصدار، وتحديثات
+  Dependabot مجمّعة.
+- **الاختبارات:** 103 اختبار Python، و220 فحص واجهة ثنائي اللغة، و50 فحص واجهة roadmap، ومجموعة
+  Vitest للإضافة (111 ملفاً ناجحاً وملف أصول متجر اختياري واحد متخطّى؛ 3158 اختباراً ناجحاً و3
+  متخطّاة).
+- **ما زال خارجياً:** موافقة SignPath Foundation (الإصدار غير موقّع)، التحقق الحقيقي من استلام
+  GOG/IndieGala بعد تسجيل الدخول، والتحديث التلقائي الموقّع.
+
 ## 2.3.2 — 2026-12-29 (Mustafa Saad Mutashar Al-Nafaai — Iraq)
 
 ### English

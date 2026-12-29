@@ -17,6 +17,8 @@ discovered by the Python fetchers. Both kinds implement the same interface.
 
 from __future__ import annotations
 
+import re
+import urllib.parse
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Callable, Protocol, runtime_checkable
@@ -51,6 +53,10 @@ class StoreAdapter(Protocol):
     def validate(self, offer: dict[str, Any], now: datetime | None = None) -> bool: ...
 
     def claim(self, offer_id: str) -> dict[str, Any]: ...
+
+    def claim_capability(
+        self, offer: dict[str, Any], engine_keys: set[str] | None
+    ) -> bool | None: ...
 
     def verify(self, evidence: Any = None) -> dict[str, Any]: ...
 
@@ -99,6 +105,28 @@ class _BaseAdapter:
             "route": self.info.claim_route,
             "executable_by_core": False,
         }
+
+    def claim_capability(
+        self, offer: dict[str, Any], engine_keys: set[str] | None
+    ) -> bool | None:
+        """Whether the bundled engine can claim this offer automatically.
+
+        Engine-discovered stores are authoritative from their own list, so an
+        unknown key set does not make them unclaimable. Offers discovered by
+        the Python fetchers (Epic, Steam) are only claimable when the engine's
+        latest list contains them; before that list is known the answer is
+        unknown (``None``) instead of an optimistic yes.
+        """
+        if not isinstance(offer, dict):
+            return None
+        if self.info.discover_route == "engine" and engine_keys is None:
+            return True
+        if engine_keys is None:
+            return None
+        key = capability_key(self.info.key, offer.get("url"))
+        if key is None:
+            return None
+        return key in engine_keys
 
     def verify(self, evidence: Any = None) -> dict[str, Any]:
         """Map evidence to the store's standard verification result."""
@@ -206,6 +234,46 @@ def adapter(platform: str) -> StoreAdapter:
         return _ADAPTERS[platform]
     except KeyError as exc:
         raise ValueError("منصة المحرك غير مدعومة") from exc
+
+
+def capability_key(platform: str, url: object) -> str | None:
+    """Return a stable, non-reversible key used to match an offer to the engine.
+
+    Steam uses its app id (DLC and base games have distinct ids). Epic uses the
+    product or bundle slug without the locale prefix. Anything else falls back
+    to the lower-cased host and path without query or fragment.
+    """
+    if not isinstance(url, str):
+        return None
+    try:
+        parsed = urllib.parse.urlsplit(url.strip())
+    except ValueError:
+        return None
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme.lower() not in {"http", "https"} or not host:
+        return None
+    path = parsed.path.rstrip("/")
+    if not path:
+        return None
+    if platform == "steam":
+        match = re.search(r"/app/(\d+)", path, re.IGNORECASE)
+        if match:
+            return "app:" + match.group(1)
+    if platform == "epic":
+        match = re.search(r"/(?:p|bundles)/([^/]+)", path, re.IGNORECASE)
+        if match:
+            return "p:" + match.group(1).lower()
+    return host + ":" + path.lower()
+
+
+def capability_for(
+    platform: str, offer: dict[str, Any], engine_keys: set[str] | None
+) -> bool | None:
+    """Return True/False/None for an offer using the store's adapter."""
+    item = _ADAPTERS.get(platform)
+    if item is None:
+        return None
+    return item.claim_capability(offer, engine_keys)
 
 
 def adapters() -> list[StoreAdapter]:

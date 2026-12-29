@@ -108,6 +108,11 @@ node --check web\i18n.js
 cd tools\i18n; npm ci; node build.cjs --check; cd ..\..
 python -m pip install playwright
 python tests\ui\i18n_ui_test.py
+python tests\ui\roadmap_ui_test.py
+
+cd extension-source
+npm ci
+npm test
 ```
 
 The UI test starts a real local server and a temporary `Store`, mocks only the extension bridge in
@@ -135,9 +140,10 @@ screenshots from the test under `.work/`.
 
 1. Bump the version in `ghanima/__init__.py`, `version_info.txt`, the `VERSION` fallback in
    `web/app.js`, `release.ps1` default, README(s) and `CHANGELOG.md`.
-2. Run the tests, the translation check and the UI test. Rebuild the extension only if its source
-   changed.
-3. Rebuild the exe and the portable ZIP (`release.ps1`), verify the checksums.
+2. Run the Python, translation, packaging/link checks, both UI tests and the extension Vitest suite.
+   Rebuild the extension only if its source changed.
+3. Rebuild the exe and the portable ZIP (`release.ps1`), verify the checksums and the generated
+   SBOM. The release must not contain `data/`, bridge secrets or signing material.
 4. If SignPath is not yet approved, publish the release clearly marked **unsigned**. If it is
    approved, push an annotated tag `vX.Y.Z` and approve the SignPath request when SignPath emails
    the maintainer. Wait for the workflow to verify the signature; do not publish a pre-built local

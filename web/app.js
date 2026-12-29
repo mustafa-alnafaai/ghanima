@@ -9,7 +9,7 @@
     return node ? node.content : "";
   };
   const TOKEN = META("gh-token");
-  const VERSION = META("gh-version") || "2.3.2";
+  const VERSION = META("gh-version") || "2.4.0";
   const EXTENSION_ID = META("gh-extension-id");
   const BRIDGE_TOKEN = META("gh-bridge-token");
 
@@ -81,6 +81,7 @@
 
   const SOURCE_NAMES = { epic: "Epic Games", steam: "Steam", gog: "GOG", indiegala: "IndieGala" };
   const SOURCE_ORDER = ["epic", "steam", "gog", "indiegala"];
+  const RELEASES_URL = "https://github.com/mustafa-alnafaai/ghanima/releases";
   const STORE_LOGOS = { epic: "E", steam: "ST", gog: "G", indiegala: "IG" };
   const RECORD_PLATFORM_KEYS = { "Epic Games": "epic", Steam: "steam", GOG: "gog", IndieGala: "indiegala" };
   const TYPE_LABELS = {
@@ -252,6 +253,8 @@
     hourglass:
       '<path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
+    bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>',
+    download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
   };
 
   function icon(name, extraClass) {
@@ -302,7 +305,13 @@
     view: "offers",
     offers: [],
     upcoming: [],
-    settings: { auto_refresh_minutes: 30, auto_open_new: false },
+    settings: {
+      auto_refresh_minutes: 30,
+      auto_open_new: false,
+      background_mode: true,
+      notify_claims: false,
+      onboarding_dismissed: false,
+    },
     last_scan: null,
     last_attempt: null,
     source_status: {},
@@ -326,12 +335,23 @@
       claimStore: "all",
       claimState: "all",
       eventLimit: 40,
+      offerSort: "ending",
+      librarySort: "status",
     },
   };
 
   let timersStarted = false;
   let autoRefreshTimer = null;
   let bootInFlight = false;
+  const DEFAULT_SETTINGS = {
+    auto_refresh_minutes: 30,
+    auto_open_new: false,
+    background_mode: true,
+    notify_claims: false,
+    onboarding_dismissed: false,
+  };
+  const updateUi = { busy: false, result: null };
+  const notificationUi = { historyKeys: null, healthKeys: null };
   const bridge = {
     available: false,
     checked: false,
@@ -871,7 +891,9 @@
   }
 
   function unclaimedActiveCount(now) {
-    return activeOffers(now).filter(function (offer) { return !isClaimed(offer); }).length;
+    return activeOffers(now).filter(function (offer) {
+      return !isClaimed(offer) && offer.claimable !== false;
+    }).length;
   }
 
   function libraryCounts(now) {
@@ -909,26 +931,62 @@
   function filteredActiveOffers(now) {
     const f = state.filters;
     const query = normalize(f.query);
-    return state.offers
+    const list = state.offers
       .filter((offer) => isLive(offer, now))
       .filter((offer) => f.stores.has(storeKey(offer)))
       .filter((offer) => f.type === "all" || typeCategory(offer) === f.type)
-      .filter((offer) => matchesQuery(offer, query))
-      .sort((a, b) => {
+      .filter((offer) => matchesQuery(offer, query));
+    return list.sort((a, b) => {
+      if (f.offerSort === "newest") {
+        const af = Date.parse(a.fetched_at || a.first_seen || "") || 0;
+        const bf = Date.parse(b.fetched_at || b.first_seen || "") || 0;
+        if (af !== bf) return bf - af;
+      } else if (f.offerSort === "discount") {
+        const ad = Number(a.discount_percent) || 0;
+        const bd = Number(b.discount_percent) || 0;
+        if (ad !== bd) return bd - ad;
+      } else if (f.offerSort === "title") {
+        const byTitle = String(a.title || "").localeCompare(String(b.title || ""), "ar");
+        if (byTitle !== 0) return byTitle;
+      } else {
         const ae = endTime(a);
         const be = endTime(b);
         if (ae !== be) return ae - be;
-        return String(a.title || "").localeCompare(String(b.title || ""), "ar");
-      });
+      }
+      return String(a.title || "").localeCompare(String(b.title || ""), "ar");
+    });
   }
 
   function filteredLibraryOffers(now) {
     const f = state.filters;
     const query = normalize(f.query);
-    return state.offers
+    const statusRank = { available: 0, claimed: 1, ended: 2 };
+    const list = state.offers
       .filter((offer) => f.stores.has(storeKey(offer)))
       .filter((offer) => f.libraryStatus === "all" || effectiveStatus(offer, now) === f.libraryStatus)
       .filter((offer) => matchesQuery(offer, query));
+    return list.sort((a, b) => {
+      if (f.librarySort === "title") {
+        return String(a.title || "").localeCompare(String(b.title || ""), "ar");
+      }
+      if (f.librarySort === "newest") {
+        const af = Date.parse(a.first_seen || a.fetched_at || "") || 0;
+        const bf = Date.parse(b.first_seen || b.fetched_at || "") || 0;
+        if (af !== bf) return bf - af;
+      } else if (f.librarySort === "ending") {
+        const ae = endTime(a);
+        const be = endTime(b);
+        if (ae !== be) return ae - be;
+      } else {
+        const ar = statusRank[effectiveStatus(a, now)] ?? 3;
+        const br = statusRank[effectiveStatus(b, now)] ?? 3;
+        if (ar !== br) return ar - br;
+        const ae = endTime(a);
+        const be = endTime(b);
+        if (ae !== be) return ae - be;
+      }
+      return String(a.title || "").localeCompare(String(b.title || ""), "ar");
+    });
   }
 
   function computeSignature(now) {
@@ -979,15 +1037,145 @@
     return data;
   }
 
+  // ------------------------------------------------------------------ notifications
+  function notificationsSupported() {
+    return typeof window.Notification === "function";
+  }
+
+  function notificationsAllowed() {
+    return (
+      state.settings.notify_claims === true &&
+      notificationsSupported() &&
+      window.Notification.permission === "granted"
+    );
+  }
+
+  function showSystemNotification(title, body, tag) {
+    if (!notificationsAllowed()) return false;
+    try {
+      const notice = new window.Notification(title, {
+        body: body,
+        tag: tag,
+        icon: "/static/logo.png",
+      });
+      notice.onclick = function () {
+        try {
+          window.focus();
+          switchView("activity");
+        } catch (err) {
+          window.location.reload();
+        }
+        notice.close();
+      };
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function recentClaimTime(claim) {
+    const value = claim && (claim.claimed_at || claim.updated_at);
+    const parsed = Date.parse(value || "");
+    return Number.isFinite(parsed) ? Date.now() - parsed : Number.POSITIVE_INFINITY;
+  }
+
+  function claimNeedsAttention(stateName) {
+    return stateName === "failed" || stateName === "needs_login";
+  }
+
+  function notifyClaimTransition(previous, current) {
+    if (!current || !previous) return;
+    const before = previous.state;
+    const after = current.state;
+    if (!after || before === after) return;
+    const title = localizeData(current.title) || tr("عرض مجاني");
+    const fromPending = before === "pending";
+    const freshEngineClaim =
+      (after === "claimed" || after === "verified" || after === "unverified") &&
+      current.origin === "engine" &&
+      !current.legacy &&
+      before !== "claimed" &&
+      before !== "verified" &&
+      before !== "unverified" &&
+      recentClaimTime(current) <= 15 * 60 * 1000;
+    if (!fromPending && !freshEngineClaim) return;
+    if (claimNeedsAttention(after)) {
+      showSystemNotification(
+        tr("غنيمة تحتاج انتباهك"),
+        tr("تعذّر استلام «{title}». افتح النشاط لمعرفة السبب.", { title: title }),
+        "ghanima-claim-" + (current.offer_id || title)
+      );
+      return;
+    }
+    if (after === "claimed" || after === "verified" || after === "unverified") {
+      showSystemNotification(
+        tr("تم استلام «{title}»", { title: title }),
+        after === "verified"
+          ? tr("المتجر أكد أن اللعبة صارت في حسابك.")
+          : tr("افتح النشاط لتفاصيل الاستلام."),
+        "ghanima-claim-" + (current.offer_id || title)
+      );
+    }
+  }
+
+  function maybeNotifyClaimChanges(previousClaims, nextClaims) {
+    if (!previousClaims || !nextClaims) return;
+    Object.keys(nextClaims).forEach(function (offerId) {
+      const current = nextClaims[offerId];
+      const previous = previousClaims[offerId] || {};
+      if (!current || typeof current !== "object") return;
+      notifyClaimTransition(Object.assign({ offer_id: offerId }, previous), Object.assign({ offer_id: offerId }, current));
+    });
+  }
+
+  function healthProblemKeys(health) {
+    const keys = [];
+    if (!health || typeof health !== "object") return keys;
+    SOURCE_ORDER.forEach(function (store) {
+      const entry = health[store];
+      if (!entry || typeof entry !== "object") return;
+      ["check", "claim"].forEach(function (stage) {
+        const item = entry[stage];
+        if (!item || typeof item !== "object" || !item.problem) return;
+        keys.push(
+          [store, stage, String(item.problem), String(item.at || ""), String(item.game || "")].join("|")
+        );
+      });
+    });
+    return keys;
+  }
+
+  function maybeNotifyHealthProblems(health) {
+    const keys = healthProblemKeys(health);
+    if (notificationUi.healthKeys === null) {
+      notificationUi.healthKeys = new Set(keys);
+      return;
+    }
+    const fresh = keys.filter(function (key) { return !notificationUi.healthKeys.has(key); });
+    notificationUi.healthKeys = new Set(keys);
+    if (!fresh.length || !notificationsAllowed()) return;
+    fresh.slice(0, 3).forEach(function (key) {
+      const parts = key.split("|");
+      const store = SOURCE_NAMES[parts[0]] || parts[0];
+      showSystemNotification(
+        tr("غنيمة تحتاج انتباهك"),
+        tr("{store}: هناك خطوة أمنية أو مشكلة تحتاج تدخلك. افتح النشاط لمعرفة التفاصيل.", { store: store }),
+        "ghanima-health-" + key
+      );
+    });
+  }
+
   function applyServerState(next) {
     if (!next) return;
+    const previousClaims = state.loaded ? state.claims || {} : null;
     state.offers = Array.isArray(next.offers) ? next.offers : [];
     state.upcoming = Array.isArray(next.upcoming) ? next.upcoming : [];
-    state.settings = Object.assign({ auto_refresh_minutes: 30, auto_open_new: false }, next.settings || {});
+    state.settings = Object.assign({}, DEFAULT_SETTINGS, next.settings || {});
     state.last_scan = next.last_scan || null;
     state.last_attempt = next.last_attempt || null;
     state.source_status = next.source_status || {};
     state.claims = next.claims && typeof next.claims === "object" && !Array.isArray(next.claims) ? next.claims : {};
+    maybeNotifyClaimChanges(previousClaims, state.claims);
     state.events = Array.isArray(next.events) ? next.events : [];
     state.event_seq = Number(next.event_seq) || 0;
     state.data_dir = next.data_dir || state.data_dir;
@@ -1000,6 +1188,7 @@
   // local library through the app's own API. The payload only changes when the
   // engine's list changes, so this stays quiet on ordinary status polls.
   const engineSync = { signature: "", inFlight: false, retryAt: 0 };
+  const capabilitySync = { signature: "", inFlight: false, retryAt: 0 };
 
   function engineGamesPayload(status) {
     const games = status && status.games ? status.games : {};
@@ -1057,6 +1246,51 @@
       engineSync.retryAt = Date.now() + 8000;
     } finally {
       engineSync.inFlight = false;
+    }
+  }
+
+  function engineCapabilitiesPayload(status) {
+    const games = status && status.games ? status.games : {};
+    const lists = status && status.lists ? status.lists : {};
+    const payload = {};
+    SOURCE_ORDER.forEach(function (platform) {
+      if (lists[platform] !== true) return;
+      const links = (Array.isArray(games[platform]) ? games[platform] : [])
+        .map(function (game) { return game && typeof game.link === "string" ? game.link : null; })
+        .filter(Boolean);
+      payload[platform] = links;
+    });
+    return payload;
+  }
+
+  async function syncEngineCapabilities(status) {
+    if (!state.loaded || capabilitySync.inFlight || Date.now() < capabilitySync.retryAt) return;
+    const payload = engineCapabilitiesPayload(status);
+    const platforms = Object.keys(payload);
+    if (!platforms.length) return;
+    const signature = JSON.stringify(payload);
+    if (signature === capabilitySync.signature) return;
+    capabilitySync.inFlight = true;
+    try {
+      let latest = null;
+      for (let i = 0; i < platforms.length; i += 1) {
+        const platform = platforms[i];
+        const result = await api("/api/engine-capabilities", {
+          method: "POST",
+          body: { platform: platform, links: payload[platform] },
+        });
+        if (result && result.state) latest = result.state;
+      }
+      capabilitySync.signature = signature;
+      if (latest) {
+        applyServerState(latest);
+        bridge.autoClaimedIds = computeAutoClaimedIds(bridge.status);
+        updateBridgeUi(true);
+      }
+    } catch (err) {
+      capabilitySync.retryAt = Date.now() + 8000;
+    } finally {
+      capabilitySync.inFlight = false;
     }
   }
 
@@ -1147,6 +1381,7 @@
       return tr("جرّب مرة ثانية بعد ") + Math.ceil(seconds / 60) + tr(" دقيقة.");
     }
     if (reason === "offer_ended") return tr("انتهى هذا العرض.");
+    if (reason === "unsupported_offer") return tr("هذا العرض غير مدعوم للاستلام التلقائي. افتح صفحة المتجر واستلمه يدوياً.");
     if (reason === "already_attempted") return tr("هذي المحاولة مسجلة من قبل.");
     return tr("ما نقدر نبدأ استلام هذا العرض حالياً.");
   }
@@ -1370,7 +1605,9 @@
     bridge.status = status;
     bridge.stores = status.stores || bridge.stores;
     bridge.autoClaimedIds = computeAutoClaimedIds(status);
+    maybeNotifyHealthProblems(status.health);
     void syncEngineOffers(status);
+    void syncEngineCapabilities(status);
     void importClaimHistory(status);
 
     // Settle smart single-offer claims against the ledger. A claim-history /
@@ -1642,6 +1879,10 @@
   async function claimOffer(offerId, button) {
     const offer = state.offers.find(function (item) { return item.id === offerId; });
     if (!offer || isClaimed(offer) || bridge.pendingClaims.has(offerId)) return;
+    if (offer.claimable === false) {
+      showToast(tr("هذا العرض غير مدعوم للاستلام التلقائي. افتح صفحة المتجر واستلمه يدوياً."), "info", 5200);
+      return;
+    }
     if (!bridge.available || !bridge.status) {
       showToast(tr("محرك الاستلام التلقائي غير متصل. افتح المتجر واستلم يدوياً مؤقتاً."), "error", 5200);
       return;
@@ -1701,7 +1942,7 @@
         showToast(tr("سجّل دخولك في ") + SOURCE_NAMES[platform] + tr(" أولاً — فتحنا لك صفحة الدخول."), "info", 5600);
         openLogin(platform);
       } else if (code === "not-listed") {
-        showToast(tr("«{title}» مو بقائمة المحرك حالياً. جرّب «استلام الكل» أو افتح صفحة العرض.", { title: offer.title || tr("العرض") }), "error", 6200);
+        showToast(tr("«{title}» غير مدعوم للاستلام التلقائي (مثل بعض إضافات DLC). افتح صفحة العرض واستلمه يدوياً.", { title: offer.title || tr("العرض") }), "info", 6200);
       } else if (code === "busy") {
         showToast(tr("المحرك مشغول باستلام غيره… جرّب مرة ثانية بعد شوي."), "info", 3600);
       } else {
@@ -2020,6 +2261,60 @@
     );
   }
 
+  function offerSortOptions() {
+    return [
+      ["ending", tr("الأقرب انتهاءً")],
+      ["newest", tr("الأحدث")],
+      ["discount", tr("الأعلى خصماً")],
+      ["title", tr("الاسم أ-ي")],
+    ];
+  }
+
+  function librarySortOptions() {
+    return [
+      ["status", tr("حسب الحالة")],
+      ["ending", tr("الأقرب انتهاءً")],
+      ["newest", tr("الأحدث إضافة")],
+      ["title", tr("الاسم أ-ي")],
+    ];
+  }
+
+  function sortSelectHtml(id, current, options, label) {
+    return (
+      '<div class="select-wrap sort-select"><select id="' +
+      id +
+      '" class="select" aria-label="' +
+      esc(label) +
+      '">' +
+      options
+        .map(function (entry) {
+          return (
+            '<option value="' +
+            entry[0] +
+            '"' +
+            (entry[0] === current ? " selected" : "") +
+            ">" +
+            esc(entry[1]) +
+            "</option>"
+          );
+        })
+        .join("") +
+      "</select>" +
+      icon("chevron") +
+      "</div>"
+    );
+  }
+
+  function offerSortNote() {
+    const labels = { ending: tr("مرتبة حسب الأقرب انتهاءً"), newest: tr("مرتبة حسب الأحدث"), discount: tr("مرتبة حسب الخصم"), title: tr("مرتبة حسب الاسم") };
+    return labels[state.filters.offerSort] || labels.ending;
+  }
+
+  function librarySortNote() {
+    const labels = { status: tr("مرتبة حسب الحالة"), ending: tr("مرتبة حسب الأقرب انتهاءً"), newest: tr("مرتبة حسب الأحدث إضافة"), title: tr("مرتبة حسب الاسم") };
+    return labels[state.filters.librarySort] || labels.status;
+  }
+
   function emptyState(iconName, title, text, actions, small) {
     return (
       '<div class="empty-state"><div class="empty-icon" aria-hidden="true">' +
@@ -2299,6 +2594,102 @@
     );
   }
 
+  function onboardingHtml(now) {
+    if (!state.loaded || state.settings.onboarding_dismissed) return "";
+    const login = bridge.available && bridge.status && bridge.status.login ? bridge.status.login : {};
+    const signedIn = bridge.available && SOURCE_ORDER.some(function (source) { return login[source] === true; });
+    const manualOnly = bridge.checked && !bridge.available;
+    const firstStepDone = signedIn || manualOnly;
+    const scanned =
+      state.offers.length > 0 ||
+      !!state.last_scan ||
+      SOURCE_ORDER.some(function (source) {
+        const info = state.source_status ? state.source_status[source] : null;
+        return !!(info && info.ok);
+      });
+    const claimed = Object.keys(state.claims || {}).some(function (id) {
+      const item = state.claims[id];
+      const name = item && item.state;
+      return name === "claimed" || name === "verified" || name === "unverified" || name === "manual";
+    });
+    const claimableUnclaimed = activeOffers(now).some(function (offer) {
+      return !isClaimed(offer) && offer.claimable !== false;
+    });
+    const step = function (done, number, title, text, action) {
+      return (
+        '<li class="onboarding-step' +
+        (done ? " is-done" : "") +
+        '"><span class="onboarding-step-num" aria-hidden="true">' +
+        (done ? icon("check") : number) +
+        '</span><div class="onboarding-step-copy"><strong>' +
+        esc(title) +
+        "</strong><p>" +
+        esc(text) +
+        "</p></div>" +
+        (action || "") +
+        "</li>"
+      );
+    };
+    const connectAction =
+      !signedIn && bridge.available
+        ? '<button type="button" class="btn btn-primary btn-small" data-action="connect-accounts">' +
+          icon("login") +
+          tr("تسجيل الدخول</button>")
+        : "";
+    const scanAction = !scanned
+      ? '<button type="button" class="btn btn-secondary btn-small" data-action="refresh">' +
+        icon("refresh") +
+        tr("فحص العروض</button>")
+      : "";
+    const claimAction =
+      !claimed && claimableUnclaimed && bridge.available
+        ? '<button type="button" class="btn btn-primary btn-small" data-action="claim-now">' +
+          icon("gift") +
+          tr("استلام الكل</button>")
+        : "";
+    return (
+      tr('<section class="onboarding-card" aria-labelledby="onboarding-title">') +
+      tr('<div class="onboarding-head"><div><span class="onboarding-kicker">ابدأ هنا</span>') +
+      tr('<h2 class="onboarding-title" id="onboarding-title">ثلاث خطوات وتصير جاهز.</h2>') +
+      tr('<p class="onboarding-desc">غنيمة تستلم عنك العروض المجانية. خلّص الخطوات مرة وحدة، وبعدها خليها علينا.</p></div>') +
+      '<button type="button" class="btn btn-secondary btn-small" data-action="dismiss-onboarding">' +
+      icon("close") +
+      tr("إخفاء الدليل</button></div>") +
+      '<ol class="onboarding-steps">' +
+      step(
+        firstStepDone,
+        "1",
+        tr("سجّل دخولك للمتاجر"),
+        manualOnly
+          ? tr("المحرك غير متصل حالياً؛ تقدر تفتح المتاجر وتستلم يدوياً. جرّب إعادة فتح التطبيق من الاختصار.")
+          : tr("سجّل مرة وحدة في المتاجر التي تستخدمها: Epic Games وSteam وGOG وIndieGala. كلمات مرورك لا تمر عبر غنيمة."),
+        connectAction
+      ) +
+      step(
+        scanned,
+        "2",
+        tr("افحص العروض المجانية"),
+        tr("اضغط فحص، أو خلي التحديث التلقائي يجيب كل عرض مجاني جديد إلى مكتبتك."),
+        scanAction
+      ) +
+      step(
+        claimed,
+        "3",
+        tr("استلم أول لعبة"),
+        claimableUnclaimed
+          ? tr("اضغط استلام الكل أو استلم لعبة بعينها من بطاقتها. تقدر تتابع النتيجة في النشاط والسجل.")
+          : tr("أول ما يظهر عرض قابل للاستلام اضغط استلم. النتيجة الحقيقية تظهر في مكتبتك ونشاطك."),
+        claimAction
+      ) +
+      tr('</ol><p class="onboarding-note">') +
+      icon("info") +
+      (state.settings.background_mode
+        ? tr("وضع الخلفية مفعّل: تقدر تخفي النافذة أو تسكّرها وتبقى غنيمة شغالة من شريط النظام. للإيقاف الكامل اختر «خروج» من أيقونته.")
+        : tr("أبقِ نافذة غنيمة مفتوحة؛ إغلاقها يوقف الاستلام التلقائي.")) +
+      "</p></section>"
+    );
+  }
+
   function renderOffersView() {
     const now = Date.now();
     const active = activeOffers(now);
@@ -2311,8 +2702,11 @@
     const mode = bridgeMode(now);
     const scanNote = state.scanning
       ? tr("جاري الفحص الآن...")
-      : tr("مرتبة حسب الأقرب انتهاءً");
+      : offerSortNote();
     const openAllDisabled = unclaimed.length === 0 ? " disabled" : "";
+    const unsupportedUnclaimed = active.filter(function (offer) {
+      return !isClaimed(offer) && offer.claimable === false;
+    });
     const refreshDisabled = state.scanning || state.booting ? " disabled" : "";
     const refreshButton =
       '<button type="button" class="btn btn-primary' +
@@ -2371,7 +2765,9 @@
         unclaimed.length +
         ")</button>";
     } else {
-      sub = tr("كل العروض المجانية الحالية صارت في حسابك. أول ما يظهر عرض جديد راح نستلمه تلقائياً.");
+      sub = unsupportedUnclaimed.length
+        ? tr("ما في عروض مدعومة للاستلام التلقائي حالياً. العروض غير المدعومة تبقى متاحة للفتح والاستلام اليدوي.")
+        : tr("كل العروض المجانية الحالية صارت في حسابك. أول ما يظهر عرض جديد راح نستلمه تلقائياً.");
       actions =
         '<button type="button" class="btn btn-secondary" data-action="claim-now">' +
         icon("refresh") +
@@ -2380,6 +2776,7 @@
     return (
       extensionNotice() +
       (active.length ? sourceNotice() : "") +
+      onboardingHtml(now) +
       '<section class="hero hero-auto mode-' +
       mode +
       '"><div class="hero-copy"><div class="hero-topline"><span class="eyebrow">' +
@@ -2437,7 +2834,9 @@
       typeChips +
       tr('</div><div class="filter-group" role="group" aria-label="المتجر">') +
       storeChips() +
-      "</div></div></div>"
+      "</div>" +
+      sortSelectHtml("offerSortSelect", state.filters.offerSort, offerSortOptions(), tr("ترتيب العروض")) +
+      "</div></div>"
     );
   }
 
@@ -2536,6 +2935,16 @@
     const busy =
       hasBridge && bridge.status && (bridge.status.isClaiming || bridge.triggerInFlight || bridge.pendingStart);
     const pendingHere = bridge.pendingClaims.has(offer.id);
+    const terminalClaim = claimState === "verified" || claimState === "unverified" || claimState === "claimed" || claimState === "manual";
+    if (offer.claimable === false && !terminalClaim && !claimed && !autoClaimed) {
+      return (
+        openButton +
+        '<span class="capability-note">' +
+        icon("info") +
+        tr("استلام يدوي فقط") +
+        "</span>"
+      );
+    }
     if (claimState === "failed") {
       if (hasBridge && live) {
         if (pendingHere) claimButton = claimLoadingButtonHtml(tr("جاري الاستلام..."));
@@ -2792,7 +3201,9 @@
       statusChips +
       tr('</div><div class="filter-group" role="group" aria-label="المتجر">') +
       storeChips() +
-      "</div></div></div>"
+      "</div>" +
+      sortSelectHtml("librarySortSelect", state.filters.librarySort, librarySortOptions(), tr("ترتيب المكتبة")) +
+      "</div></div>"
     );
   }
 
@@ -2816,7 +3227,7 @@
       !!normalize(state.filters.query) ||
       state.filters.libraryStatus !== "all" ||
       state.filters.stores.size < SOURCE_ORDER.length;
-    const heading = sectionHeading(tr("محفوظاتك"), list.length, tr("مرتبة حسب الحالة"));
+    const heading = sectionHeading(tr("محفوظاتك"), list.length, librarySortNote());
     if (!list.length) {
       return (
         heading +
@@ -3261,6 +3672,13 @@
     const platform = String(claim.platform || (offer ? storeKey(offer) : ""));
     const login = hasBridge && bridge.status.login ? bridge.status.login[platform] : null;
     const pendingHere = !!(offer && bridge.pendingClaims.has(offer.id));
+    if (
+      offer &&
+      offer.claimable === false &&
+      (claimState === "failed" || claimState === "needs_login" || claimState === "pending")
+    ) {
+      return '<span class="capability-note">' + icon("info") + tr("استلام يدوي فقط") + "</span>";
+    }
     if (claimState === "failed") {
       // Synthetic engine-history entries have no library offer to retry.
       if (!offer || !isLive(offer, now) || !hasBridge) return "";
@@ -3628,6 +4046,145 @@
     }).join("");
   }
 
+  function settingSwitchRow(id, setting, label, help, checked) {
+    const helpId = id + "Help";
+    return (
+      '<div class="setting-row"><div class="setting-copy"><label class="setting-label" for="' +
+      id +
+      '">' +
+      esc(label) +
+      '</label><p class="setting-help" id="' +
+      helpId +
+      '">' +
+      esc(help) +
+      '</p></div><label class="switch"><input type="checkbox" id="' +
+      id +
+      '" data-setting="' +
+      setting +
+      '" aria-describedby="' +
+      helpId +
+      '" aria-label="' +
+      esc(label) +
+      '"' +
+      (checked ? " checked" : "") +
+      '><span class="switch-track" aria-hidden="true"></span></label></div>'
+    );
+  }
+
+  function notificationPermissionHelp() {
+    if (!notificationsSupported()) return tr("هذا المتصفح ما يدعم الإشعارات.");
+    if (window.Notification.permission === "granted") return tr("الإشعارات مسموح بها من المتصفح.");
+    if (window.Notification.permission === "denied") {
+      return tr("الإشعارات مرفوضة من إعدادات المتصفح أو Windows. اسمح بها من هناك ثم أعد تشغيل غنيمة.");
+    }
+    return tr("أول مرة تفعّل الإشعارات راح يطلب المتصفح الإذن.");
+  }
+
+  function updateStatusHtml() {
+    if (updateUi.busy) {
+      return '<p class="setting-help update-status" role="status">' + esc(tr("جاري فحص التحديثات...")) + "</p>";
+    }
+    const result = updateUi.result;
+    if (!result) return "";
+    if (!result.ok) {
+      const message = localizeServerError(result.error) || tr("تعذر فحص التحديثات حالياً. جرّب لاحقاً.");
+      return '<p class="setting-help update-status is-error" role="status">' + esc(message) + "</p>";
+    }
+    const link = safeLink(result.release_url) || RELEASES_URL;
+    if (result.update_available) {
+      return (
+        '<p class="setting-help update-status is-available" role="status">' +
+        esc(tr("يتوفر إصدار أحدث: {version}", { version: "v" + String(result.latest_version || "") })) +
+        ' · <a class="inline-link" href="' +
+        esc(link) +
+        '" target="_blank" rel="noopener noreferrer">' +
+        esc(tr("افتح صفحة الإصدار")) +
+        "</a></p>"
+      );
+    }
+    return (
+      '<p class="setting-help update-status" role="status">' +
+      esc(tr("أنت تستخدم أحدث إصدار متاح ({version}).", { version: "v" + String(result.current_version || VERSION) })) +
+      ' · <a class="inline-link" href="' +
+      esc(link) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      esc(tr("صفحة الإصدارات")) +
+      "</a></p>"
+    );
+  }
+
+  function settingsExtrasHtml() {
+    const background = state.settings.background_mode === true;
+    const notify = state.settings.notify_claims === true;
+    const onboardingDismissed = state.settings.onboarding_dismissed === true;
+    return (
+      tr('<section class="settings-card" aria-label="التشغيل في الخلفية والإشعارات"><div class="settings-head"><span class="settings-icon gold" aria-hidden="true">') +
+      icon("bolt") +
+      tr('</span><div><h2 class="settings-title">التشغيل في الخلفية والإشعارات</h2><p class="settings-desc">اختر كيف تستمر غنيمة بالعمل وكيف تنبّهك لما يهم.</p></div></div>') +
+      '<div class="settings-body">' +
+      settingSwitchRow(
+        "backgroundModeToggle",
+        "background_mode",
+        tr("ابقَ شغّالاً في شريط النظام"),
+        tr("يبقى المحرك شغّالاً بعد إخفاء النافذة أو إغلاقها، وتقدر تفتح غنيمة أو تخرج من أيقونة شريط النظام."),
+        background
+      ) +
+      (background
+        ? '<div class="settings-actions"><button type="button" class="btn btn-secondary btn-small" data-action="hide-to-tray">' +
+          icon("bolt") +
+          tr("إخفاء النافذة إلى شريط النظام</button></div>")
+        : "") +
+      settingSwitchRow(
+        "notifyClaimsToggle",
+        "notify_claims",
+        tr("إشعارات الاستلام"),
+        notificationPermissionHelp() +
+          " " +
+          tr("ننبّهك عند اكتمال الاستلام أو عندما يحتاج المتجر إلى تدخلك."),
+        notify
+      ) +
+      (onboardingDismissed
+        ? '<div class="settings-actions"><button type="button" class="btn btn-secondary btn-small" data-action="show-onboarding">' +
+          icon("sparkles") +
+          tr("إظهار دليل البدء مرة ثانية</button></div>")
+        : "") +
+      "</div></section>" +
+      tr('<section class="settings-card" aria-label="التحديثات والتشخيصات"><div class="settings-head"><span class="settings-icon blue" aria-hidden="true">') +
+      icon("download") +
+      tr('</span><div><h2 class="settings-title">التحديثات والتشخيصات</h2><p class="settings-desc">افحص وجود إصدار جديد، أو جهّز تقريراً تشخيصياً محلياً للمساعدة.</p></div></div>') +
+      '<div class="settings-body">' +
+      tr('<div class="setting-row"><div class="setting-copy"><span class="setting-label">إصدار Ghanima</span><p class="setting-help">تنسخ الإصلاحات والأمان تلقائياً مع كل إصدار؛ التثبيت التلقائي غير مفعّل قبل توفر إصدارات موقّعة.</p></div><span class="version-pill">v') +
+      esc(VERSION) +
+      "</span></div>" +
+      '<div class="settings-actions">' +
+      '<button type="button" class="btn btn-primary btn-small' +
+      (updateUi.busy ? " is-loading" : "") +
+      '" data-action="check-updates"' +
+      (updateUi.busy ? " disabled" : "") +
+      ">" +
+      icon("refresh", updateUi.busy ? "refresh-icon" : "") +
+      esc(updateUi.busy ? tr("جاري فحص التحديثات...") : tr("فحص التحديثات")) +
+      "</button>" +
+      '<a class="btn btn-secondary btn-small" href="' +
+      RELEASES_URL +
+      '" target="_blank" rel="noopener noreferrer">' +
+      icon("external") +
+      tr("فتح صفحة الإصدارات</a>") +
+      "</div>" +
+      updateStatusHtml() +
+      tr('<p class="setting-help">الفحص يطلب صفحة الإصدارات العامة من GitHub فقط، بدون إرسال أي معرف شخصي. لا يقوم بتنزيل أو تثبيت أي ملف.</p>') +
+      tr('<div class="setting-row"><div class="setting-copy"><span class="setting-label">تقرير التشخيص</span><p class="setting-help">يشمل إصدار التطبيق وإحصاءات محلية وحالة المتاجر — بدون عناوين العروض أو الروابط أو الجلسات أو الرموز.</p></div></div>') +
+      '<div class="settings-actions">' +
+      '<button type="button" class="btn btn-secondary btn-small" data-action="diagnostics-copy">' +
+      icon("info") +
+      tr("نسخ التشخيصات</button>") +
+      '<button type="button" class="btn btn-secondary btn-small" data-action="diagnostics-download">' +
+      icon("download") +
+      tr("تنزيل التشخيصات</button>") +
+      "</div></div></section>"
+    );
+  }
+
   function renderSettingsView() {
     const autoRefresh = Number(state.settings.auto_refresh_minutes);
     const options = REFRESH_OPTIONS.map(function (entry) {
@@ -3685,6 +4242,7 @@
       '<button type="button" class="lang-btn' + (LANG === "ar" ? " is-active" : "") + '" data-lang="ar" lang="ar" aria-pressed="' + (LANG === "ar") + tr('">العربية</button>') +
       '<button type="button" class="lang-btn' + (LANG === "en" ? " is-active" : "") + '" data-lang="en" lang="en" aria-pressed="' + (LANG === "en") + '">English</button>' +
       '</div><p class="setting-help">' + tr("اللغة المختارة تنحفظ وتنطبق في المرة الجاية أيضاً.") + '</p></div></section>' +
+      settingsExtrasHtml() +
       tr('<section class="settings-card" aria-label="البيانات والخصوصية"><div class="settings-head"><span class="settings-icon blue" aria-hidden="true">') +
       icon("shield") +
       tr('</span><div><h2 class="settings-title">البيانات والخصوصية</h2><p class="settings-desc">كل شي محلي على جهازك: مكتبة العروض داخل library.json، وجلسات المتاجر داخل ملف تعريف Edge الخاص بغنيمة. ما نطلب كلمة مرورك ولا نرسلها لأي طرف.</p></div></div>') +
@@ -3695,7 +4253,12 @@
       "</code></div>" +
       '<div class="settings-actions"><button type="button" class="btn btn-secondary btn-small" data-action="open-data-folder">' +
       icon("folder") +
-      tr("فتح مجلد البيانات</button></div>") +
+      tr("فتح مجلد البيانات</button>") +
+      '<button type="button" class="btn btn-secondary btn-small" data-action="sessions-clear">' +
+      icon("shield") +
+      tr("تسجيل الخروج من المتاجر</button>") +
+      "</div>" +
+      tr('<p class="setting-help">تسجيل الخروج يحذف ملفات تعريف الارتباط وبيانات تسجيل الدخول من ملف تعريف غنيمة، ثم يعيد فتح النافذة. مكتبتك وإعداداتك تبقى، وقد تحتاج لإعادة اختيار اللغة.</p>') +
       tr('<p class="setting-help">لا تشارك مجلد data مع أحد: ملف تعريف المتصفح بداخله جلسات دخول متاجرك.</p>') +
       '<div class="version-row">' +
       enginePill +
@@ -3766,7 +4329,7 @@
     if (state.view === "offers") {
       const container = document.getElementById("offersResults");
       if (container) {
-        const note = state.scanning ? tr("جاري الفحص الآن...") : tr("مرتبة حسب الأقرب انتهاءً");
+        const note = state.scanning ? tr("جاري الفحص الآن...") : offerSortNote();
         container.innerHTML = offersResultsHtml(now, note);
         bindImages(container);
       }
@@ -3913,6 +4476,179 @@
     }
   }
 
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) {
+      // Fall back to a temporary textarea below.
+    }
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.inset = "0";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      return copied;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function setOnboardingDismissed(dismissed, button) {
+    if (button) button.disabled = true;
+    try {
+      const result = await api("/api/settings", {
+        method: "POST",
+        body: { settings: { onboarding_dismissed: dismissed } },
+      });
+      applyServerState(result.state);
+      if (!dismissed) state.view = "offers";
+      renderSidebar();
+      renderActiveView({ preserveScroll: dismissed });
+      showToast(
+        dismissed
+          ? tr("أخفينا دليل البدء. تقدر ترجّعه من الإعدادات.")
+          : tr("رجّعنا دليل البدء."),
+        "success",
+        3000
+      );
+    } catch (error) {
+      if (button) button.disabled = false;
+      handleError(error);
+    }
+  }
+
+  async function checkForUpdates(button) {
+    if (updateUi.busy) return;
+    updateUi.busy = true;
+    updateUi.result = null;
+    renderActiveView({ preserveScroll: true });
+    try {
+      const result = await api("/api/update-check", { method: "POST", body: { force: true } });
+      updateUi.result =
+        result && typeof result === "object"
+          ? result
+          : { ok: false, error: tr("تعذر فحص التحديثات حالياً. جرّب لاحقاً.") };
+    } catch (error) {
+      updateUi.result = { ok: false, error: error && error.message ? error.message : tr("تعذر فحص التحديثات حالياً. جرّب لاحقاً.") };
+    } finally {
+      updateUi.busy = false;
+      renderActiveView({ preserveScroll: true });
+    }
+  }
+
+  async function fetchDiagnosticsText() {
+    const result = await api("/api/diagnostics");
+    if (!result || !result.ok || !result.report) {
+      throw new Error(tr("تعذر تجهيز تقرير التشخيصات."));
+    }
+    return JSON.stringify(result.report, null, 2);
+  }
+
+  async function copyDiagnostics(button) {
+    if (button) button.disabled = true;
+    try {
+      const text = await fetchDiagnosticsText();
+      const copied = await copyTextToClipboard(text);
+      showToast(
+        copied ? tr("تم نسخ تقرير التشخيصات.") : tr("تعذر النسخ التلقائي. نزّل التقرير بدلاً منه."),
+        copied ? "success" : "info",
+        4200
+      );
+    } catch (error) {
+      handleError(error, tr("تعذر تجهيز تقرير التشخيصات."));
+    } finally {
+      if (button && button.isConnected) button.disabled = false;
+    }
+  }
+
+  async function downloadDiagnostics(button) {
+    if (button) button.disabled = true;
+    try {
+      const text = await fetchDiagnosticsText();
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ghanima-diagnostics-" + VERSION + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      showToast(tr("نزّلنا تقرير التشخيصات."), "success", 3200);
+    } catch (error) {
+      handleError(error, tr("تعذر تجهيز تقرير التشخيصات."));
+    } finally {
+      if (button && button.isConnected) button.disabled = false;
+    }
+  }
+
+  async function hideToTray(button) {
+    if (button) button.disabled = true;
+    try {
+      await api("/api/background/hide", { method: "POST", body: {} });
+    } catch (error) {
+      if (button) button.disabled = false;
+      handleError(error, tr("تعذر إخفاء النافذة إلى شريط النظام."));
+    }
+  }
+
+  async function clearStoreSessions(button) {
+    const confirmed = window.confirm(
+      tr("رح نسكّر نوافذ غنيمة مؤقتاً ونحذف ملفات تعريف الارتباط وبيانات تسجيل الدخول من ملف تعريفها، ثم نعيد فتح النافذة. مكتبتك تبقى، لكن المتاجر راح تطلب منك تسجيل الدخول من جديد. نكمّل؟")
+    );
+    if (!confirmed) return;
+    if (button) button.disabled = true;
+    try {
+      await api("/api/sessions/clear", { method: "POST", body: { confirm: true } });
+      showToast(tr("بدأ تسجيل الخروج… راح نعيد فتح غنيمة بعد لحظات."), "info", 4200);
+    } catch (error) {
+      if (button) button.disabled = false;
+      handleError(error, tr("تعذر تسجيل الخروج من المتاجر حالياً."));
+    }
+  }
+
+  async function setNotificationsEnabled(enabled, control) {
+    if (!enabled) {
+      await saveSettings({ notify_claims: false }, control);
+      return;
+    }
+    if (!notificationsSupported()) {
+      if (control) control.checked = false;
+      showToast(tr("هذا المتصفح ما يدعم الإشعارات."), "info", 3600);
+      return;
+    }
+    if (window.Notification.permission === "denied") {
+      if (control) control.checked = false;
+      showToast(tr("الإشعارات مرفوضة من إعدادات المتصفح أو Windows."), "info", 4200);
+      renderActiveView({ preserveScroll: true });
+      return;
+    }
+    if (window.Notification.permission === "default") {
+      let permission = "denied";
+      try {
+        permission = await window.Notification.requestPermission();
+      } catch (err) {
+        permission = "denied";
+      }
+      if (permission !== "granted") {
+        if (control) control.checked = false;
+        showToast(tr("ما انمنح إذن الإشعارات."), "info", 3600);
+        renderActiveView({ preserveScroll: true });
+        return;
+      }
+    }
+    await saveSettings({ notify_claims: true }, control);
+  }
+
   async function saveSettings(patch, control) {
     if (control) control.disabled = true;
     try {
@@ -4025,6 +4761,34 @@
         openDataFolder(actionButton);
         return;
       }
+      if (action === "dismiss-onboarding") {
+        setOnboardingDismissed(true, actionButton);
+        return;
+      }
+      if (action === "show-onboarding") {
+        setOnboardingDismissed(false, actionButton);
+        return;
+      }
+      if (action === "check-updates") {
+        checkForUpdates(actionButton);
+        return;
+      }
+      if (action === "diagnostics-copy") {
+        copyDiagnostics(actionButton);
+        return;
+      }
+      if (action === "diagnostics-download") {
+        downloadDiagnostics(actionButton);
+        return;
+      }
+      if (action === "hide-to-tray") {
+        hideToTray(actionButton);
+        return;
+      }
+      if (action === "sessions-clear") {
+        clearStoreSessions(actionButton);
+        return;
+      }
       if (action === "clear-search") {
         state.filters.query = "";
         renderActiveView({ preserveScroll: true });
@@ -4079,6 +4843,12 @@
   function onDocumentChange(event) {
     const target = event.target;
     if (!target) return;
+    const settingKey = target.dataset ? target.dataset.setting : "";
+    if (settingKey) {
+      if (settingKey === "notify_claims") setNotificationsEnabled(target.checked, target);
+      else saveSettings({ [settingKey]: target.checked }, target);
+      return;
+    }
     if (target.id === "autoRefreshSelect") {
       saveSettings({ auto_refresh_minutes: Number(target.value) }, target);
     } else if (target.id === "claimStoreFilter") {
@@ -4087,6 +4857,18 @@
     } else if (target.id === "claimStateFilter") {
       state.filters.claimState = target.value;
       renderActiveView({ preserveScroll: true });
+    } else if (target.id === "offerSortSelect") {
+      if (["ending", "newest", "discount", "title"].includes(target.value)) {
+        state.filters.offerSort = target.value;
+        try { localStorage.setItem("gh-sort-offers", target.value); } catch (err) {}
+        renderListOnly();
+      }
+    } else if (target.id === "librarySortSelect") {
+      if (["status", "ending", "newest", "title"].includes(target.value)) {
+        state.filters.librarySort = target.value;
+        try { localStorage.setItem("gh-sort-library", target.value); } catch (err) {}
+        renderListOnly();
+      }
     }
   }
 
@@ -4276,6 +5058,12 @@
   function init() {
     applyStaticTranslations();
     bindLanguageSwitch();
+    try {
+      const offerSort = localStorage.getItem("gh-sort-offers");
+      if (["ending", "newest", "discount", "title"].includes(offerSort)) state.filters.offerSort = offerSort;
+      const librarySort = localStorage.getItem("gh-sort-library");
+      if (["status", "ending", "newest", "title"].includes(librarySort)) state.filters.librarySort = librarySort;
+    } catch (err) {}
     bindEvents();
     state.booting = true;
     renderSidebar();

@@ -33,6 +33,8 @@ from .claims import (
     valid_attempt_id,
 )
 from .adapters import (
+    capability_for,
+    capability_key,
     engine_allowed_hosts,
     engine_labels,
     engine_platforms,
@@ -45,8 +47,19 @@ SCHEMA_VERSION = 2
 SETTINGS_DEFAULTS: dict[str, Any] = {
     "auto_refresh_minutes": 30,
     "auto_open_new": False,
+    "background_mode": True,
+    "notify_claims": False,
+    "onboarding_dismissed": False,
 }
+BOOLEAN_SETTINGS = (
+    "auto_open_new",
+    "background_mode",
+    "notify_claims",
+    "onboarding_dismissed",
+)
 ALLOWED_REFRESH_MINUTES = (0, 15, 30, 60, 120)
+_CAPABILITY_PLATFORMS = frozenset({"epic", "steam", "gog", "indiegala"})
+_CAPABILITY_LIMIT = 2000
 # Cross-scan backoff for a failing store fetch (display + Retry-After).
 _SCAN_RETRY_BASE_S = 30
 _SCAN_RETRY_CAP_S = 900
@@ -106,6 +119,7 @@ def _default_state() -> dict[str, Any]:
         "claims": {},
         "events": [],
         "event_seq": 0,
+        "engine_capabilities": {},
     }
 
 
@@ -159,6 +173,7 @@ class Store:
         state.setdefault("claims", {})
         state.setdefault("events", [])
         state.setdefault("event_seq", 0)
+        state.setdefault("engine_capabilities", {})
         if not isinstance(state.get("library"), dict):
             state["library"] = {}
         if not isinstance(state.get("upcoming"), list):
@@ -167,6 +182,24 @@ class Store:
             state["source_status"] = {}
         if not isinstance(state.get("claims"), dict):
             state["claims"] = {}
+        raw_capabilities = state.get("engine_capabilities")
+        capabilities: dict[str, Any] = {}
+        if isinstance(raw_capabilities, dict):
+            for platform, entry in raw_capabilities.items():
+                if platform not in _CAPABILITY_PLATFORMS or not isinstance(entry, dict):
+                    continue
+                raw_keys = entry.get("keys")
+                keys = [
+                    key
+                    for key in (raw_keys if isinstance(raw_keys, list) else [])
+                    if isinstance(key, str) and key and len(key) <= 300
+                ][:_CAPABILITY_LIMIT]
+                checked_at = entry.get("checked_at")
+                capabilities[platform] = {
+                    "keys": sorted(set(keys)),
+                    "checked_at": checked_at if isinstance(checked_at, str) else None,
+                }
+        state["engine_capabilities"] = capabilities
         # Event log: keep only well-formed entries with a positive sequence,
         # ordered and capped; the sequence never goes backwards.
         events_by_seq: dict[int, dict[str, Any]] = {}
@@ -206,7 +239,8 @@ class Store:
         merged.update({k: v for k, v in settings.items() if k in SETTINGS_DEFAULTS})
         if merged.get("auto_refresh_minutes") not in ALLOWED_REFRESH_MINUTES:
             merged["auto_refresh_minutes"] = SETTINGS_DEFAULTS["auto_refresh_minutes"]
-        merged["auto_open_new"] = bool(merged.get("auto_open_new", False))
+        for key in BOOLEAN_SETTINGS:
+            merged[key] = bool(merged.get(key, SETTINGS_DEFAULTS[key]))
         state["settings"] = merged
         for offer in state["library"].values():
             if not isinstance(offer, dict):
@@ -418,6 +452,49 @@ class Store:
             item["status"] = "available"
         return item
 
+    def _claimability_locked(self, offer: dict[str, Any]) -> bool | None:
+        platform = normalize_platform(offer.get("source"))
+        if platform not in _CAPABILITY_PLATFORMS:
+            return None
+        entry = (self.state.get("engine_capabilities") or {}).get(platform)
+        keys: set[str] | None = None
+        if isinstance(entry, dict) and isinstance(entry.get("keys"), list):
+            keys = {key for key in entry["keys"] if isinstance(key, str)}
+        return capability_for(platform, offer, keys)
+
+    def claimability(self, offer_id: str) -> bool | None:
+        """Return True/False/None for one offer without exposing raw state."""
+        with self._lock:
+            record = self.state["library"].get(offer_id)
+            if record is None:
+                raise KeyError(offer_id)
+            return self._claimability_locked(record)
+
+    def update_engine_capabilities(
+        self, platform: str, links: list[Any], now: datetime | None = None
+    ) -> dict[str, Any]:
+        """Record which links the browser engine can currently claim.
+
+        This is capability metadata only; it never creates, edits or removes
+        offers. The caller must only send a complete list for a platform that
+        the engine has actually produced (see the extension's ``lists`` map).
+        """
+        if platform not in _CAPABILITY_PLATFORMS:
+            raise ValueError("منصة المحرك غير مدعومة")
+        if not isinstance(links, list) or len(links) > _CAPABILITY_LIMIT:
+            raise ValueError("قائمة عروض المحرك غير صالحة")
+        keys: set[str] = set()
+        for link in links:
+            key = capability_key(platform, link)
+            if key:
+                keys.add(key)
+        at = iso_z(ensure_utc(now))
+        with self._lock:
+            capabilities = self.state.setdefault("engine_capabilities", {})
+            capabilities[platform] = {"keys": sorted(keys), "checked_at": at}
+            self._save_locked()
+        return {"platform": platform, "count": len(keys), "checked_at": at}
+
     def snapshot(self, now: datetime | None = None) -> dict[str, Any]:
         """Return a UI-ready copy; never hand live state objects to callers."""
         current = ensure_utc(now)
@@ -444,10 +521,24 @@ class Store:
             offers.sort(key=sort_key)
             upcoming.sort(key=lambda item: item.get("starts_at") or "9999")
             claims = copy.deepcopy(self.state.get("claims") or {})
+            capability_sets: dict[str, set[str] | None] = {}
+            for platform in _CAPABILITY_PLATFORMS:
+                entry = (self.state.get("engine_capabilities") or {}).get(platform)
+                capability_sets[platform] = (
+                    {key for key in entry.get("keys", []) if isinstance(key, str)}
+                    if isinstance(entry, dict) and isinstance(entry.get("keys"), list)
+                    else None
+                )
             for item in offers:
                 claim = claims.get(item.get("id"))
                 if claim is not None:
                     item["claim"] = copy.deepcopy(claim)
+                platform = normalize_platform(item.get("source"))
+                item["claimable"] = (
+                    capability_for(platform, item, capability_sets.get(platform))
+                    if platform in _CAPABILITY_PLATFORMS
+                    else None
+                )
             events = copy.deepcopy(self.state.get("events") or [])
             return {
                 "schema": SCHEMA_VERSION,
@@ -460,6 +551,14 @@ class Store:
                 "claims": claims,
                 "events": events,
                 "event_seq": _as_int(self.state.get("event_seq"), 0),
+                "engine_capabilities": {
+                    platform: {
+                        "count": len(entry.get("keys") or []),
+                        "checked_at": entry.get("checked_at"),
+                    }
+                    for platform, entry in (self.state.get("engine_capabilities") or {}).items()
+                    if isinstance(entry, dict)
+                },
                 "data_dir": str(self.data_dir),
                 "now": iso_z(current),
             }
@@ -915,6 +1014,8 @@ class Store:
             end = parse_utc(offer.get("ends_at"))
             if not offer.get("active") or (end is not None and end <= current):
                 return denied("offer_ended")
+            if self._claimability_locked(offer) is False:
+                return denied("unsupported_offer")
 
             if claim is None:
                 claim = self._new_claim(offer_id, offer, "dashboard", at)
@@ -1465,6 +1566,13 @@ class Store:
                 if not isinstance(value, bool):
                     raise ValueError("قيمة فتح العروض الجديدة غير صالحة")
                 settings["auto_open_new"] = value
+            for key in BOOLEAN_SETTINGS:
+                if key == "auto_open_new" or key not in patch:
+                    continue
+                value = patch[key]
+                if not isinstance(value, bool):
+                    raise ValueError("قيمة الإعداد غير صالحة")
+                settings[key] = value
             self.state["settings"] = settings
             self._save_locked()
             return copy.deepcopy(settings)

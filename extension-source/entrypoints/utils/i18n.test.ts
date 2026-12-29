@@ -16,7 +16,8 @@ afterEach(() => {
 
 describe('t', () => {
   it('returns a plain message', () => {
-    expect(t('extActionTitle')).toBe('Free Game Claimer');
+    // Ghanima-branded fork: the English catalog names the product "Ghanima".
+    expect(t('extActionTitle')).toBe('Ghanima');
   });
 
   it('fills in a substitution', () => {

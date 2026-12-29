@@ -1,6 +1,6 @@
 # Security policy
 
-**Ghanima 2.3.x** — Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq).
+**Ghanima 2.4.x** — Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai (Iraq).
 
 > **No software is "unhackable".** This document explains the security design, its real limits
 > and how to protect yourself and your accounts. Ghanima does not claim absolute protection.
@@ -11,8 +11,8 @@
 
 | Version | Supported |
 |---|---|
-| 2.3.x | Yes — current release |
-| 2.2.x and older | No — upgrade to 2.3.x |
+| 2.4.x | Yes — current release |
+| 2.3.x and older | No — upgrade to 2.4.x |
 
 Security fixes are released on the current minor line. Only the portable release from the
 [official GitHub Releases page](https://github.com/mustafa-alnafaai/ghanima/releases) and builds
@@ -59,7 +59,7 @@ credit in the advisory if you want it. Please allow time for a fix before public
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - Vulnerabilities in Edge or a store's own website.
 
-## Controls in 2.3.2
+## Controls in 2.4.0
 
 ### 1) Bridge between the dashboard and the engine
 
@@ -95,6 +95,11 @@ credit in the advisory if you want it. Please allow time for a fix before public
   method, imported history must carry engine evidence and is matched by normalized store page and
   title, and an import never opens URLs or triggers a claim. Event history is capped at 500 entries
   and titles/messages are truncated and displayed as text (never as markup).
+- **Roadmap APIs (2.4.0):** `/api/engine-capabilities`, `/api/update-check`,
+  `/api/diagnostics`, `/api/background/hide` and `/api/sessions/clear` require the same
+  `X-App-Token` and bounded JSON bodies. Diagnostics contain only the app/Python version, local
+  counts, settings, sanitized store health and capability counts; offer titles, URLs, paths,
+  tokens and session data are excluded. Session clearing requires `confirm: true`.
 - The English dictionary (`web/i18n.js`) is a static local file loaded from the same origin; no
   external translation service or CDN is involved. The language preference is stored only in a
   local cookie and `localStorage`.
@@ -114,7 +119,25 @@ credit in the advisory if you want it. Please allow time for a fix before public
 - The extension opens no welcome page and sends no external uninstall URL; both were removed in the
   fork.
 
-### 4) Passwords and data
+### 4) Background mode, notifications and updates
+
+- The optional background host is a hidden Edge/Chrome window loading only `/engine-host.html`
+  from the same loopback server. It keeps the bundled extension alive when the visible window is
+  closed. The tray icon is native Win32; **Quit** closes only browser processes whose command line
+  contains Ghanima's dedicated profile path, then stops the loopback server. Turning background mode
+  off closes the hidden host and restores the normal idle shutdown.
+- Claim notifications use the browser Notification API (shown as Windows notifications). Content is
+  generated locally from the claim ledger; nothing is sent to a notification service.
+- **Check for updates** sends one unauthenticated HTTPS request to GitHub's public latest-release
+  API only when the user presses the button. No app token or identifier is sent; the result is
+  cached in memory for ten minutes. It never downloads or installs anything. Automatic updates stay
+  disabled until signed builds exist.
+- **Sign out of stores** can only be requested with `confirm: true`; it closes Ghanima's own
+  browser processes and deletes cookies, login data, Web Data, session storage, local storage and
+  IndexedDB under the dedicated profile. `data/library.json`, settings, preferences and extension
+  local settings are preserved.
+
+### 5) Passwords and data
 
 - **Ghanima never asks for or sends your password.** Sign-in happens on the stores' own pages
   inside Edge, and sessions are saved in Ghanima's `data/.browser-profile`.
@@ -136,16 +159,18 @@ credit in the advisory if you want it. Please allow time for a fix before public
    share.
 5. Keep Windows and Edge updated (browser vulnerabilities are a bigger risk than anything else
    here).
-6. If you suspect a leak: sign out of your store accounts in Ghanima's window, delete
-   `data/.browser-profile`, sign in again, and change your passwords from a safe device.
+6. If you suspect a leak: sign out of your store accounts in Ghanima's window or use **Sign out of
+   stores** in Settings, close Ghanima, delete `data/.browser-profile`, sign in again, and change
+   your passwords from a safe device.
 
 ## Release integrity
 
-- `release/SHA256SUMS.txt` lists the SHA-256 of the release ZIP and the packed `Ghanima.exe`.
+- `release/SHA256SUMS.txt` lists the SHA-256 of the release ZIP, the packed `Ghanima.exe` and the
+  CycloneDX SBOM (`Ghanima-<version>-win64.cdx.json`, also inside the ZIP as `SBOM.cdx.json`).
   Verify:
 
   ```powershell
-  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.4.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 
@@ -166,11 +191,13 @@ credit in the advisory if you want it. Please allow time for a fix before public
 
 - Application: Python 3.12+ standard library only (no external network libraries).
 - Build: PyInstaller (GPL with exceptions) — a build-time tool.
-- Extension: Free Game Claimer 4.4.0 (GPL-3.0) plus npm packages (used at build time only; the
-  packaged result is an MV3 extension).
+- Extension: Ghanima 4.4.2, a fork of Free Game Claimer 4.4.0 (GPL-3.0), plus npm packages (used
+  at build time; the packaged result is an MV3 extension).
 - Brand tools: Pillow, numpy, arabic-reshaper and python-bidi (generation time only).
 - i18n tools: acorn (parser used at development time to validate translations).
+- SBOM: CycloneDX 1.5 generated from the npm lockfile and pinned Python build requirements by
+  `tools/make_sbom.py`; development-only packages are marked `build-only`.
 - See [THIRD-PARTY-NOTICES.md](docs/legal/THIRD-PARTY-NOTICES.md) and
   [AUTHORS.md](docs/legal/AUTHORS.md).
 
-*Last updated: 2026-12-29 — version 2.3.2.*
+*Last updated: 2026-12-29 — version 2.4.0.*

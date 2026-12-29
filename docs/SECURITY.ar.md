@@ -1,6 +1,6 @@
 # الأمان / Security
 
-**Ghanima — غنيمة 2.3.x**
+**Ghanima — غنيمة 2.4.x**
 المؤلف: Mustafa Saad Mutashar Al-Nafaai (مصطفى سعد متشر النفيعي) — العراق.
 
 [English security policy](../SECURITY.md) · [الخصوصية](../PRIVACY.md) · [سياسة التوقيع](../CODE_SIGNING_POLICY.md)
@@ -35,7 +35,22 @@
   `Get-AuthenticodeSignature .\Ghanima.exe`.
 - حصانة ضد ثغرات المتصفح/المتجر نفسها.
 
-## الضوابط المطبّقة (2.3.2)
+## الضوابط المطبّقة (2.4.0)
+
+- **مسارات 2.4.0:** `/api/engine-capabilities` و`/api/update-check` و`/api/diagnostics`
+  و`/api/background/hide` و`/api/sessions/clear` تتطلب `X-App-Token`، ومدخلاتها محدودة. تقرير
+  التشخيصات لا يحتوي عناوين العروض أو روابطها أو المسارات أو الرموز أو بيانات الجلسات.
+- **وضع الخلفية:** نافذة المحرك المخفية تحمّل فقط `/engine-host.html` من الخادم المحلي نفسه.
+  أمر «خروج» من شريط النظام يغلق فقط عمليات المتصفح التي يحتوي سطرها على مسار ملف تعريف غنيمة،
+  ثم يوقف الخادم. عند إيقاف وضع الخلفية تُغلق النافذة المخفية ويعود الإيقاف الطبيعي.
+- **الإشعارات:** تُنشأ محلياً عبر واجهة إشعارات المتصفح (تظهر كإشعارات Windows) ولا تُرسل لأي
+  خدمة خارجية.
+- **فحص التحديثات:** طلب HTTPS واحد غير مُصادق إلى واجهة إصدارات GitHub العامة، فقط عند ضغط
+  المستخدم. لا يُرسل توكن التطبيق ولا أي معرف، ولا يقوم بتنزيل أو تثبيت أي ملف. التحديث التلقائي
+  يبقى معطّلاً حتى تتوفر إصدارات موقّعة.
+- **تسجيل الخروج من المتاجر:** يتطلب `confirm: true`، يغلق عمليات متصفح غنيمة فقط، ويحذف ملفات
+  تعريف الارتباط وبيانات الدخول والتخزين المحلي والجلسات من ملف التعريف. تبقى المكتبة والإعدادات
+  وبيانات الإضافة المحلية سليمة.
 
 ### 1) الجسر بين اللوحة والمحرك
 
@@ -118,7 +133,7 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 
 - `release/SHA256SUMS.txt` يحتوي بصمات ملفات الإصدار (ZIP / EXE). تحقق:
   ```powershell
-  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.4.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 - نافذة **Open File – Security Warning / Unknown Publisher** تظهر لأن الـ exe غير
@@ -134,9 +149,9 @@ Security بمستودع GitHub: <https://github.com/mustafa-alnafaai/ghanima/sec
 
 - التطبيق: Python 3.12+ stdlib فقط (لا مكتبات شبكة خارجية).
 - البناء: PyInstaller (رخصة GPL مع استثناءات) — أداة تطوير وقت البناء.
-- الإضافة: Free Game Claimer 4.4.0 (GPL-3.0) + حزم npm (تُستخدم وقت البناء فقط؛
-  الناتج المجمّع إضافة MV3).
+- الإضافة: غنيمة 4.4.2، فرع من Free Game Claimer 4.4.0 (GPL-3.0) + حزم npm (تُستخدم وقت
+  البناء؛ الناتج المجمّع إضافة MV3).
 - أدوات العلامة التجارية: Pillow وnumpy وarabic-reshaper وpython-bidi (وقت التوليد فقط).
 - راجع `legal/THIRD-PARTY-NOTICES.md` و`legal/AUTHORS.md`.
 
-*آخر تحديث: 2026-12-29 — الإصدار 2.3.2.*
+*آخر تحديث: 2026-12-29 — الإصدار 2.4.0.*

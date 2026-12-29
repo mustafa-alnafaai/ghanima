@@ -11,11 +11,109 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import webbrowser
 from pathlib import Path
 
 LOGGER = logging.getLogger(__name__)
+
+_APP_WINDOW_TITLES = frozenset(
+    {"Ghanima — Automatic Free Game Claimer", "غنيمة — Ghanima"}
+)
+ENGINE_HOST_TITLE = "Ghanima Engine Host"
+
+
+def _native_windows():
+    """Return Win32 helpers only on Windows; ``None`` elsewhere."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+    user32.GetWindowTextLengthW.restype = ctypes.c_int
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowTextW.restype = ctypes.c_int
+    user32.EnumWindows.argtypes = [ctypes.c_void_p, wintypes.LPARAM]
+    user32.EnumWindows.restype = wintypes.BOOL
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.ShowWindow.restype = wintypes.BOOL
+    user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.SetForegroundWindow.restype = wintypes.BOOL
+    user32.PostMessageW.argtypes = [
+        wintypes.HWND,
+        wintypes.UINT,
+        wintypes.WPARAM,
+        wintypes.LPARAM,
+    ]
+    user32.PostMessageW.restype = wintypes.BOOL
+    return ctypes, wintypes, user32
+
+
+def titled_windows(titles: set[str] | frozenset[str]) -> list[int]:
+    """Return top-level window handles whose title exactly matches ``titles``."""
+    native = _native_windows()
+    if native is None:
+        return []
+    ctypes, wintypes, user32 = native
+    found: list[int] = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def callback(hwnd, _lparam):
+        length = user32.GetWindowTextLengthW(hwnd)
+        if length <= 0 or length > 300:
+            return True
+        buffer = ctypes.create_unicode_buffer(length + 1)
+        user32.GetWindowTextW(hwnd, buffer, length + 1)
+        if buffer.value in titles:
+            found.append(int(hwnd))
+        return True
+
+    user32.EnumWindows(callback_type(callback), 0)
+    return found
+
+
+def hide_app_windows() -> int:
+    """Hide Ghanima's own app windows without closing the browser process."""
+    native = _native_windows()
+    if native is None:
+        return 0
+    _ctypes, _wintypes, user32 = native
+    handles = titled_windows(_APP_WINDOW_TITLES)
+    hidden = 0
+    for hwnd in handles:
+        if user32.ShowWindow(hwnd, 0):  # SW_HIDE
+            hidden += 1
+    return hidden
+
+
+def show_app_windows() -> int:
+    """Restore/focus existing Ghanima UI windows; returns how many were found."""
+    native = _native_windows()
+    if native is None:
+        return 0
+    _ctypes, _wintypes, user32 = native
+    handles = titled_windows(_APP_WINDOW_TITLES)
+    for hwnd in handles:
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        user32.SetForegroundWindow(hwnd)
+    return len(handles)
+
+
+def close_engine_host_window() -> int:
+    """Ask the hidden engine-host window to close (the visible UI stays open)."""
+    native = _native_windows()
+    if native is None:
+        return 0
+    _ctypes, _wintypes, user32 = native
+    handles = titled_windows({ENGINE_HOST_TITLE})
+    for hwnd in handles:
+        user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+    return len(handles)
 
 
 def _browser_environment() -> dict[str, str]:
@@ -164,6 +262,8 @@ def launch_app_window(
     profile_dir: str | os.PathLike[str],
     width: int = 1260,
     height: int = 780,
+    *,
+    minimized: bool = False,
 ) -> bool:
     """Open a dedicated-profile app window. Falls back to the default browser."""
     browser = find_app_browser()
@@ -174,6 +274,8 @@ def launch_app_window(
         except Exception:
             LOGGER.exception("Default browser open failed")
             return False
+
+
     profile = Path(profile_dir)
     try:
         profile.mkdir(parents=True, exist_ok=True)
@@ -194,6 +296,8 @@ def launch_app_window(
             "--hide-crash-restore-bubble",
             "--disable-features=msEdgeFirstRunExperience,msEdgeSignin,msEdgeSidebarV2",
         ]
+        if minimized:
+            args.append("--start-minimized")
         extension = find_bundled_extension()
         if extension is not None:
             args.extend(
@@ -220,3 +324,127 @@ def launch_app_window(
         except Exception:
             LOGGER.exception("Default browser open failed")
             return False
+
+
+def launch_engine_host(
+    url: str, profile_dir: str | os.PathLike[str], timeout: float = 15.0
+) -> bool:
+    """Keep a hidden/minimised browser window available for the claim engine.
+
+    The visible dashboard can be closed while this window keeps the browser
+    process (and the bundled extension's alarms) alive. It loads a minimal
+    local page that only configures the engine bridge.
+    """
+    host_url = url.rstrip("/") + "/engine-host.html"
+    existing = titled_windows({ENGINE_HOST_TITLE})
+    if existing:
+        for hwnd in existing:
+            native = _native_windows()
+            if native is not None:
+                native[2].ShowWindow(hwnd, 0)
+        return True
+    if not launch_app_window(host_url, profile_dir, minimized=True):
+        return False
+
+    def hide_when_ready() -> None:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            handles = titled_windows({ENGINE_HOST_TITLE})
+            if handles:
+                native = _native_windows()
+                if native is not None:
+                    for hwnd in handles:
+                        native[2].ShowWindow(hwnd, 0)
+                return
+            time.sleep(0.25)
+        LOGGER.warning("Engine host window was not found to hide (left minimised)")
+
+    threading.Thread(target=hide_when_ready, name="ghanima-host-hide", daemon=True).start()
+    return True
+
+
+def open_or_focus_app_window(url: str, profile_dir: str | os.PathLike[str]) -> bool:
+    """Reopen the dashboard, focusing an existing window when there is one."""
+    if show_app_windows() > 0:
+        return True
+    return launch_app_window(url, profile_dir)
+
+
+def close_ghanima_browser(
+    profile_dir: str | os.PathLike[str], timeout: float = 15.0
+) -> bool:
+    """Close only the Edge/Chrome processes using Ghanima's dedicated profile."""
+    if os.name != "nt":
+        return False
+    profile = str(Path(profile_dir).resolve()).replace("'", "''")
+    script = (
+        "$profile = '" + profile + "'; "
+        "Get-CimInstance Win32_Process | Where-Object { "
+        "($_.Name -eq 'msedge.exe' -or $_.Name -eq 'chrome.exe') -and $_.CommandLine -and "
+        "$_.CommandLine.IndexOf($profile, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 "
+        "} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+    )
+    try:
+        completed = subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                script,
+            ],
+            env=_browser_environment(),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=timeout,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        return completed.returncode == 0
+    except Exception:
+        LOGGER.exception("Could not close Ghanima's browser profile")
+        return False
+
+
+def clear_store_sessions(profile_dir: str | os.PathLike[str]) -> list[str]:
+    """Delete cookie/login/site data from Ghanima's profile, keeping the engine.
+
+    The browser must be closed first. Preferences, the extension and its local
+    extension settings are left in place so the bundled engine still loads.
+    Returns the removed profile-relative paths.
+    """
+    profile = Path(profile_dir).resolve()
+    targets = [
+        "Default/Network/Cookies",
+        "Default/Network/Cookies-journal",
+        "Default/Cookies",
+        "Default/Cookies-journal",
+        "Default/Login Data",
+        "Default/Login Data-journal",
+        "Default/Login Data For Account",
+        "Default/Login Data For Account-journal",
+        "Default/Web Data",
+        "Default/Web Data-journal",
+        "Default/Session Storage",
+        "Default/Local Storage",
+        "Default/IndexedDB",
+    ]
+    removed: list[str] = []
+    for relative in targets:
+        target = profile / relative
+        try:
+            target.resolve(strict=False).relative_to(profile)
+        except (OSError, ValueError):
+            continue
+        try:
+            if target.is_dir():
+                shutil.rmtree(target)
+                removed.append(relative)
+            elif target.exists():
+                target.unlink()
+                removed.append(relative)
+        except OSError:
+            LOGGER.warning("Could not remove session file %s", relative, exc_info=True)
+    return removed

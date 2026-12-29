@@ -84,7 +84,7 @@ In <https://app.signpath.io>:
    Authenticode signing to it. SignPath Foundation requires file metadata restrictions, so the
    configuration declares a required `version` parameter and enforces
    `ProductName=Ghanima`, `ProductVersion=${version}` and `FileVersion=${version}` on the PE.
-   The release workflow passes the tag version (for example `2.3.2`) as that parameter via the
+   The release workflow passes the tag version (for example `2.4.0`) as that parameter via the
    action's `parameters` input. Make it the project's default or select it by slug.
 4. **Signing policy:** slug `release-signing`, using the SignPath Foundation release certificate.
    - Approval: **manual approval** by the approver (the owner) for every request.
@@ -134,11 +134,11 @@ marked in the release notes. A release is never marked signed by a step that did
 Only the executable produced by this workflow from this repository is submitted. Do not upload
 locally built binaries or third-party binaries to SignPath.
 
-> **Use a new tag for the first signed release.** The published `v2.3.1` and `v2.3.2` tags were
-> released before SignPath approval and are unsigned. The `v2.3.2` tag includes the metadata
-> restrictions and the `version` parameter in the workflow/artifact configuration, but it was
-> built without SignPath credentials. After approval, bump the version and publish a new tag
-> (for example `v2.3.3`) from `main`; that tag will be built and signed through SignPath.
+> **Use a new tag for the first signed release.** The published `v2.3.1`, `v2.3.2` and `v2.4.0`
+> tags were released before SignPath approval and are unsigned. They include the metadata
+> restrictions and the `version` parameter in the workflow/artifact configuration, but were built
+> without SignPath credentials. After approval, bump the version and publish a new tag (for example
+> `v2.4.1`) from `main`; that tag will be built and signed through SignPath.
 
 ## 6. What a signed release looks like for users
 
@@ -150,7 +150,7 @@ locally built binaries or third-party binaries to SignPath.
 
   ```powershell
   Get-AuthenticodeSignature .\Ghanima.exe | Format-List Status, StatusMessage, SignerCertificate
-  Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
+  Get-FileHash .\Ghanima-2.4.0-win64.zip -Algorithm SHA256
   Get-Content .\SHA256SUMS.txt
   ```
 

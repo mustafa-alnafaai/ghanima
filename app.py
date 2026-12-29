@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from ghanima import __version__
+from ghanima.background import BackgroundManager
 from ghanima.browser import launch_app_window, prepare_engine_cache
 from ghanima.controller import Controller
 from ghanima.engine import ensure_engine_enabled
@@ -187,6 +188,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--port", type=int, default=0, help="Loopback port (0 = automatic)")
     parser.add_argument("--no-browser", action="store_true", help="Run the server only")
     parser.add_argument(
+        "--no-tray",
+        action="store_true",
+        help="Do not start the notification-area icon or hidden background engine host",
+    )
+    parser.add_argument(
         "--block-external",
         action="store_true",
         help="Do not open real store pages (used by automated tests)",
@@ -266,6 +272,24 @@ def run(args: argparse.Namespace) -> int:
         },
     )
     server.start_lifecycle_monitor()
+    background: BackgroundManager | None = None
+    allow_tray = (
+        os.name == "nt"
+        and not args.no_tray
+        and os.environ.get("GHANIMA_NO_TRAY") != "1"
+    )
+    if allow_tray:
+        background = BackgroundManager(
+            url=url,
+            profile_dir=profile_dir,
+            icon_path=resources / "assets" / "icon.ico",
+            enabled=bool(store.get_settings().get("background_mode", True)),
+            on_quit=server.shutdown,
+        )
+        server.background = background
+        server.stay_alive = background.keep_alive
+        if not background.start():
+            LOGGER.warning("Notification-area icon unavailable; background mode is off for this run")
     try:
         if not args.no_browser:
             launched = launch_app_window(url, profile_dir)
@@ -278,6 +302,8 @@ def run(args: argparse.Namespace) -> int:
     finally:
         server.stop_lifecycle_monitor()
         server.server_close()
+        if background is not None:
+            background.stop()
         _remove_runtime_if_ours(runtime_path, token)
         _remove_bridge_secret(extension_dir, bridge_token)
         LOGGER.info("Ghanima stopped")

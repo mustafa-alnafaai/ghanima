@@ -18,6 +18,7 @@
   <script src="/static/i18n.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#view">تخطَّ إلى المحتوى</a>
   <div class="app" id="app">
     <aside class="sidebar">
       <div class="brand">
@@ -77,7 +78,7 @@
         </span>
         <span id="connectionText">انقطع الاتصال بواجهة التطبيق.</span>
       </div>
-      <div id="view" aria-live="polite"></div>
+      <div id="view" tabindex="-1" aria-live="polite"></div>
     </main>
   </div>
 

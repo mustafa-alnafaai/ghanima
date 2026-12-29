@@ -6,6 +6,10 @@ import { describe, expect, it } from 'vitest';
 
 // Checks the screenshot captions against the pages they translate, so a translation's
 // pull request is checked without rendering the images.
+//
+// The store-assets workspace belongs to the upstream store-listing project and is not
+// shipped with Ghanima. Skip cleanly when it is absent rather than inventing assets;
+// when it is present, every check below still runs.
 
 type Captions = Record<string, { h: string; s: string }>;
 type LocaleConfig = { tag: string; skip?: string[] };
@@ -16,16 +20,24 @@ const I18N_DIR = join(SOURCE_DIR, 'i18n');
 const EXTENSION_LOCALES_DIR = fileURLToPath(new URL('../../public/_locales', import.meta.url));
 const EM_DASH = '—';
 
-const config = JSON.parse(readFileSync(join(I18N_DIR, 'locales.json'), 'utf-8')) as LocalesFile;
-const pages = readdirSync(SOURCE_DIR)
-  .filter((file) => /^screenshot-.*\.html$/.test(file))
-  .map((file) => file.replace(/\.html$/, ''))
-  .sort();
+const HAS_STORE_ASSETS = existsSync(join(I18N_DIR, 'locales.json'));
+
+const config = HAS_STORE_ASSETS
+  ? JSON.parse(readFileSync(join(I18N_DIR, 'locales.json'), 'utf-8')) as LocalesFile
+  : { locales: {} };
+const pages = HAS_STORE_ASSETS
+  ? readdirSync(SOURCE_DIR)
+      .filter((file) => /^screenshot-.*\.html$/.test(file))
+      .map((file) => file.replace(/\.html$/, ''))
+      .sort()
+  : [];
 const pageHtml = (page: string) => readFileSync(join(SOURCE_DIR, `${page}.html`), 'utf-8');
 const englishHeadline = (page: string) => pageHtml(page).match(/<h1>([\s\S]*?)<\/h1>/)?.[1].trim();
-const captionFiles = readdirSync(I18N_DIR).filter((file) => file.endsWith('.json') && file !== 'locales.json');
+const captionFiles = HAS_STORE_ASSETS
+  ? readdirSync(I18N_DIR).filter((file) => file.endsWith('.json') && file !== 'locales.json')
+  : [];
 
-describe('store-assets/source/i18n/locales.json', () => {
+describe.skipIf(!HAS_STORE_ASSETS)('store-assets/source/i18n/locales.json', () => {
   it('has a captions file for every locale, and lists every captions file', () => {
     expect(captionFiles.map((file) => file.replace(/\.json$/, '')).sort()).toEqual(Object.keys(config.locales).sort());
   });
@@ -41,7 +53,7 @@ describe('store-assets/source/i18n/locales.json', () => {
   });
 });
 
-describe.each(Object.entries(config.locales))('store captions %s', (locale, { tag, skip = [] }) => {
+describe.skipIf(!HAS_STORE_ASSETS).each(Object.entries(config.locales))('store captions %s', (locale, { tag, skip = [] }) => {
   const captions = JSON.parse(readFileSync(join(I18N_DIR, `${locale}.json`), 'utf-8')) as Captions;
   const shown = pages.filter((page) => !skip.includes(page));
 

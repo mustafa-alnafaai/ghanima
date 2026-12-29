@@ -34,6 +34,13 @@ class ServerTests(unittest.TestCase):
             fetcher=lambda: self.scans.pop(0) if self.scans else make_scan([]),
             opener=self._record,
             block_external=True,
+            current_version="2.4.0",
+            release_fetcher=lambda: {
+                "tag": "v9.9.9",
+                "name": "Ghanima 9.9.9",
+                "url": "https://github.com/mustafa-alnafaai/ghanima/releases/tag/v9.9.9",
+                "published_at": "2027-01-01T00:00:00Z",
+            },
         )
         self.server = AppServer(
             ("127.0.0.1", 0),
@@ -106,6 +113,10 @@ class ServerTests(unittest.TestCase):
         status, headers, data = self.request("GET", "/favicon.ico", token=None)
         self.assertEqual(status, 200)
         self.assertTrue(data.startswith(b"\x00\x00\x01\x00"))
+        status, headers, data = self.request("GET", "/engine-host.html", token=None)
+        self.assertEqual(status, 200)
+        self.assertIn("Ghanima Engine Host", data.decode("utf-8"))
+        self.assertIn("gh-bridge-token", data.decode("utf-8"))
 
     def test_static_path_traversal_is_blocked(self) -> None:
         for path in (
@@ -187,6 +198,92 @@ class ServerTests(unittest.TestCase):
         status, payload = self.json_request("POST", "/api/claim", body={"id": "x", "claimed": True})
         self.assertEqual(status, 404)
         self.assertGreater(self.server.saw_client, 0)
+
+    def test_capability_update_diagnostics_endpoints(self) -> None:
+        status, payload = self.json_request("POST", "/api/refresh", body=None)
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["new_count"], 2)
+        status, payload = self.json_request(
+            "POST",
+            "/api/engine-capabilities",
+            body={
+                "platform": "steam",
+                "links": ["https://store.steampowered.com/app/2/"],
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["count"], 1)
+        offers = {item["id"]: item for item in payload["state"]["offers"]}
+        self.assertTrue(offers["steam:2"]["claimable"])
+        self.assertIsNone(offers["epic:1"]["claimable"])
+
+        status, payload = self.json_request(
+            "POST", "/api/engine-capabilities", body={"platform": "steam", "links": ["x" * 1001]}
+        )
+        self.assertEqual(status, 400)
+
+        status, payload = self.json_request("POST", "/api/update-check", body={"force": True})
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["update_available"])
+        self.assertEqual(payload["latest_version"], "9.9.9")
+        self.assertEqual(payload["current_version"], "2.4.0")
+        status, payload = self.json_request("POST", "/api/update-check", body={"force": "yes"})
+        self.assertEqual(status, 400)
+
+        status, payload = self.json_request("GET", "/api/diagnostics", body=None)
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        report = payload["report"]
+        self.assertEqual(report["app"]["version"], "2.4.0")
+        self.assertEqual(report["state"]["offers_total"], 2)
+        blob = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn("Game 1", blob)
+        self.assertNotIn("Game 2", blob)
+        self.assertNotIn(str(self.store.data_dir), blob)
+        self.assertNotIn(TOKEN, blob)
+        status, payload = self.json_request("GET", "/api/diagnostics", token=None)
+        self.assertEqual(status, 401)
+
+    def test_background_and_session_endpoints(self) -> None:
+        class FakeBackground:
+            enabled = True
+            keep_alive = staticmethod(lambda: True)
+
+            def __init__(self):
+                self.hidden = 0
+                self.resets = 0
+                self.settings = []
+
+            def hide_ui(self):
+                self.hidden += 1
+                return True
+
+            def reset_sessions_async(self):
+                self.resets += 1
+                return True
+
+            def set_enabled(self, enabled):
+                self.settings.append(enabled)
+
+        fake = FakeBackground()
+        self.server.background = fake
+        status, payload = self.json_request("POST", "/api/background/hide", body={})
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["hidden"])
+        self.assertEqual(fake.hidden, 1)
+        status, payload = self.json_request("POST", "/api/sessions/clear", body={"confirm": False})
+        self.assertEqual(status, 400)
+        status, payload = self.json_request("POST", "/api/sessions/clear", body={"confirm": True})
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["scheduled"])
+        self.assertEqual(fake.resets, 1)
+        status, payload = self.json_request(
+            "POST", "/api/settings", body={"settings": {"background_mode": False}}
+        )
+        self.assertEqual(status, 200)
+        self.assertFalse(payload["state"]["settings"]["background_mode"])
+        self.assertEqual(fake.settings, [False])
 
 
 if __name__ == "__main__":

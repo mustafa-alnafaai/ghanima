@@ -12,7 +12,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .controller import Controller
 from .claims import CLAIM_RESULT_STATES as _CLAIM_RESULT_STATES
@@ -69,6 +69,7 @@ class AppServer(ThreadingHTTPServer):
         bridge_token: str = "",
         idle_timeout: float = 180.0,
         first_client_timeout: float = 120.0,
+        stay_alive: Callable[[], bool] | None = None,
     ):
         self.controller = controller
         self.static_dir = Path(static_dir)
@@ -76,6 +77,8 @@ class AppServer(ThreadingHTTPServer):
         self.token = token
         self.version = version
         self.bridge_token = bridge_token
+        self.stay_alive = stay_alive
+        self.background: Any = None
         self.idle_timeout = idle_timeout
         self.first_client_timeout = first_client_timeout
         self.started_at = time.monotonic()
@@ -105,6 +108,12 @@ class AppServer(ThreadingHTTPServer):
                 saw_client = self.saw_client
                 idle_for = time.monotonic() - self.last_activity
                 since_start = time.monotonic() - self.started_at
+            if callable(self.stay_alive):
+                try:
+                    if self.stay_alive():
+                        continue
+                except Exception:
+                    LOGGER.exception("Background stay-alive check failed")
             if not saw_client and since_start > self.first_client_timeout:
                 LOGGER.info("No UI connected within %.0fs; stopping server", since_start)
                 self.shutdown()
@@ -195,6 +204,9 @@ class RequestHandler(BaseHTTPRequestHandler):
         if path in {"/", "/index.html"}:
             self._serve_index()
             return
+        if path in {"/engine-host", "/engine-host.html"}:
+            self._serve_engine_host()
+            return
         if path == "/favicon.ico":
             self._serve_favicon()
             return
@@ -220,6 +232,12 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self._json(500, {"ok": False, "error": "تعذر قراءة المكتبة"})
                 return
             self._json(200, {"ok": True, "state": state})
+            return
+        if path == "/api/diagnostics":
+            if not self._require_token():
+                return
+            self.app_server.note_activity()
+            self._json(200, {"ok": True, "report": self.app_server.controller.diagnostics()})
             return
         self._json(404, {"ok": False, "error": "غير موجود"})
 
@@ -251,6 +269,26 @@ class RequestHandler(BaseHTTPRequestHandler):
             self._send(404, b"", "image/x-icon")
             return
         self._send(200, data, "image/x-icon")
+
+    def _serve_engine_host(self) -> None:
+        host_path = self.app_server.static_dir / "engine-host.html"
+        try:
+            page = host_path.read_text(encoding="utf-8")
+        except OSError:
+            LOGGER.exception("engine-host.html missing at %s", host_path)
+            self._send(500, b"Engine host page is missing.", "text/plain; charset=utf-8")
+            return
+        page = (
+            page.replace("__APP_TOKEN__", self.app_server.token)
+            .replace("__APP_VERSION__", self.app_server.version)
+            .replace("__BRIDGE_TOKEN__", self.app_server.bridge_token)
+        )
+        self._send(
+            200,
+            page.encode("utf-8"),
+            "text/html; charset=utf-8",
+            {"Content-Security-Policy": _CSP},
+        )
 
     def _serve_static(self, relative: str) -> None:
         static_dir = self.app_server.static_dir.resolve()
@@ -401,7 +439,27 @@ class RequestHandler(BaseHTTPRequestHandler):
                 if not isinstance(patch, dict):
                     raise ValueError("صيغة الإعدادات غير صحيحة")
                 result = controller.update_settings(patch)
+                if "background_mode" in patch:
+                    manager = getattr(self.app_server, "background", None)
+                    if manager is not None:
+                        manager.set_enabled(bool(result["settings"].get("background_mode")))
                 self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/background/hide":
+                manager = getattr(self.app_server, "background", None)
+                if manager is None or not manager.keep_alive() or not manager.enabled:
+                    raise ValueError("وضع الخلفية غير مفعّل حالياً.")
+                if not manager.hide_ui():
+                    raise ValueError("ما لقينا نافذة غنيمة ظاهرة لإخفائها.")
+                self._json(200, {"ok": True, "hidden": True})
+                return
+            if path == "/api/sessions/clear":
+                if body.get("confirm") is not True:
+                    raise ValueError("لازم تأكيد تسجيل الخروج.")
+                manager = getattr(self.app_server, "background", None)
+                if manager is None or not manager.reset_sessions_async():
+                    raise ValueError("إعادة ضبط الجلسات غير متاحة حالياً.")
+                self._json(200, {"ok": True, "scheduled": True})
                 return
             if path == "/api/open-data-folder":
                 result = controller.open_data_folder()
@@ -414,6 +472,27 @@ class RequestHandler(BaseHTTPRequestHandler):
                     raise ValueError("بيانات عروض المحرك غير صالحة")
                 result = controller.sync_engine_offers(platform, games)
                 self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/engine-capabilities":
+                platform = body.get("platform")
+                links = body.get("links")
+                if platform not in ("epic", "steam", "gog", "indiegala") or not isinstance(
+                    links, list
+                ):
+                    raise ValueError("بيانات قدرة الاستلام غير صالحة")
+                if len(links) > 2000 or any(
+                    not isinstance(link, str) or len(link) > 1000 for link in links
+                ):
+                    raise ValueError("بيانات قدرة الاستلام غير صالحة")
+                result = controller.sync_engine_capabilities(platform, links)
+                self._json(200, {"ok": True, **result})
+                return
+            if path == "/api/update-check":
+                force = body.get("force", False)
+                if not isinstance(force, bool):
+                    raise ValueError("صيغة طلب التحديث غير صالحة")
+                result = controller.check_updates(force=force)
+                self._json(200, result)
                 return
             self._json(404, {"ok": False, "error": "غير موجود"})
         except KeyError:

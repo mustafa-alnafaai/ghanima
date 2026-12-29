@@ -1,7 +1,7 @@
 # Ghanima - automatic free-game claimer.
 # Copyright (C) 2026 Mustafa Saad Mutashar Al-Nafaai. SPDX-License-Identifier: GPL-3.0-only
 param(
-    [string]$Version = "2.3.2",
+    [string]$Version = "2.4.0",
     [switch]$SkipBuild,
     [string]$PfxPath = "",
     [string]$PfxPassword = ""
@@ -20,7 +20,8 @@ if (-not $SkipBuild) {
 $required = @(
     "Ghanima.exe", "_internal", "extension", "extension-source", "ensure_engine.ps1",
     "launch.vbs", "install.ps1", "uninstall.ps1", "README.md", "README.ar.md", "LICENSE",
-    "SECURITY.md", "PRIVACY.md", "CODE_SIGNING_POLICY.md", "CHANGELOG.md", "docs"
+    "SECURITY.md", "PRIVACY.md", "CODE_SIGNING_POLICY.md", "CHANGELOG.md", "docs",
+    "tools\make_sbom.py"
 )
 foreach ($item in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $item))) {
@@ -60,6 +61,21 @@ Get-ChildItem -LiteralPath (Join-Path $stage "extension") -Filter "bridge-secret
 if (Test-Path -LiteralPath (Join-Path $stage "data")) { Remove-Item -LiteralPath (Join-Path $stage "data") -Recurse -Force }
 Get-ChildItem -LiteralPath $stage -Recurse -Directory -Filter "__pycache__" -ErrorAction SilentlyContinue |
     Remove-Item -Recurse -Force
+
+# SBOM (CycloneDX): generated from the npm lockfile and pinned Python build
+# requirements, shipped both inside the ZIP and as a separate release asset.
+$sbomPython = $env:GHANIMA_BUILD_PYTHON
+if (-not $sbomPython) {
+    $sbomCommand = Get-Command python -ErrorAction SilentlyContinue
+    if ($sbomCommand -and $sbomCommand.Source -notlike "*WindowsApps*") {
+        $sbomPython = $sbomCommand.Source
+    }
+}
+if (-not $sbomPython) { throw "Python 3.12+ not found for SBOM generation. Set GHANIMA_BUILD_PYTHON." }
+$sbomPath = Join-Path $releaseDir "Ghanima-$Version-win64.cdx.json"
+& $sbomPython (Join-Path $root "tools\make_sbom.py") --version $Version --output $sbomPath
+if ($LASTEXITCODE -ne 0) { throw "SBOM generation failed." }
+Copy-Item -LiteralPath $sbomPath -Destination (Join-Path $stage "SBOM.cdx.json") -Force
 
 $zipPath = Join-Path $releaseDir "Ghanima-$Version-win64.zip"
 if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
@@ -118,7 +134,8 @@ try {
 
 $lines = @(
     ("{0}  Ghanima-{1}-win64.zip" -f (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower(), $Version),
-    ("{0}  Ghanima-{1}-win64/Ghanima.exe" -f (Get-FileHash -LiteralPath (Join-Path $stage "Ghanima.exe") -Algorithm SHA256).Hash.ToLower(), $Version)
+    ("{0}  Ghanima-{1}-win64/Ghanima.exe" -f (Get-FileHash -LiteralPath (Join-Path $stage "Ghanima.exe") -Algorithm SHA256).Hash.ToLower(), $Version),
+    ("{0}  Ghanima-{1}-win64.cdx.json" -f (Get-FileHash -LiteralPath $sbomPath -Algorithm SHA256).Hash.ToLower(), $Version)
 )
 $lines | Set-Content -LiteralPath (Join-Path $releaseDir "SHA256SUMS.txt") -Encoding ASCII
 Write-Host "Built release:"

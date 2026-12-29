@@ -56,6 +56,7 @@ material. They are git-ignored for a reason.
 | `build.ps1`, `release.ps1` | Executable build and portable ZIP + checksum packaging |
 | `tools/i18n/` | Translation build (`en.json` → `web/i18n.js`) and literal checker |
 | `tools/make_icon.py`, `tools/make_brand.py` | Icon and brand asset generation |
+| `tools/make_sbom.py`, `tools/check_links.py` | Release SBOM generation and Markdown link checking |
 | `tests/` | Python unit/integration tests and `tests/ui/` Playwright test |
 | `docs/` | Reliability design, SignPath guide, this guide, roadmap, contributing/conduct, Arabic security policy |
 | `docs/legal/` | `AUTHORS.md`, `COPYRIGHT.md`, `NOTICE`, `THIRD-PARTY-NOTICES.md` |
@@ -87,23 +88,29 @@ cd ..\..
 # Bilingual interface test (Playwright + Microsoft Edge)
 pip install playwright
 python tests\ui\i18n_ui_test.py
+
+# Roadmap feature checks (capability, onboarding, settings, notifications)
+python tests\ui\roadmap_ui_test.py
 ```
 
-The UI test mocks the extension bridge, serves deterministic sample offers from a temporary
-store, and checks English and Arabic layouts, persistence across ports, claiming flows, the library,
-settings, leftover-Arabic detection and overflow from 430 px to 1320 px. It writes screenshots under
-`.work/`. It needs Microsoft Edge and the Python `playwright` package; it does not download a
-browser.
+Both UI tests mock the extension bridge and serve deterministic sample offers from a temporary
+store. The bilingual test checks English and Arabic layouts, persistence across ports, claiming
+flows, the library, settings, leftover-Arabic detection and overflow from 430 px to 1320 px. The
+roadmap test covers offer capability, onboarding, sorting, keyboard focus/skip link, update check,
+diagnostics, notifications, background/session controls and accessible names. They write
+screenshots under `.work/` and need Microsoft Edge plus the Python `playwright` package; they do
+not download a browser.
 
-As of 2.3.2, the Python suite runs 74 tests and the bilingual UI test runs 220 checks. CI runs the
-Python tests, JS syntax, translation check, a build/package smoke test, an extension rebuild and
-the Playwright UI test. Counts describe what was executed, not a guarantee that every store website
-will behave the same way at every moment.
+As of 2.4.0, the Python suite runs 103 tests, the bilingual UI test runs 220 checks and the roadmap
+UI test runs 50 checks. CI runs the Python tests, JS syntax, translation check, Markdown link check,
+an extension rebuild and Vitest suite, a build/package smoke test, and both Playwright UI tests.
+Counts describe what was executed, not a guarantee that every store website will behave the same
+way at every moment.
 
-The extension's Vitest suite is not yet part of CI. Its build and compile pass; at the time of
-writing four pre-existing upstream test files fail for reasons unrelated to the Ghanima bridge,
-while the affected tests pass (244 checks in the last development run). Fixing that debt and
-adding it to CI is tracked in [ROADMAP.md](ROADMAP.md).
+The extension's Vitest suite is now part of CI: 111 test files pass and 1 optional upstream
+store-assets suite is skipped (3158 tests pass, 3 skipped). The current exit code is 0. The skipped
+suite checks store-listing screenshots that are not shipped in this repository; it runs unchanged
+if those assets are present.
 
 ## Interface and translations
 
@@ -159,18 +166,40 @@ This creates `Ghanima.exe` and `_internal/` in the project root. Then package th
 checksums:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1 -SkipBuild -Version 2.3.2
+powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1 -SkipBuild -Version 2.4.0
 ```
 
 `release.ps1` checks the required inputs, stages the folder, copies the docs and legal files,
 excludes `data/`, `__pycache__` and bridge secrets, and writes
-`release/Ghanima-2.3.2-win64.zip` and `release/SHA256SUMS.txt`. The ZIP root is a single
-`Ghanima-2.3.2-win64/` folder. Use `-Version X.Y.Z` without `-SkipBuild` when you want the script
-to rebuild first. Local packaging is unsigned unless you pass a CA-issued certificate with
+`release/Ghanima-2.4.0-win64.zip`, `release/Ghanima-2.4.0-win64.cdx.json` and
+`release/SHA256SUMS.txt`. The ZIP root is a single `Ghanima-2.4.0-win64/` folder and contains the
+SBOM as `SBOM.cdx.json`. Use `-Version X.Y.Z` without `-SkipBuild` when you want the script to
+rebuild first. Local packaging is unsigned unless you pass a CA-issued certificate with
 `-PfxPath`/`-PfxPassword`; public releases are built and optionally signed by the release workflow.
+The SBOM generator needs the same Python as `build.ps1` (set `GHANIMA_BUILD_PYTHON` when `python`
+is not on PATH).
 
 If `python` is not on `PATH`, pass `-PythonExe <path>` to `build.ps1` or set
 `GHANIMA_BUILD_PYTHON`.
+
+### Windows integrity labels in sandboxes
+
+Windows blocks `Shell_NotifyIcon` (the notification-area icon) with error 5 when the executable runs
+at Low Integrity. Some restricted workspaces and sandboxes mark every file they build with a Low
+Mandatory Level label. This is an environment issue, not a build failure: GitHub-hosted runners and
+normal Downloads folders use the usual Medium integrity. For local testing in such a workspace,
+relabel the built executable and its runtime folder, for example:
+
+```powershell
+icacls .\Ghanima.exe /setintegritylevel Medium
+icacls .\_internal /setintegritylevel '(OI)(CI)Medium' /T
+```
+
+The app logs `Notification-area icon unavailable; background mode is off for this run` when the tray
+cannot be created and falls back to the normal window-open behavior. The live background/tray check
+used during 2.4.0 development is `.work`-local (not shipped): it verified the hidden host, the
+hide/show helpers, that the server survived 190 seconds without a visible window, and that the UI
+could be reopened.
 
 ## Version checklist
 
@@ -200,8 +229,8 @@ configured it submits `Ghanima.exe`, waits for manual approval and publishes onl
 build. Without configuration the release is published and clearly marked **unsigned**.
 
 SignPath Foundation status: the application was submitted on 2026-12-29 and is **pending review**.
-Published `v2.3.2` and earlier builds are unsigned. After approval, configure the variables and
-secrets listed in [SIGNPATH.md](SIGNPATH.md), then publish a **new** tag — for example `v2.3.3` —
+Published `v2.4.0` and earlier builds are unsigned. After approval, configure the variables and
+secrets listed in [SIGNPATH.md](SIGNPATH.md), then publish a **new** tag — for example `v2.4.1` —
 so the signed workflow and metadata restrictions are used. SignPath requires MFA, manual approval
 of each signing request and the PE metadata enforced by
 `.signpath/artifact-configuration.xml` (`ProductName=Ghanima`, version from the tag).
@@ -214,13 +243,15 @@ of each signing request and the PE metadata enforced by
   mocked bridge. The real bundled extension loads and scans in Edge; bridge-token rejection and
   the real public IndieGala list were verified during development.
 - **Not yet verified end-to-end:** the final claim confirmation on a signed-in GOG or IndieGala
-  account (a real claim still needs the maintainer's sign-in and possibly CAPTCHA/2FA). Steam
-  offers that are DLC or otherwise outside the engine list show a Claim action but end as
-  `not-listed`; that UX gap is a top roadmap item.
+  account (a real claim still needs the maintainer's sign-in and possibly CAPTCHA/2FA).
+- **Unsupported offers are handled visibly:** offers the engine cannot claim (for example some
+  Steam DLC) are marked by the engine capability map and show **Manual claim only** with an Open
+  page button. The backend also rejects a direct claim attempt for a known-unsupported offer.
 - **Stores change:** claiming is browser automation of third-party sites and can break without
   warning. The app records failures honestly; it does not bypass CAPTCHAs, 2FA or store security
   checks.
-- **Signing:** SignPath is pending; builds remain unsigned until approval. See the status in
+- **Signing and auto-update:** SignPath is pending; builds remain unsigned until approval.
+  Automatic installation is deliberately not enabled until signed releases exist. See the status in
   [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md) and [SIGNPATH.md](SIGNPATH.md).
 
 See [ROADMAP.md](ROADMAP.md) for prioritized product and engineering work.

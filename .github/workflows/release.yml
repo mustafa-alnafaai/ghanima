@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to build and publish (for example v2.3.2)"
+        description: "Existing release tag to build and publish (for example v2.4.0)"
         required: true
         type: string
 
@@ -205,6 +205,7 @@ jobs:
           name: ghanima-release
           path: |
             release/Ghanima-*-win64.zip
+            release/Ghanima-*-win64.cdx.json
             release/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -244,6 +245,7 @@ jobs:
           - Extract the ZIP, run \`install.ps1\` (or \`launch.vbs\`), then open the Ghanima shortcut.
           - On first run, sign in once to the stores you use.
           - Read the [README](https://github.com/${{ github.repository }}#readme) (English) or [README.ar.md](https://github.com/${{ github.repository }}/blob/main/README.ar.md) (العربية).
+          - SBOM (CycloneDX 1.5): \`Ghanima-${version}-win64.cdx.json\`, also inside the ZIP as \`SBOM.cdx.json\`.
           - [Privacy policy](https://github.com/${REPO}/blob/main/PRIVACY.md).
           - [Code signing policy](https://github.com/${REPO}/blob/main/CODE_SIGNING_POLICY.md): free code signing provided by SignPath.io, certificate by SignPath Foundation.
 

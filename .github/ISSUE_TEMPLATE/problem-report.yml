@@ -1,0 +1,64 @@
+name: Extension problem report
+description: Something in the Ghanima browser extension is not working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem with the Ghanima browser extension.
+        **Never paste passwords, session cookies, tokens or other private data.**
+        For a security vulnerability, use the private "Report a vulnerability" link instead.
+
+  - type: input
+    id: version
+    attributes:
+      label: Ghanima extension version
+      description: Shown in the extension's settings, or in its manifest.
+      placeholder: "4.4.2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store
+      description: Which store has the problem?
+      options:
+        - Steam
+        - Epic Games
+        - Fab
+        - GOG
+        - IndieGala
+        - Prime Gaming
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: Describe the problem and the exact message, if any.
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Use "Report a problem" in the extension. On Chrome this field is filled in for you;
+        on Firefox the diagnostics are copied to your clipboard, so paste them here.
+      placeholder: "Paste the diagnostics copied by Ghanima here."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed passwords, tokens, cookies and other private data from this report.
+          required: true
+        - label: This is not a security vulnerability (those go through private reporting).
+          required: true

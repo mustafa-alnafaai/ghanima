@@ -1916,6 +1916,8 @@ export const background = {
       // absent list (fresh profile, no run) must not clear offers the dashboard
       // saved from an earlier run.
       lists: {
+        epic: Array.isArray(stored.epicGames),
+        steam: Array.isArray(stored.steamGames),
         gog: Array.isArray(stored.gogGames),
         indiegala: Array.isArray(stored.indieGalaGames),
       },

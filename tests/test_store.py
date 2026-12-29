@@ -188,7 +188,16 @@ class StoreTests(unittest.TestCase):
         settings = self.store.update_settings(
             {"auto_refresh_minutes": 15, "auto_open_new": True}
         )
-        self.assertEqual(settings, {"auto_refresh_minutes": 15, "auto_open_new": True})
+        self.assertEqual(
+            settings,
+            {
+                "auto_refresh_minutes": 15,
+                "auto_open_new": True,
+                "background_mode": True,
+                "notify_claims": False,
+                "onboarding_dismissed": False,
+            },
+        )
         reloaded = Store(self.data_dir)
         state = reloaded.snapshot(now=now)
         offer = state["offers"][0]

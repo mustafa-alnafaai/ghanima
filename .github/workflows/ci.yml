@@ -46,6 +46,10 @@ jobs:
           node build.cjs --check
           Pop-Location
 
+      - name: Markdown links resolve
+        shell: pwsh
+        run: python tools/check_links.py
+
   extension-build:
     name: Rebuild bundled claim engine from source
     runs-on: windows-latest
@@ -63,6 +67,11 @@ jobs:
           npm ci --no-audit --no-fund
           npm run compile
           npm run build
+
+      - name: Run extension tests
+        working-directory: extension-source
+        shell: pwsh
+        run: npm test
 
       - name: Check the built extension
         shell: pwsh
@@ -93,6 +102,13 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python tests/ui/i18n_ui_test.py
 
+      - name: Run the roadmap UI test
+        shell: pwsh
+        env:
+          GHANIMA_EDGE_CHANNEL: msedge
+          PYTHONIOENCODING: utf-8
+        run: python tests/ui/roadmap_ui_test.py
+
   package-smoke:
     name: Build + package (smoke test)
     runs-on: windows-latest
@@ -118,6 +134,8 @@ jobs:
           $zips = @(Get-ChildItem -LiteralPath release -Filter "Ghanima-*-win64.zip")
           if ($zips.Count -ne 1) { throw "Expected one release ZIP, found $($zips.Count)" }
           if (-not (Test-Path -LiteralPath "release\SHA256SUMS.txt")) { throw "SHA256SUMS.txt was not produced" }
+          $sboms = @(Get-ChildItem -LiteralPath release -Filter "Ghanima-*-win64.cdx.json")
+          if ($sboms.Count -ne 1) { throw "Expected one SBOM file, found $($sboms.Count)" }
           Get-Content -LiteralPath "release\SHA256SUMS.txt"
           $zip = $zips[0].FullName
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
@@ -129,7 +147,7 @@ jobs:
             # .NET may report ZIP entry names with backslashes on Windows even
             # though the archive stores forward slashes; normalise for matching.
             $names = @($reader.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
-            foreach ($required in @("Ghanima.exe", "_internal/web/i18n.js", "install.ps1", "uninstall.ps1", "extension/manifest.json", "CODE_SIGNING_POLICY.md", "PRIVACY.md")) {
+            foreach ($required in @("Ghanima.exe", "_internal/web/i18n.js", "install.ps1", "uninstall.ps1", "extension/manifest.json", "CODE_SIGNING_POLICY.md", "PRIVACY.md", "SBOM.cdx.json", "docs/DEVELOPMENT.md", "docs/legal/AUTHORS.md", "web/engine-host.html")) {
               if (-not ($names | Where-Object { $_ -like "*/$required" })) { throw "Release ZIP is missing $required" }
             }
           } finally {

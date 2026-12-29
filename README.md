@@ -7,7 +7,7 @@ Steam, GOG and IndieGala into your own accounts.
 
 **Developer:** **Mustafa Saad Mutashar Al-Nafaai — Iraq** · [GitHub](https://github.com/mustafa-alnafaai)
 
-[![Version](https://img.shields.io/badge/version-2.3.2-gold.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.0-gold.svg)](CHANGELOG.md)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4.svg)](#stores-and-requirements)
 [![Code signing](https://img.shields.io/badge/code%20signing-SignPath%20Foundation%20(pending)-informational.svg)](CODE_SIGNING_POLICY.md)
@@ -29,11 +29,12 @@ Steam, GOG and IndieGala into your own accounts.
 > **New here?** Read these five steps; the rest of the page is reference material.
 
 1. Open the [latest release](https://github.com/mustafa-alnafaai/ghanima/releases/latest) and
-   download `Ghanima-2.3.2-win64.zip` plus `SHA256SUMS.txt`.
+  download `Ghanima-2.4.0-win64.zip` plus `SHA256SUMS.txt`. The release also attaches
+  `Ghanima-2.4.0-win64.cdx.json`, a CycloneDX SBOM (also inside the ZIP as `SBOM.cdx.json`).
 2. Check the download before running it:
 
    ```powershell
-   Get-FileHash .\Ghanima-2.3.2-win64.zip -Algorithm SHA256
+   Get-FileHash .\Ghanima-2.4.0-win64.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS.txt
    ```
 
@@ -43,12 +44,15 @@ Steam, GOG and IndieGala into your own accounts.
 4. Start Ghanima by double-clicking **`launch.vbs`**. For Desktop and Start Menu shortcuts, run
    `install.ps1` once (right-click → **Run with PowerShell**, or
    `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`).
-5. On first run, press **Sign in once** and sign in to the stores you use in the Edge windows that
-   open. Return to Ghanima; sign-in is detected and claiming starts automatically.
+5. Follow the short **three-step guide** on first run: sign in to the stores you use, scan offers,
+   then claim. Return to Ghanima after signing in; it detects the session and starts claiming.
 
-**Keep the Ghanima window open** (minimising is fine). Closing every window stops the local server
-and auto-claiming. Do not launch `Ghanima.exe` directly for daily use: `launch.vbs` and the shortcut
-prepare the bundled claim engine first. Keep the extracted folder together.
+**Background mode is on by default.** Ghanima keeps the claim engine in a hidden tray window, so
+you can minimise or close the visible window and automatic claiming continues. Use the system-tray
+icon to reopen Ghanima, or choose **Quit Ghanima** to stop it completely. You can turn background
+mode off in Settings; then closing the Ghanima window stops the local server and claiming. Do not
+launch `Ghanima.exe` directly for daily use: `launch.vbs` and the shortcut prepare the bundled claim
+engine first. Keep the extracted folder together.
 
 ## What it does
 
@@ -61,13 +65,26 @@ rights are needed for the portable download.
 
 - **Automatic claiming** for Epic Games, Steam, GOG and IndieGala, plus **Claim all** and a
   per-offer **Claim** button.
+- **Honest capability handling:** offers the engine cannot claim (for example some DLC) show
+  **Manual claim only** with an **Open page** button instead of a Claim button that would fail.
 - **Honest claim status:** claimed, verified, unverified, failed and needs-sign-in are shown
   separately. A claim is never presented as verified without store-side confirmation.
 - **Activity and History**, with per-claim details and retry for things that failed.
 - **Store health monitor** so a broken store session or engine is visible instead of silent.
-- **Local library** with search, store/status filters, automatic refresh and countdowns for
-  upcoming offers.
+- **Local library** with search, store/status filters, sorting, automatic refresh and countdowns
+  for upcoming offers.
+- **System-tray background mode:** keep claiming after the window is hidden or closed, reopen the
+  window, or quit completely from the tray icon.
+- **Optional notifications** for claims that finish, fail or need your attention; click a
+  notification to open Activity & history.
+- **Settings you can use:** a first-run checklist, an explicit **Check for updates** action
+  (release page link; no automatic installation before signed releases exist), and local
+  diagnostics you can copy or download without exposing titles, URLs, sessions or tokens.
+- **Store session sign-out:** close Ghanima's browser windows, clear its cookies and login data,
+  and reopen it while keeping your library. You will need to sign in to stores again.
 - **Bilingual Arabic / English** interface with right-to-left and left-to-right layouts.
+- **Keyboard and accessibility improvements:** skip link, visible focus rings, labelled controls,
+  reduce-motion support and scaling-friendly layouts.
 - **Private and portable:** a loopback-only server, no telemetry, no ads, no author-operated
   servers.
 
@@ -99,6 +116,8 @@ Everything is local: the server listens on `127.0.0.1` only, and there is **no t
 analytics or author-operated server**. `data/library.json` holds offers and settings;
 `data/.browser-profile/` holds your store sessions; `data/logs/` holds local logs. **Never share
 the `data` folder** — anyone with its browser profile can use your signed-in store sessions.
+Notifications are generated locally by your browser, and the update check contacts only GitHub's
+public releases API when you press the button; there is no telemetry.
 Details: [PRIVACY.md](PRIVACY.md) and the security model in [SECURITY.md](SECURITY.md).
 
 ## Code signing and Windows warnings
@@ -118,11 +137,15 @@ Free code signing provided by [SignPath.io](https://signpath.io/), certificate b
 
 - **A store asks you to sign in or complete a security check:** finish it in the Ghanima window,
   then return and scan or retry. Ghanima never bypasses CAPTCHAs or 2FA.
-- **A Steam offer shows Claim but fails as "not listed":** some store offers (for example DLC)
-  are not in the claim engine's supported list yet. Open the offer page and claim it manually;
-  this is a known issue tracked in the [roadmap](docs/ROADMAP.md).
-- **The app stopped:** keep at least one Ghanima window open while you want automatic claiming.
-  Reopen it from the Ghanima shortcut.
+- **An offer shows "Manual claim only":** that offer (for example some DLC) is not in the claim
+  engine's supported list. Open its page and claim it manually; Ghanima hides the automated Claim
+  action instead of letting it fail.
+- **The app stopped:** reopen it from the Ghanima shortcut. To keep automatic claiming while you
+  are away, leave background mode on; use the tray icon to reopen the window or choose
+  **Quit Ghanima** to stop it.
+- **No tray icon appears:** some restricted sandboxes or low-integrity folders block Windows tray
+  icons. Ghanima detects this, turns background mode off for that run and keeps working in the
+  normal windowed mode; move it to a normal local folder if you need tray mode.
 - **Engine offline:** offers remain visible; open the store page or mark an offer as claimed
   manually from My Library.
 - **Removing Ghanima:** run `uninstall.ps1` for shortcuts. Add `-RemoveData` to also delete local

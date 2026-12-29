@@ -8,7 +8,7 @@
 
   SignPath Foundation requires file metadata restrictions: ProductName must equal the
   project name ("Ghanima") and ProductVersion/FileVersion must equal the release version.
-  The workflow passes the tag version as the "version" parameter (for example 2.3.2).
+  The workflow passes the tag version as the "version" parameter (for example 2.4.0).
   Version_info.txt sets all three values in Ghanima.exe from the same version; signing
   fails if the built executable's metadata does not match.
 -->

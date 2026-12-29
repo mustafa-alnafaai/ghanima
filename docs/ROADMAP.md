@@ -1,8 +1,8 @@
 # Product and engineering roadmap
 
-**Status:** proposal, not a release promise. As of 2026-12-29 (Ghanima 2.3.2), nothing below is
-implemented unless it already exists in a published release. Dates are deliberately absent; order
-reflects value and risk, not a commitment.
+**Status:** living plan, not a release promise. As of Ghanima 2.4.0 (2026-12-29), the items under
+[Shipped in 2.4.0](#shipped-in-240) are implemented; everything below remains a proposal until it is
+released. Dates are deliberately absent; order reflects value and risk, not a commitment.
 
 This document looks at Ghanima from two sides: what an ordinary person notices when they install
 it, and what a developer/maintainer should fix before adding more surface area. The guiding rule is
@@ -18,8 +18,33 @@ simple: **protect the honest claim status and local-only privacy while reducing 
   GOG/IndieGala claim has been confirmed end-to-end yet.
 - The SignPath Foundation application was submitted on 2026-12-29 and is pending review, so current
   releases are unsigned.
-- Known UX defect: some Steam offers (for example DLC) appear claimable but the engine's list does
-  not include them; the attempt ends as `not-listed`.
+- The former Steam DLC dead-end is fixed in 2.4.0: unsupported offers are marked with an engine
+  capability map and show **Manual claim only** instead of a failing Claim button.
+
+## Shipped in 2.4.0
+
+- Offer capability handling in adapters/store (per-offer `claimable`), server-side rejection of
+  known-unsupported attempts, and a manual-only card/activity UI.
+- Three-step first-run guide, persistent dismissal and a Settings action to show it again.
+- Optional background/tray mode with a native Windows tray icon, a hidden local engine-host
+  window, reopen/quit actions and a Settings hide-to-tray button.
+- Explicit **Check for updates** (GitHub Releases only; no download/install) and a versioned
+  read-only result.
+- Optional browser/Windows notifications for claim completion and attention needed, with click to
+  open Activity & history.
+- **Sign out of stores** from Settings: closes Ghanima's browser profile processes, clears cookies,
+  login data and site storage, keeps the library/settings, then reopens the window.
+- Keyboard/focus improvements (skip link, stronger focus rings, labelled controls), accessible-name
+  test coverage and sortable offer/library lists with remembered sort choice.
+- Extension Vitest debt fixed and the suite added to CI; packaging regression tests; Markdown link
+  checker in CI; CycloneDX SBOM inside the release ZIP, as a separate asset, and in SHA256SUMS;
+  grouped Dependabot configuration for GitHub Actions, pip and npm.
+- New tests: Python 103 tests, 220 bilingual UI checks, 50 roadmap UI checks, extension 3158 tests
+  passed (3 skipped optional store-assets tests).
+
+**Still open:** SignPath approval and the first signed release; a real signed-in GOG/IndieGala
+claim confirmation; signed automatic updates; a normal installer after signing; and the P2–P3
+product ideas below (watch list/ratings, library import, backup/restore, local API).
 
 ## The five things to do first
 
@@ -27,12 +52,10 @@ simple: **protect the honest claim status and local-only privacy while reducing 
    of the release notes. This is an external dependency, not a coding task.
 2. **Verify one real claim per signed-in store** (starting with IndieGala and GOG) and document the
    result honestly. Never close this item on mocked evidence alone.
-3. **Stop offering Claim on offers the engine cannot claim.** Add an explicit capability flag and a
-   clear "Open in store" path (details below).
-4. **Improve first-run guidance**: a short sign-in checklist, an explanation that the window must
-   stay open, and a per-store status the user can understand at a glance.
-5. **Make updates visible**: an in-app version/"Check for updates" link to GitHub Releases and a
-   plain explanation that automatic installation waits for signed builds.
+3. ~~**Stop offering Claim on offers the engine cannot claim.**~~ Done in 2.4.0.
+4. ~~**Improve first-run guidance**~~ Done in 2.4.0.
+5. ~~**Make updates visible**~~ Done as an explicit check in 2.4.0; automatic installation still
+   waits for signed builds.
 
 ## Through an ordinary user's eyes
 
@@ -59,7 +82,9 @@ simple: **protect the honest claim status and local-only privacy while reducing 
 
 - **Offer capability model.** `sources.py`/adapters should mark whether the engine can claim an
   offer, not let the UI infer it. Offer cards and `Claim all` must skip unsupported offers with an
-  explanatory label. Test with current Steam DLC cases.
+  explanatory label. Test with current Steam DLC cases. **Done in 2.4.0** via
+  `adapters.claim_capability`, persisted engine capability keys, `claimable` on every offer and a
+  server-side `unsupported_offer` rejection.
 - **Verification receipts.** Keep the Phase 1 ledger rules: a claim is `verified` only with a store
   method and evidence. Add a manual test matrix for Epic, Steam, GOG and IndieGala with signed-in and
   signed-out states, CAPTCHA/2FA interruption and network loss. Record what was actually observed.
@@ -73,14 +98,15 @@ simple: **protect the honest claim status and local-only privacy while reducing 
 
 ### Engineering quality
 
-- **CI debt in the extension.** Four pre-existing upstream Vitest files fail; the affected 244
-  tests pass. Triage or quarantine those files with a documented reason, then run the extension
-  suite in CI. Keep the fork's attribution and modified-file list current.
-- **Packaging regression tests.** Add a small test that `release.ps1`'s required paths exist and
-  that the ZIP contains `docs/` and the READMEs. The recent move of legal docs under `docs/legal/`
-  is exactly the kind of change that silently breaks packaging.
-- **Documentation link check.** Add a Markdown link checker to CI and fail on broken relative links.
-  Moving `CONTRIBUTING.md`, `brand/` and `screenshots/` showed how many references can drift.
+- **CI debt in the extension.** **Done in 2.4.0:** the fake-browser bridge mock and Ghanima
+  branding expectations were fixed, the optional store-assets suite is skipped with a documented
+  reason, and the full Vitest suite (3158 passed, 3 skipped) runs in CI. Keep the fork's attribution
+  and modified-file list current.
+- **Packaging regression tests.** **Done in 2.4.0:** `tests/test_packaging.py` parses the
+  `release.ps1` allowlist and checks docs/policies/assets, ignore rules and SBOM requirements; the
+  CI package smoke test also validates the packaged docs and SBOM.
+- **Documentation link check.** **Done in 2.4.0:** `tools/check_links.py` runs in CI and fails on
+  broken relative Markdown/HTML links.
 - **Dependency updates.** Dependabot security updates are on; consider a small, reviewed schedule
   for version updates, grouped by ecosystem. A basic SBOM attached to each release would make the
   dependency surface auditable.
