@@ -256,7 +256,7 @@ def banner(master: Image.Image) -> None:
         x += chip_width + gap
 
     footer = load_font(EN_REGULAR, 21)
-    draw.text((width // 2, 608), "© 2026 Mustafa Saad Mutashar Al-Nafaai  ·  GPL-3.0", font=footer, fill=(134, 154, 180, 255), anchor="mm")
+    draw.text((width // 2, 608), "© 2026 Mustafa Saad Mutashar Al-Nafaai  ·  Iraq  ·  GPL-3.0", font=footer, fill=(134, 154, 180, 255), anchor="mm")
     canvas.convert("RGB").save(BRAND / "banner-github.png")
 
 
